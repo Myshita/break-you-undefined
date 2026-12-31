@@ -1,0 +1,5255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+ <title>Break You ~undefined~</title>
+ <style>
+:root {
+--bg-deep: #050a14;
+--bg-panel: #0b1426;
+--neon-blue: #38bdf8;
+--neon-cyan: #67e8f9;
+--neon-white: #f0f9ff;
+--neon-red: #fb7185;
+--neon-gray: #94a3b8;
+--border-dim: rgba(56, 189, 248, 0.28);
+--diff-normal: #38bdf8;
+--diff-normal-glow: rgba(56, 189, 248, 0.35);
+--diff-hard: #fb923c;
+--diff-hard-glow: rgba(251, 146, 60, 0.38);
+--diff-devil: #b91c1c;
+--diff-devil-glow: rgba(185, 28, 28, 0.45);
+}
+* {
+box-sizing: border-box;
+user-select: none;
+-webkit-user-select: none;
+-webkit-touch-callout: none;
+-webkit-tap-highlight-color: transparent;
+touch-action: none;
+}
+input, textarea, [contenteditable="true"] {
+user-select: text !important;
+-webkit-user-select: text !important;
+-webkit-touch-callout: default !important;
+touch-action: manipulation !important;
+}
+.modal-card, .modal-card * {
+touch-action: pan-y pinch-zoom;
+-webkit-overflow-scrolling: touch;
+}
+.seed-box-row input[type="text"] {
+touch-action: manipulation;
+}
+html, body {
+margin: 0;
+padding: 0;
+width: 100%;
+height: 100%;
+background: radial-gradient(circle at top, #0c1933 0%, var(--bg-deep) 65%);
+color: var(--neon-white);
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+overflow: hidden;
+}
+body.shake-error {
+animation: screenShake 0.36s cubic-bezier(.36,.07,.19,.97) both;
+}
+@keyframes screenShake {
+0%, 100% { transform: translate3d(0, 0, 0); }
+15% { transform: translate3d(-10px, 6px, 0); }
+30% { transform: translate3d(10px, -6px, 0); }
+45% { transform: translate3d(-8px, -4px, 0); }
+60% { transform: translate3d(8px, 5px, 0); }
+75% { transform: translate3d(-4px, -2px, 0); }
+90% { transform: translate3d(4px, 2px, 0); }
+}
+.app-rotator {
+width: 100%;
+height: 100%;
+display: flex;
+flex-direction: column;
+}
+body.force-landscape-active {
+overflow: hidden;
+}
+body.css-rotated-landscape .app-rotator {
+position: fixed;
+top: 0;
+left: 100vw;
+width: 100vh;
+height: 100vw;
+transform: rotate(90deg);
+transform-origin: top left;
+overflow: hidden;
+z-index: 1;
+}
+body.css-rotated-landscape .modal-backdrop,
+body.css-rotated-landscape .error-overlay,
+body.css-rotated-landscape .combo-intro-overlay {
+top: 0;
+left: 100vw;
+width: 100vh;
+height: 100vw;
+right: auto;
+bottom: auto;
+transform: rotate(90deg);
+transform-origin: top left;
+}
+body.css-rotated-landscape .hud-bar {
+max-width: calc((100vw - 46px) * 16 / 9);
+}
+body.css-rotated-landscape .canvas-frame {
+max-width: calc((100vw - 54px) * 16 / 9);
+}
+body.css-rotated-landscape .portrait-overlay {
+display: none !important;
+}
+.screen {
+display: none;
+width: 100%;
+height: 100%;
+align-items: center;
+justify-content: center;
+padding: 12px;
+}
+.screen.active {
+display: flex !important;
+}
+
+button {
+background: #071020;
+color: var(--neon-white);
+border: 1px solid rgba(56, 189, 248, 0.45);
+border-radius: 10px;
+padding: 9px 14px;
+font-size: 13px;
+font-weight: 600;
+cursor: pointer;
+transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+button:hover:not(:disabled) {
+background: rgba(56, 189, 248, 0.16);
+box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+}
+button:active:not(:disabled) {
+transform: scale(0.97);
+}
+button:disabled {
+opacity: 0.45;
+cursor: not-allowed;
+}
+button.primary {
+background: linear-gradient(135deg, #0284c7, #06b6d4);
+border-color: #67e8f9;
+color: #03101d;
+font-size: 15px;
+letter-spacing: 0.05em;
+box-shadow: 0 0 18px rgba(6, 182, 212, 0.35);
+}
+
+.entry-box {
+width: min(460px, 100%);
+margin: auto;
+background: rgba(11, 20, 38, 0.92);
+border: 1px solid var(--border-dim);
+border-radius: 16px;
+padding: 32px 24px;
+text-align: center;
+box-shadow: 0 0 36px rgba(56, 189, 248, 0.14);
+display: flex;
+flex-direction: column;
+gap: 18px;
+align-items: center;
+}
+.title-main {
+margin: 0;
+font-size: clamp(28px, 5vw, 42px);
+letter-spacing: 0.06em;
+color: var(--neon-white);
+text-shadow: 0 0 16px rgba(103, 232, 249, 0.65);
+line-height: 1.1;
+}
+.title-sub {
+margin: 4px 0 0;
+font-size: clamp(16px, 2.8vw, 22px);
+letter-spacing: 0.12em;
+color: var(--neon-cyan);
+text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+}
+.menu-topbar {
+width: 100%;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 8px;
+}
+.icon-btn {
+padding: 6px 12px;
+font-size: 13px;
+border-radius: 999px;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+}
+.menu-title-area {
+text-align: center;
+}
+.menu-catchcopy {
+text-align: center;
+font-size: clamp(13px, 2vw, 17px);
+line-height: 1.75;
+color: #cbd5e1;
+margin: 0;
+}
+.menu-catchcopy strong {
+color: var(--neon-cyan);
+font-weight: 700;
+}
+.menu-buttons {
+width: min(460px, 100%);
+margin: 0 auto;
+display: flex;
+flex-direction: column;
+gap: 10px;
+align-items: center;
+justify-content: center;
+}
+.menu-btn-solo,
+.menu-btn-duo,
+.menu-sub-row {
+width: 100%;
+margin-left: auto;
+margin-right: auto;
+}
+.menu-btn-solo {
+padding: 12px 20px;
+font-size: 17px;
+text-align: center;
+}
+.menu-btn-duo {
+padding: 8px 20px;
+font-size: 13px;
+text-align: center;
+}
+button.muted-btn {
+background: rgba(15, 23, 42, 0.55);
+border-color: rgba(148, 163, 184, 0.3);
+color: rgba(203, 213, 225, 0.55);
+}
+.menu-sub-row {
+width: 100%;
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+}
+.filter-row {
+display: flex;
+gap: 6px;
+flex-wrap: wrap;
+justify-content: center;
+}
+.filter-btn {
+padding: 5px 10px;
+font-size: 11px;
+border-radius: 7px;
+}
+.filter-btn.active {
+background: rgba(56, 189, 248, 0.25);
+border-color: var(--neon-cyan);
+color: var(--neon-cyan);
+}
+.rec-list {
+display: flex;
+flex-direction: column;
+gap: 6px;
+font-size: 11px;
+text-align: left;
+}
+.rec-item {
+display: flex;
+justify-content: space-between;
+gap: 6px;
+padding: 7px 9px;
+border-radius: 8px;
+background: rgba(7, 16, 32, 0.85);
+border: 1px solid rgba(56, 189, 248, 0.2);
+font-variant-numeric: tabular-nums;
+}
+
+.menu-frame {
+position: relative;
+width: min(1020px, 100%);
+height: min(560px, 100%);
+background: rgba(11, 20, 38, 0.94);
+border: 1px solid var(--border-dim);
+border-radius: 16px;
+padding: 16px 20px;
+box-shadow: 0 0 36px rgba(56, 189, 248, 0.14);
+display: grid;
+grid-template-rows: auto 1fr auto;
+gap: 12px;
+}
+.menu-top-grid {
+display: grid;
+grid-template-columns: 1.45fr 1fr auto;
+gap: 12px;
+align-items: stretch;
+}
+.panel-box {
+background: rgba(7, 16, 32, 0.85);
+border: 1px solid rgba(56, 189, 248, 0.32);
+border-radius: 12px;
+padding: 10px 12px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+gap: 6px;
+}
+.panel-label {
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 0.06em;
+color: #7dd3fc;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 6px;
+}
+.seed-box-row {
+display: flex;
+align-items: center;
+gap: 6px;
+flex-wrap: wrap;
+}
+.selected-seed-chips {
+display: inline-flex;
+align-items: center;
+flex-wrap: wrap;
+gap: 5px;
+min-height: 28px;
+padding: 3px 6px;
+border-radius: 8px;
+background: rgba(4, 9, 20, 0.85);
+border: 1px dashed rgba(103, 232, 249, 0.45);
+}
+.seed-chip {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+padding: 2px 8px;
+border-radius: 6px;
+font-size: 12px;
+font-weight: 800;
+color: #e0f2fe;
+background: rgba(14, 165, 233, 0.24);
+border: 1px solid #67e8f9;
+box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+cursor: pointer;
+}
+.seed-chip:hover {
+background: rgba(251, 113, 133, 0.25);
+border-color: #fb7185;
+color: #ffe4e6;
+}
+.secret-seed-card.selected-seed {
+border-width: 2.5px !important;
+border-color: #67e8f9 !important;
+box-shadow: 0 0 22px rgba(103, 232, 249, 0.85), 0 0 38px rgba(56, 189, 248, 0.55), inset 0 0 16px rgba(103, 232, 249, 0.35) !important;
+}
+.seed-box-row input[type="text"] {
+flex: 1;
+min-width: 90px;
+background: #040914;
+color: var(--neon-white);
+border: 1px solid rgba(56, 189, 248, 0.45);
+border-radius: 8px;
+padding: 7px 10px;
+font-size: 14px;
+font-weight: 700;
+font-variant-numeric: tabular-nums;
+outline: none;
+user-select: text;
+-webkit-user-select: text;
+}
+.seed-box-row input[type="text"].error-field {
+border-color: #fb7185;
+box-shadow: 0 0 12px rgba(251, 113, 133, 0.55);
+}
+
+.seed-action-group {
+display: flex;
+flex-direction: row-reverse;
+gap: 5px;
+}
+.seed-mini-btn {
+padding: 6px 9px;
+font-size: 11px;
+border-radius: 7px;
+white-space: nowrap;
+}
+.seed-mini-btn.active-lock {
+background: rgba(251, 191, 36, 0.22);
+border-color: #fbbf24;
+color: #fde68a;
+box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+}
+.seed-warn-text {
+font-size: 11px;
+color: #fda4af;
+min-height: 15px;
+line-height: 1.25;
+margin: 0;
+}
+.speed-row {
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.speed-row input[type="range"] {
+flex: 1;
+accent-color: #38bdf8;
+}
+.speed-badge {
+font-size: 13px;
+font-weight: 700;
+color: var(--neon-cyan);
+min-width: 44px;
+text-align: right;
+font-variant-numeric: tabular-nums;
+}
+.rensen-toggle-box {
+min-width: 124px;
+align-items: center;
+text-align: center;
+}
+.rensen-btn {
+width: 100%;
+padding: 8px 12px;
+font-size: 13px;
+border-radius: 8px;
+}
+.rensen-btn.is-on {
+background: rgba(16, 185, 129, 0.22);
+border-color: #34d399;
+color: #a7f3d0;
+box-shadow: 0 0 14px rgba(52, 211, 153, 0.45);
+}
+.rensen-btn.is-off {
+background: rgba(15, 23, 42, 0.7);
+border-color: rgba(148, 163, 184, 0.35);
+color: #94a3b8;
+}
+
+.diff-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 14px;
+min-height: 0;
+}
+.diff-card {
+position: relative;
+background: rgba(7, 16, 32, 0.88);
+border-radius: 14px;
+padding: 14px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 6px;
+cursor: pointer;
+transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.diff-card:hover {
+transform: translateY(-2px);
+}
+.diff-card .diff-name {
+font-size: clamp(18px, 2.6vw, 26px);
+font-weight: 800;
+letter-spacing: 0.08em;
+}
+.diff-card .diff-sub {
+font-size: 12px;
+opacity: 0.85;
+}
+.diff-card[data-diff="NORMAL"] { border: 1.5px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; box-shadow: 0 0 10px rgba(56, 189, 248, 0.16); }
+.diff-card[data-diff="NORMAL"].selected { border: 2.5px solid #38bdf8; color: #e0f2fe; background: rgba(14, 165, 233, 0.16); box-shadow: 0 0 24px rgba(56, 189, 248, 0.75), inset 0 0 18px rgba(56, 189, 248, 0.35); text-shadow: 0 0 12px rgba(56, 189, 248, 0.9); }
+.diff-card[data-diff="HARD"] { border: 1.5px solid rgba(249, 115, 22, 0.45); color: #fdba74; box-shadow: 0 0 10px rgba(249, 115, 22, 0.16); }
+.diff-card[data-diff="HARD"].selected { border: 2.5px solid #f59e0b; color: #fef3c7; background: rgba(245, 158, 11, 0.16); box-shadow: 0 0 24px rgba(245, 158, 11, 0.78), inset 0 0 18px rgba(249, 115, 22, 0.35); text-shadow: 0 0 12px rgba(251, 191, 36, 0.9); }
+.diff-card[data-diff="DEVIL"] { border: 1.5px solid rgba(185, 28, 28, 0.48); color: #fca5a5; box-shadow: 0 0 10px rgba(153, 27, 27, 0.2); }
+.diff-card[data-diff="DEVIL"].selected { border: 2.5px solid #dc2626; color: #fee2e2; background: rgba(153, 27, 27, 0.24); box-shadow: 0 0 26px rgba(220, 38, 38, 0.85), inset 0 0 20px rgba(153, 27, 27, 0.48); text-shadow: 0 0 12px rgba(239, 68, 68, 0.95); }
+.menu-bottom-bar {
+display: grid;
+grid-template-columns: 160px 1fr;
+gap: 12px;
+align-items: stretch;
+}
+.menu-start-btn {
+width: 100%;
+padding: 12px 20px;
+font-size: 16px;
+text-align: center;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+#gameScreen {
+flex-direction: column;
+gap: 6px;
+padding: 6px;
+}
+.hud-bar {
+width: 100%;
+max-width: calc((100vh - 46px) * 16 / 9);
+display: flex;
+flex-direction: row;
+align-items: center;
+justify-content: space-between;
+gap: 6px;
+padding: 5px 10px;
+background: rgba(7, 16, 32, 0.92);
+border: 1px solid var(--border-dim);
+border-radius: 8px;
+font-size: clamp(9px, 1.35vw, 13px);
+white-space: nowrap;
+overflow-x: auto;
+}
+.hud-item {
+display: flex;
+align-items: baseline;
+gap: 4px;
+}
+.hud-label {
+color: #7dd3fc;
+font-size: 0.85em;
+}
+.hud-val {
+color: #f8fafc;
+font-weight: 700;
+font-variant-numeric: tabular-nums;
+}
+.hud-exit-btn {
+padding: 3px 10px;
+font-size: 0.85em;
+border-radius: 6px;
+border-color: rgba(251, 113, 133, 0.6);
+color: #fda4af;
+}
+.canvas-frame {
+position: relative;
+width: 100%;
+max-width: calc((100vh - 54px) * 16 / 9);
+aspect-ratio: 16 / 9;
+background: #040914;
+border: 1px solid rgba(56, 189, 248, 0.45);
+border-radius: 10px;
+overflow: hidden;
+box-shadow: 0 0 28px rgba(56, 189, 248, 0.16);
+}
+canvas#gameCanvas {
+width: 100%;
+height: 100%;
+display: block;
+}
+
+.error-overlay {
+display: none;
+position: fixed;
+inset: 0;
+z-index: 50;
+pointer-events: none;
+background: rgba(220, 38, 38, 0.22);
+align-items: flex-start;
+justify-content: center;
+padding-top: 28vh;
+}
+.error-overlay.show {
+display: flex;
+}
+.error-badge {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 6px;
+filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.65));
+}
+.error-label {
+font-size: 24px;
+font-weight: 900;
+letter-spacing: 0.08em;
+color: #fde047;
+text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.modal-backdrop {
+display: none;
+position: fixed;
+inset: 0;
+z-index: 40;
+background: rgba(4, 9, 20, 0.86);
+backdrop-filter: blur(4px);
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+.modal-backdrop.show {
+display: flex;
+}
+.modal-card button {
+align-self: center;
+touch-action: manipulation;
+}
+.modal-card {
+width: min(460px, 100%);
+max-height: 85vh;
+overflow-y: auto;
+touch-action: pan-y;
+background: #0b1426;
+border: 1px solid rgba(56, 189, 248, 0.45);
+border-radius: 14px;
+padding: 22px;
+text-align: center;
+display: flex;
+flex-direction: column;
+gap: 14px;
+box-shadow: 0 0 30px rgba(56, 189, 248, 0.22);
+}
+.modal-card h3 {
+margin: 0;
+font-size: 19px;
+color: var(--neon-cyan);
+}
+.modal-card p {
+margin: 0;
+font-size: 14px;
+line-height: 1.6;
+color: #e2e8f0;
+}
+.checkbox-row {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+font-size: 13px;
+color: #cbd5e1;
+cursor: pointer;
+}
+.secret-table {
+width: 100%;
+border-collapse: collapse;
+font-size: 12px;
+text-align: left;
+}
+.secret-table th, .secret-table td {
+border: 1px solid rgba(56, 189, 248, 0.25);
+padding: 7px 9px;
+}
+.secret-table th {
+color: #7dd3fc;
+background: rgba(7, 16, 32, 0.9);
+}
+
+.portrait-overlay {
+display: none;
+position: fixed;
+inset: 0;
+z-index: 60;
+background: rgba(4, 9, 20, 0.96);
+color: var(--neon-cyan);
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 24px;
+flex-direction: column;
+gap: 12px;
+}
+body.require-landscape.is-portrait .portrait-overlay {
+display: flex;
+}
+.result-overlay {
+display: none;
+position: absolute;
+inset: 0;
+background: rgba(4, 9, 20, 0.86);
+backdrop-filter: blur(4px);
+align-items: center;
+justify-content: center;
+flex-direction: column;
+gap: 12px;
+text-align: center;
+z-index: 20;
+}
+.result-overlay.show {
+display: flex;
+}
+.secret-seed-card {
+transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.secret-seed-card.selectable {
+cursor: pointer;
+}
+.secret-seed-card.selectable:hover {
+transform: translateY(-1px);
+border-color: rgba(103, 232, 249, 0.65);
+}
+.secret-seed-card.selected-seed {
+border: 2.5px solid #ff2a5f !important;
+background: rgba(153, 18, 54, 0.22) !important;
+box-shadow:
+0 0 22px rgba(255, 42, 95, 0.85),
+0 0 42px rgba(255, 255, 255, 0.42),
+inset 0 0 18px rgba(255, 42, 95, 0.45) !important;
+}
+.combo-intro-overlay {
+display: none;
+position: fixed;
+inset: 0;
+z-index: 55;
+background: #000000;
+align-items: center;
+justify-content: center;
+flex-direction: column;
+overflow: hidden;
+pointer-events: all;
+}
+.combo-intro-overlay.active {
+display: flex;
+}
+.combo-intro-overlay.blackout-flicker {
+animation: blackoutPowerDrop 0.65s steps(1, end) forwards;
+}
+@keyframes blackoutPowerDrop {
+0%   { opacity: 0; background: rgba(5, 10, 20, 0.25); }
+18%  { opacity: 0.92; background: #000000; }
+26%  { opacity: 0.22; background: #090d16; }
+38%  { opacity: 0.96; background: #000000; }
+54%  { opacity: 0.45; background: #04070f; }
+68%  { opacity: 1; background: #000000; }
+100% { opacity: 1; background: #000000; }
+}
+.combo-tv-noise {
+position: absolute;
+inset: -12%;
+opacity: 0;
+pointer-events: none;
+background-image:
+repeating-linear-gradient(
+0deg,
+rgba(255, 255, 255, 0.09) 0px,
+rgba(255, 255, 255, 0.09) 2px,
+rgba(0, 0, 0, 0.35) 2px,
+rgba(0, 0, 0, 0.35) 5px
+),
+radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.14), transparent 45%),
+radial-gradient(circle at 80% 70%, rgba(255, 42, 95, 0.16), transparent 50%);
+mix-blend-mode: screen;
+}
+.combo-intro-overlay.tv-glitch .combo-tv-noise {
+opacity: 0.85;
+animation: tvGlitchJitter 0.14s infinite;
+}
+@keyframes tvGlitchJitter {
+0%   { transform: translate(0px, 0px) skewX(0deg); }
+25%  { transform: translate(-7px, 2px) skewX(-3deg); }
+50%  { transform: translate(6px, -3px) skewX(2.5deg); }
+75%  { transform: translate(-4px, -2px) skewX(-1.5deg); }
+100% { transform: translate(3px, 2px) skewX(1deg); }
+}
+.combo-neon-title {
+position: relative;
+z-index: 2;
+opacity: 0;
+transform: scale(0.94);
+padding: 18px 42px;
+border-radius: 16px;
+border: 3px solid #ff2a5f;
+background: rgba(10, 4, 8, 0.72);
+color: #ffffff;
+font-size: clamp(34px, 7vw, 68px);
+font-weight: 900;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+text-shadow:
+0 0 10px #ffffff,
+0 0 22px #ff2a5f,
+0 0 42px #ff2a5f;
+box-shadow:
+0 0 18px #ff2a5f,
+0 0 42px rgba(255, 42, 95, 0.85),
+inset 0 0 18px rgba(255, 42, 95, 0.55);
+transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.combo-neon-title.visible {
+opacity: 1;
+transform: scale(1);
+}
+.combo-countdown-text {
+position: relative;
+z-index: 2;
+margin-top: 24px;
+min-height: 54px;
+font-size: clamp(28px, 5vw, 48px);
+font-weight: 900;
+letter-spacing: 0.12em;
+color: #ffffff;
+text-shadow: 0 0 16px rgba(103, 232, 249, 0.85), 0 0 28px rgba(56, 189, 248, 0.65);
+}
+
+.records-frame {
+width: min(1040px, 100%);
+height: min(580px, 100%);
+background: rgba(11, 20, 38, 0.94);
+border: 1px solid var(--border-dim);
+border-radius: 16px;
+padding: 16px 20px;
+box-shadow: 0 0 36px rgba(56, 189, 248, 0.14);
+display: grid;
+grid-template-rows: auto auto 1fr auto;
+gap: 10px;
+}
+.records-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+}
+.records-title {
+margin: 0;
+font-size: clamp(18px, 2.8vw, 24px);
+color: var(--neon-cyan);
+letter-spacing: 0.06em;
+}
+.records-tabs {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+}
+.records-table-wrap {
+overflow-y: auto;
+border: 1px solid rgba(56, 189, 248, 0.28);
+border-radius: 10px;
+background: rgba(7, 16, 32, 0.85);
+touch-action: pan-y;
+-webkit-overflow-scrolling: touch;
+}
+.records-grid-table {
+width: 100%;
+border-collapse: collapse;
+font-size: 13px;
+font-variant-numeric: tabular-nums;
+}
+.records-grid-table th,
+.records-grid-table td {
+padding: 9px 10px;
+border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+text-align: center;
+white-space: nowrap;
+}
+.records-grid-table th {
+position: sticky;
+top: 0;
+z-index: 2;
+background: rgba(11, 24, 48, 0.98);
+color: #7dd3fc;
+font-weight: 700;
+border-bottom: 1px solid rgba(56, 189, 248, 0.4);
+}
+.records-grid-table tr.is-published {
+background: rgba(16, 185, 129, 0.12);
+}
+</style>
+</head>
+<body>
+ <div id="appRotator" class="app-rotator">
+<section id="attractScreen" class="screen active" aria-label="アトラクト画面">
+  <div class="entry-box">
+ <div>
+ <h1 class="title-main">Break You</h1>
+ <p class="title-sub">~undefined~</p>
+ </div>
+ <p style="margin:0; font-size:13px; color:#cbd5e1;">ブロック崩し × タイムアタック競技ゲーム</p>
+ <button id="attractStartBtn" class="primary" type="button" style="min-width: 190px; padding: 12px 24px;">スタート</button>
+  </div>
+ </section>
+<section id="entryScreen" class="screen" aria-label="スタート画面">
+  <div class="menu-frame" style="display: flex; flex-direction: column; justify-content: space-between; align-items: center;">
+ <div class="menu-topbar">
+ <div style="display:flex; align-items:center; gap:8px;">
+ <button id="startSettingsBtn" class="icon-btn" type="button">⚙ 設定</button>
+ <button id="startHowToBtn" class="icon-btn" type="button">❓ 遊び方</button>
+ </div>
+ <button id="startPlayerBtn" class="icon-btn" type="button">アカウント設定</button>
+ </div>
+
+ <div class="menu-title-area">
+ <h1 class="title-main">Break You</h1>
+ <p class="title-sub">~undefined~</p>
+ </div>
+
+ <p class="menu-catchcopy">
+ 世界中のプレイヤーと戦う所<br>
+ 君も世界一位がとれるかも<br>
+ 最速者だけが<strong>"完全データ"</strong>になる
+ </p>
+
+ <div class="menu-buttons">
+ <button id="entryStartBtn" class="primary menu-btn-solo" type="button">1人プレイ</button>
+ <button id="startDuoPlayBtn" class="muted-btn menu-btn-duo" type="button">2人プレイ（準備中）</button>
+ <div class="menu-sub-row">
+ <button id="startRecordsBtn" type="button">記録</button>
+ <button id="startWorldRecordsBtn" type="button">世界記録</button>
+ </div>
+ </div>
+ <div style="position:absolute; right:16px; bottom:10px; font-size:12px; font-weight:700; letter-spacing:0.06em; color:rgba(125,211,252,0.78); pointer-events:none;">Ver.1.0</div>
+  </div>
+ </section>
+<section id="menuScreen" class="screen" aria-label="メニュー画面">
+  <div class="menu-frame">
+ <div class="menu-top-grid">
+<div class="panel-box">
+ <div class="panel-label">
+ <span>SEED</span>
+ <span id="seedLockBadge" style="color:#fbbf24; font-size:11px;"></span>
+ </div>
+ <div class="seed-box-row" style="justify-content: space-between; gap: 12px;">
+ <div id="selectedSeedChips" class="selected-seed-chips" style="display:none;" aria-label="選択中の隠しシード"></div>
+ <input id="seedInput" type="text" inputmode="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="123456" aria-label="シード値" style="flex: 0 1 132px; width: 132px; min-width: 84px;" />
+ <div class="seed-action-group" style="margin-left: auto; gap: 7px;">
+ <button id="fixSeedBtn" class="seed-mini-btn" type="button">固定</button>
+ <button id="secretSeedBtn" class="seed-mini-btn" type="button">隠しシード</button>
+ <button id="randomSeedBtn" class="seed-mini-btn" type="button">ランダム</button>
+ </div>
+ </div>
+ <p id="seedWarningText" class="seed-warn-text"></p>
+ </div>
+<div class="panel-box">
+ <div class="panel-label">
+ <span>スピード</span>
+ <span id="speedMultLabel" class="speed-badge">1.0x</span>
+ </div>
+ <div class="speed-row">
+ <input id="speedMultSlider" type="range" min="0.5" max="3.0" step="0.1" value="1.0" />
+ </div>
+ </div>
+<div class="panel-box rensen-toggle-box">
+ <div class="panel-label" style="justify-content:center;">連続戦闘</div>
+ <button id="rensenToggleBtn" class="rensen-btn is-off" type="button">OFF</button>
+ </div>
+ </div>
+<div class="diff-grid" role="group" aria-label="難易度選択">
+ <div id="diffNormalCard" class="diff-card selected" data-diff="NORMAL" tabindex="0" role="button">
+ <span class="diff-name">ノーマル</span>
+ </div>
+ <div id="diffHardCard" class="diff-card" data-diff="HARD" tabindex="0" role="button">
+ <span class="diff-name">ハード</span>
+ </div>
+ <div id="diffDevilCard" class="diff-card" data-diff="DEVIL" tabindex="0" role="button">
+ <span class="diff-name">デビル</span>
+ </div>
+ </div>
+<div class="menu-bottom-bar">
+ <button id="backToEntryBtn" type="button">← 戻る</button>
+ <button id="startBreakoutBtn" class="primary menu-start-btn" type="button">ブロック崩し開始</button>
+ </div>
+  </div>
+ </section>
+<main id="gameScreen" class="screen" aria-label="ゲーム画面">
+  <header class="hud-bar" aria-label="HUD">
+ <div class="hud-item"><span class="hud-label">TIME</span><span id="hudTime" class="hud-val">0.00</span></div>
+ <div class="hud-item"><span class="hud-label">MISS</span><span id="hudMiss" class="hud-val">0</span></div>
+ <div class="hud-item"><span class="hud-label">COMBO</span><span id="hudCombo" class="hud-val">0</span></div>
+ <div class="hud-item"><span class="hud-label">SPEED</span><span id="hudSpeed" class="hud-val">1.00x</span></div>
+ <div class="hud-item"><span class="hud-label">DIFFICULTY</span><span id="hudDiff" class="hud-val">NORMAL</span></div>
+ <div class="hud-item"><span class="hud-label">SEED</span><span id="hudSeed" class="hud-val">123456</span><span id="hudSeedTag" class="hud-label" style="color:#fde68a;"></span></div>
+ <div class="hud-item"><span class="hud-label">REMAIN</span><span id="hudRemain" class="hud-val">0</span></div>
+ <button id="exitGameBtn" class="hud-exit-btn" type="button">戻る</button>
+  </header>
+
+  <div class="canvas-frame">
+ <canvas id="gameCanvas" width="1280" height="720"></canvas>
+ <div id="resultOverlay" class="result-overlay">
+ <h2 id="resultTitle" style="margin:0; font-size:clamp(24px,4vw,36px); color:var(--neon-cyan);">STAGE CLEAR</h2>
+ <div id="resultStats" style="font-size:clamp(13px,2vw,17px); line-height:1.8;"></div>
+ <div id="resultActions" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;"></div>
+ </div>
+  </div>
+ </main>
+<section id="recordsScreen" class="screen" aria-label="記録画面">
+  <div class="records-frame">
+ <div class="records-header">
+ <h2 id="recordsScreenTitle" class="records-title">記録</h2>
+ <div id="recordsModeBadge" style="font-size:12px; color:#94a3b8;"></div>
+ </div>
+
+ <div id="recordsTabsBar" class="records-tabs" role="tablist" aria-label="記録カテゴリタブ"></div>
+
+ <div id="recordsTableContainer" class="records-table-wrap"></div>
+
+ <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+ <span id="recordsFooterHint" style="font-size:12px; color:#94a3b8;"></span>
+ <button id="backFromRecordsBtn" type="button">← 戻る</button>
+ </div>
+  </div>
+ </section>
+<div id="errorOverlay" class="error-overlay" aria-hidden="true">
+  <div class="error-badge">
+ <svg width="74" height="66" viewBox="0 0 74 66" aria-hidden="true">
+ <polygon points="37,3 71,62 3,62" fill="#facc15" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round" />
+ <rect x="34" y="21" width="6" height="22" rx="3" fill="#1e1b04" />
+ <circle cx="37" cy="50" r="3.6" fill="#1e1b04" />
+ </svg>
+ <div class="error-label">error</div>
+  </div>
+ </div>
+<div id="landscapeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+ <h3>お知らせ</h3>
+ <p>横画面になります</p>
+ <label class="checkbox-row">
+ <input id="hideLandscapeNoticeChk" type="checkbox" />
+ <span>次回から表示しない</span>
+ </label>
+ <button id="landscapeModalOkBtn" class="primary" type="button">OK</button>
+  </div>
+ </div>
+<div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+ <h3 id="infoModalTitle">お知らせ</h3>
+ <div id="infoModalBody"></div>
+ <button id="infoModalCloseBtn" type="button">閉じる</button>
+  </div>
+ </div>
+<div id="secretSeedModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card" style="width: min(660px, 100%); max-height: 88vh; text-align: left;">
+ <h3 style="text-align: center;">隠しシード一覧</h3>
+ <div style="display: flex; gap: 8px; justify-content: center;">
+ <button id="tabSingleSeedBtn" class="filter-btn active" type="button">単体シード</button>
+ <button id="tabComboSeedBtn" class="filter-btn" type="button">複合シード</button>
+ </div>
+ <div id="singleSeedPanel" style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.55;"></div>
+ <div id="comboSeedPanel" style="display: none; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.55;"></div>
+ <button id="closeSecretSeedBtn" type="button">閉じる</button>
+  </div>
+ </div>
+<div id="comboIntroOverlay" class="combo-intro-overlay" aria-live="assertive">
+  <div class="combo-tv-noise"></div>
+  <div id="comboNeonTitle" class="combo-neon-title">LARGEST</div>
+  <div id="comboCountdownText" class="combo-countdown-text"></div>
+ </div>
+<div class="portrait-overlay" role="alert">
+  <h2 style="margin:0;">横画面にしてください</h2>
+  <p style="margin:0; color:#cbd5e1; max-width:320px; line-height:1.6;">
+ このゲームは横画面専用です。端末を横に回転させると続行できます。
+  </p>
+ </div>
+
+ <script>
+(() => {
+const WORLD_W = 1280;
+const WORLD_H = 720;
+const JG_DETECT_RADIUS = 100;
+const JG_DIST = { PERFECT: 10, GREAT: 15, GOOD: 25 };
+const JG_DISPLAY_SEC = 0.6;
+const MISS_PENALTY_SEC = 5;
+const MISS_COOLDOWN_REAL_SEC = 1.0;
+const BOMB_CHAIN_DELAY_GAME_SEC = 1.0;
+const MAX_PARTICLES = 150;
+const BASE_SPEED = 460;
+const MAX_SPEED = 980;
+const SPEED_ACCEL_PERFECT = 55;
+const SPEED_ACCEL_GREAT = 32;
+const SPEED_ACCEL_GOOD = 12;
+const HIDE_NOTICE_KEY = 'byu_hide_landscape_notice';
+const RUN_RECORDS_KEY = 'byu_run_records_v1';
+const screens = {
+attract: document.getElementById('attractScreen'),
+entry: document.getElementById('entryScreen'),
+menu: document.getElementById('menuScreen'),
+game: document.getElementById('gameScreen')
+};
+const ui = {
+attractStartBtn: document.getElementById('attractStartBtn'),
+entryStartBtn: document.getElementById('entryStartBtn'),
+startSettingsBtn: document.getElementById('startSettingsBtn'),
+startHowToBtn: document.getElementById('startHowToBtn'),
+startPlayerBtn: document.getElementById('startPlayerBtn'),
+startDuoPlayBtn: document.getElementById('startDuoPlayBtn'),
+startRecordsBtn: document.getElementById('startRecordsBtn'),
+startWorldRecordsBtn: document.getElementById('startWorldRecordsBtn'),
+infoModal: document.getElementById('infoModal'),
+infoModalTitle: document.getElementById('infoModalTitle'),
+infoModalBody: document.getElementById('infoModalBody'),
+infoModalCloseBtn: document.getElementById('infoModalCloseBtn'),
+landscapeModal: document.getElementById('landscapeModal'),
+hideLandscapeNoticeChk: document.getElementById('hideLandscapeNoticeChk'),
+landscapeModalOkBtn: document.getElementById('landscapeModalOkBtn'),
+seedInput: document.getElementById('seedInput'),
+seedLockBadge: document.getElementById('seedLockBadge'),
+fixSeedBtn: document.getElementById('fixSeedBtn'),
+secretSeedBtn: document.getElementById('secretSeedBtn'),
+randomSeedBtn: document.getElementById('randomSeedBtn'),
+seedWarningText: document.getElementById('seedWarningText'),
+speedMultSlider: document.getElementById('speedMultSlider'),
+speedMultLabel: document.getElementById('speedMultLabel'),
+rensenToggleBtn: document.getElementById('rensenToggleBtn'),
+diffNormalCard: document.getElementById('diffNormalCard'),
+diffHardCard: document.getElementById('diffHardCard'),
+diffDevilCard: document.getElementById('diffDevilCard'),
+backToEntryBtn: document.getElementById('backToEntryBtn'),
+startBreakoutBtn: document.getElementById('startBreakoutBtn'),
+errorOverlay: document.getElementById('errorOverlay'),
+secretSeedModal: document.getElementById('secretSeedModal'),
+closeSecretSeedBtn: document.getElementById('closeSecretSeedBtn'),
+exitGameBtn: document.getElementById('exitGameBtn'),
+resultOverlay: document.getElementById('resultOverlay'),
+resultTitle: document.getElementById('resultTitle'),
+resultStats: document.getElementById('resultStats'),
+resultActions: document.getElementById('resultActions'),
+hudTime: document.getElementById('hudTime'),
+hudMiss: document.getElementById('hudMiss'),
+hudCombo: document.getElementById('hudCombo'),
+hudSpeed: document.getElementById('hudSpeed'),
+hudDiff: document.getElementById('hudDiff'),
+hudSeed: document.getElementById('hudSeed'),
+hudSeedTag: document.getElementById('hudSeedTag'),
+hudRemain: document.getElementById('hudRemain')
+};
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d', { alpha: false });
+const _gridCanvas = document.createElement('canvas');
+_gridCanvas.width = WORLD_W;
+_gridCanvas.height = WORLD_H;
+const _gridCtx = _gridCanvas.getContext('2d');
+_gridCtx.fillStyle = '#040914';
+_gridCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+_gridCtx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+_gridCtx.lineWidth = 1;
+_gridCtx.beginPath();
+for (let x = 0; x < WORLD_W; x += 64) { _gridCtx.moveTo(x, 0); _gridCtx.lineTo(x, WORLD_H); }
+for (let y = 0; y < WORLD_H; y += 64) { _gridCtx.moveTo(0, y); _gridCtx.lineTo(WORLD_W, y); }
+_gridCtx.stroke();
+const _hardFogGrad = ctx.createRadialGradient(
+WORLD_W * 0.5, WORLD_H * 0.5, WORLD_H * 0.12,
+WORLD_W * 0.5, WORLD_H * 0.5, WORLD_W * 0.72
+);
+_hardFogGrad.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+_hardFogGrad.addColorStop(1, 'rgba(241, 245, 249, 0.24)');
+const _devilFogGrad = ctx.createRadialGradient(
+WORLD_W * 0.5, WORLD_H * 0.5, WORLD_H * 0.08,
+WORLD_W * 0.5, WORLD_H * 0.5, WORLD_W * 0.68
+);
+_devilFogGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+_devilFogGrad.addColorStop(1, 'rgba(226, 232, 240, 0.52)');
+const _lastHud = { time: '', miss: '', combo: '', speed: '', diff: '', seed: '', seedTag: '', remain: '' };
+const menuState = {
+selectedDifficulty: 'NORMAL',
+seedLocked: false,
+lockedSeedValue: 123456,
+speedMult: 1.0,
+rensenOn: false
+};
+function showScreen(name) {
+Object.values(screens).forEach(el => el.classList.remove('active'));
+screens[name].classList.add('active');
+if (name === 'entry') {
+document.body.classList.remove('require-landscape');
+document.body.classList.remove('css-rotated-landscape');
+} else {
+document.body.classList.add('require-landscape');
+checkOrientation();
+}
+}
+function isInAppBrowser() {
+const ua = navigator.userAgent || '';
+return /Line\/|YJApp|YahooJapan|Instagram|FBAN|FBAV|Twitter|MicroMessenger|wv\)|WebView/i.test(ua);
+}
+function checkOrientation() {
+const isPortrait = window.innerHeight > window.innerWidth;
+const forceActive = document.body.classList.contains('force-landscape-active');
+const useCssRotate = forceActive && isPortrait && !screens.entry.classList.contains('active');
+document.body.classList.toggle('css-rotated-landscape', useCssRotate);
+document.body.classList.toggle('is-portrait', isPortrait && !useCssRotate);
+}
+async function enterFullscreenLandscape() {
+const el = document.documentElement;
+try {
+if (el.requestFullscreen) await el.requestFullscreen();
+else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+} catch (_) {}
+try {
+if (screen.orientation && screen.orientation.lock) {
+await screen.orientation.lock('landscape');
+}
+} catch (_) {}
+checkOrientation();
+}
+function getOpenInBrowserNotice() {
+if (!isInAppBrowser()) return '';
+return '\n\n※現在LINE・Yahoo!などのアプリ内ブラウザで開いています。サーバーに接続できない場合は、右上のメニュー等から「Safariで開く」または「Chrome / 標準ブラウザで開く」を選んで開き直してください。';
+}
+function randomSeedNumber() {
+return Math.floor(Math.random() * 1000000) + 1;
+}
+const KNOWN_SECRET_SEEDS = new Set([
+'0', '365', '366', 'pi', 'big', 'long', 'normal', 'bomb', 'double',
+'gravity', 'sand', 'shoot', 'reflection', 'illusion', 'dream', 'heavy', 'automatic', 'error', 'largest', 'breaking',
+'metallic', 'laser', 'fire', 'thunder', 'water', 'heartbeat', 'monochrome', 'simple'
+]);
+function sanitizeSeedInput(rawStr) {
+return String(rawStr ?? '').replace(/[^a-zA-Z0-9:π]/g, '');
+}
+function normalizeSeedKey(rawStr) {
+return sanitizeSeedInput(rawStr).toLowerCase();
+}
+const DIRECT_TYPED_SECRET_SEEDS = new Set([
+'0', '365', '366', 'pi', 'big', 'long', 'normal', 'bomb', 'double',
+'gravity', 'sand', 'shoot', 'reflection', 'illusion', 'dream', 'heavy', 'automatic', 'catch',
+'fire', 'heartbeat', 'laser', 'metallic', 'monochrome', 'simple', 'thunder', 'water', 'disco', 'tort',
+'error', 'largest', 'breaking'
+]);
+const FORBIDDEN_COLON_ZERO_BASES = new Set(['gravity', 'catch']);
+function parseValidSeed(rawStr) {
+const trimmed = String(rawStr ?? '').trim();
+if (!trimmed) return null;
+if (!/^[a-zA-Z0-9:π]+$/i.test(trimmed)) return null;
+const lower = trimmed.toLowerCase();
+if (lower.includes(':')) {
+const parts = lower.split(':');
+if (parts.length !== 2 || parts[1] !== '0') return null;
+const normalizedBase = parts[0] === 'π' ? 'pi' : parts[0];
+if (FORBIDDEN_COLON_ZERO_BASES.has(normalizedBase)) return null;
+if (DIRECT_TYPED_SECRET_SEEDS.has(normalizedBase)) {
+return `${normalizedBase}:0`;
+}
+return null;
+}
+const normalizedBase = lower === 'π' ? 'pi' : lower;
+if (DIRECT_TYPED_SECRET_SEEDS.has(normalizedBase)) {
+return normalizedBase;
+}
+if (/^\d+$/.test(trimmed)) {
+const num = Number(trimmed);
+if (!Number.isInteger(num) || num < 1 || num > 1000000) return null;
+return num;
+}
+return null;
+}
+function clearSeedError() {
+ui.seedWarningText.textContent = '';
+ui.seedInput.classList.remove('error-field');
+}
+function triggerStartError(message) {
+ui.seedWarningText.textContent = message;
+ui.seedInput.classList.add('error-field');
+ui.errorOverlay.classList.add('show');
+document.body.classList.remove('shake-error');
+void document.body.offsetWidth;
+document.body.classList.add('shake-error');
+try {
+if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+} catch (_) {}
+setTimeout(() => {
+ui.errorOverlay.classList.remove('show');
+}, 700);
+setTimeout(() => {
+document.body.classList.remove('shake-error');
+}, 420);
+}
+function applySeedLockUI() {
+ui.seedInput.readOnly = menuState.seedLocked;
+ui.randomSeedBtn.disabled = menuState.seedLocked;
+ui.fixSeedBtn.classList.toggle('active-lock', menuState.seedLocked);
+ui.fixSeedBtn.textContent = menuState.seedLocked ? '固定中' : '固定';
+ui.seedLockBadge.textContent = menuState.seedLocked ? 'LOCKED' : '';
+}
+ui.fixSeedBtn.addEventListener('click', () => {
+if (!menuState.seedLocked) {
+const valid = parseValidSeed(ui.seedInput.value);
+if (valid === null) {
+triggerStartError('1〜1000000の整数を入力してから固定してください。');
+return;
+}
+menuState.lockedSeedValue = valid;
+menuState.seedLocked = true;
+clearSeedError();
+} else {
+menuState.seedLocked = false;
+}
+applySeedLockUI();
+});
+ui.randomSeedBtn.addEventListener('click', () => {
+if (menuState.seedLocked) {
+ui.seedInput.value = String(menuState.lockedSeedValue);
+return;
+}
+ui.seedInput.value = String(randomSeedNumber());
+clearSeedError();
+});
+const tabSingleSeedBtn = document.getElementById('tabSingleSeedBtn');
+const tabComboSeedBtn = document.getElementById('tabComboSeedBtn');
+const singleSeedPanel = document.getElementById('singleSeedPanel');
+const comboSeedPanel = document.getElementById('comboSeedPanel');
+function switchSecretSeedTab(isCombo) {
+tabSingleSeedBtn.classList.toggle('active', !isCombo);
+tabComboSeedBtn.classList.toggle('active', isCombo);
+singleSeedPanel.style.display = isCombo ? 'none' : 'flex';
+comboSeedPanel.style.display = isCombo ? 'flex' : 'none';
+}
+tabSingleSeedBtn.addEventListener('click', () => switchSecretSeedTab(false));
+tabComboSeedBtn.addEventListener('click', () => switchSecretSeedTab(true));
+ui.secretSeedBtn.addEventListener('click', () => {
+colonZeroExpanded = false;
+switchSecretSeedTab(false);
+renderSecretSeedPanels();
+ui.secretSeedModal.classList.add('show');
+});
+ui.closeSecretSeedBtn.addEventListener('click', () => {
+ui.secretSeedModal.classList.remove('show');
+});
+ui.seedInput.addEventListener('input', () => {
+if (menuState.seedLocked) {
+ui.seedInput.value = String(menuState.lockedSeedValue);
+return;
+}
+const cleaned = sanitizeSeedInput(ui.seedInput.value);
+if (ui.seedInput.value !== cleaned) {
+ui.seedInput.value = cleaned;
+}
+clearSeedError();
+});
+ui.speedMultSlider.addEventListener('input', () => {
+const v = Number(ui.speedMultSlider.value);
+menuState.speedMult = v;
+ui.speedMultLabel.textContent = v.toFixed(1) + 'x';
+});
+ui.rensenToggleBtn.addEventListener('click', () => {
+menuState.rensenOn = !menuState.rensenOn;
+ui.rensenToggleBtn.textContent = menuState.rensenOn ? 'ON' : 'OFF';
+ui.rensenToggleBtn.classList.toggle('is-on', menuState.rensenOn);
+ui.rensenToggleBtn.classList.toggle('is-off', !menuState.rensenOn);
+});
+const diffCards = [ui.diffNormalCard, ui.diffHardCard, ui.diffDevilCard];
+function selectDifficulty(diff) {
+menuState.selectedDifficulty = diff;
+diffCards.forEach(card => {
+card.classList.toggle('selected', card.dataset.diff === diff);
+});
+}
+diffCards.forEach(card => {
+card.addEventListener('click', () => selectDifficulty(card.dataset.diff));
+card.addEventListener('keydown', (e) => {
+if (e.key === 'Enter' || e.key === ' ') {
+e.preventDefault();
+selectDifficulty(card.dataset.diff);
+}
+});
+});
+let pendingScreenAfterNotice = 'entry';
+async function activateForcedLandscape() {
+document.body.classList.add('force-landscape-active');
+document.body.classList.add('require-landscape');
+checkOrientation();
+await enterFullscreenLandscape();
+}
+ui.attractStartBtn.addEventListener('click', () => {
+pendingScreenAfterNotice = 'entry';
+const hide = localStorage.getItem(HIDE_NOTICE_KEY) === '1';
+if (hide) {
+activateForcedLandscape();
+showScreen('entry');
+} else {
+ui.landscapeModal.classList.add('show');
+}
+});
+ui.entryStartBtn.addEventListener('click', () => {
+activateForcedLandscape();
+showScreen('menu');
+});
+ui.landscapeModalOkBtn.addEventListener('click', () => {
+if (ui.hideLandscapeNoticeChk.checked) {
+localStorage.setItem(HIDE_NOTICE_KEY, '1');
+}
+ui.landscapeModal.classList.remove('show');
+activateForcedLandscape();
+showScreen(pendingScreenAfterNotice || 'entry');
+});
+function openInfoModal(title, renderFn) {
+stopListeningControlKey();
+refreshSettingsModalUI = null;
+ui.infoModalTitle.textContent = title;
+ui.infoModalBody.innerHTML = '';
+renderFn(ui.infoModalBody);
+ui.infoModal.classList.add('show');
+}
+let listeningControlField = null;
+let refreshSettingsModalUI = null;
+function stopListeningControlKey() {
+listeningControlField = null;
+if (typeof refreshSettingsModalUI === 'function') refreshSettingsModalUI();
+}
+ui.infoModalCloseBtn.addEventListener('click', () => {
+stopListeningControlKey();
+refreshSettingsModalUI = null;
+ui.infoModal.classList.remove('show');
+});
+ui.startHowToBtn.addEventListener('click', () => {
+openInfoModal('遊び方', (box) => {
+const wrap = document.createElement('div');
+wrap.style.display = 'flex';
+wrap.style.flexDirection = 'column';
+wrap.style.gap = '12px';
+wrap.style.textAlign = 'left';
+wrap.style.fontSize = '13px';
+wrap.style.lineHeight = '1.65';
+wrap.innerHTML = `
+<div>
+<strong style="color:#67e8f9; font-size:14px;">《このゲームの概要》</strong><br>
+ブロックを崩していくゲームです<br>
+オンラインで記録を競う競技です
+</div>
+<div>
+<strong style="color:#67e8f9; font-size:14px;">《ブロック説明》</strong><br>
+<span style="color:#38bdf8; font-weight:700;">normal</span>: 青色のブロックで一度玉が当たると壊れます<br>
+<span style="color:#f0f9ff; font-weight:700;">double</span>: 白色のブロックで二度玉が当たると壊れます<br>
+<span style="color:#fb7185; font-weight:700;">bomb</span>: 赤色のブロックで壊れるときに爆発し、周りのブロックを壊します<br>
+<span style="color:#94a3b8; font-weight:700;">stone</span>: 灰色のブロックで普段は壊れません
+</div>
+<div>
+<strong style="color:#67e8f9; font-size:14px;">《操作説明》</strong><br>
+スマホであれば棒をドラッグしてスライドすることで棒をスライドすることができます。指を離すとジャストガードが発生します<br>
+パソコンであればキーボードでやる方法とマウスでやる方法があります<br>
+キーボードでは設定画面でキーを変更することができます<br>
+マウスではマウスに追従して棒が動きます
+</div>
+<div>
+<strong style="color:#67e8f9; font-size:14px;">《ジャストガード》</strong><br>
+ジャストガードは玉の速度を速くし、ブロックを貫通する効果をつけます<br>
+<span style="color:#67e8f9; font-weight:700;">Perfect</span>: 3ブロック貫通で速度上昇大<br>
+<span style="color:#38bdf8; font-weight:700;">Great</span>: 2ブロック貫通で速度上昇中<br>
+<span style="color:#7dd3fc; font-weight:700;">Good</span>: 速度上昇小<br>
+<span style="color:#fb7185; font-weight:700;">Miss</span>: 速度初期化
+</div>
+`;
+box.appendChild(wrap);
+});
+});
+ui.startSettingsBtn.addEventListener('click', () => {
+stopListeningControlKey();
+openInfoModal('設定・操作設定', (box) => {
+const wrap = document.createElement('div');
+wrap.style.display = 'flex';
+wrap.style.flexDirection = 'column';
+wrap.style.gap = '8px';
+wrap.style.textAlign = 'left';
+wrap.style.fontSize = '13px';
+const rows = [
+{ key: 'moveLeftKey', label: '左移動' },
+{ key: 'moveRightKey', label: '右移動' },
+{ key: 'dashKey', label: 'ダッシュ' },
+{ key: 'jgKey', label: 'ジャストガード' }
+];
+const keyButtons = {};
+rows.forEach(r => {
+const line = document.createElement('div');
+line.style.display = 'flex';
+line.style.justifyContent = 'space-between';
+line.style.alignItems = 'center';
+line.style.gap = '8px';
+const lbl = document.createElement('span');
+lbl.textContent = r.label;
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.style.minWidth = '110px';
+btn.textContent = formatKeyLabel(controlSettings[r.key]);
+btn.addEventListener('click', () => {
+Object.values(keyButtons).forEach(b => b.classList.remove('active-lock'));
+if (listeningControlField === r.key) {
+listeningControlField = null;
+btn.textContent = formatKeyLabel(controlSettings[r.key]);
+return;
+}
+listeningControlField = r.key;
+btn.classList.add('active-lock');
+btn.textContent = 'キーを押してください...';
+});
+keyButtons[r.key] = btn;
+line.appendChild(lbl);
+line.appendChild(btn);
+wrap.appendChild(line);
+});
+const dashLine = document.createElement('div');
+dashLine.style.display = 'flex';
+dashLine.style.flexDirection = 'column';
+dashLine.style.gap = '4px';
+dashLine.style.marginTop = '4px';
+const dashTop = document.createElement('div');
+dashTop.style.display = 'flex';
+dashTop.style.justifyContent = 'space-between';
+const dashLbl = document.createElement('span');
+dashLbl.textContent = 'ダッシュ速度倍率';
+const dashVal = document.createElement('strong');
+dashVal.style.color = '#67e8f9';
+dashVal.textContent = `${Number(controlSettings.dashSpeedMult).toFixed(2)}x`;
+dashTop.appendChild(dashLbl);
+dashTop.appendChild(dashVal);
+const dashSlider = document.createElement('input');
+dashSlider.type = 'range';
+dashSlider.min = '1.2';
+dashSlider.max = '2.6';
+dashSlider.step = '0.05';
+dashSlider.value = String(controlSettings.dashSpeedMult);
+dashSlider.style.accentColor = '#38bdf8';
+dashSlider.addEventListener('input', () => {
+controlSettings.dashSpeedMult = Number(dashSlider.value);
+dashVal.textContent = `${controlSettings.dashSpeedMult.toFixed(2)}x`;
+saveControls(controlSettings);
+});
+dashLine.appendChild(dashTop);
+dashLine.appendChild(dashSlider);
+wrap.appendChild(dashLine);
+const invLabel = document.createElement('label');
+invLabel.className = 'checkbox-row';
+invLabel.style.justifyContent = 'flex-start';
+const invChk = document.createElement('input');
+invChk.type = 'checkbox';
+invChk.checked = Boolean(controlSettings.invertMove);
+invChk.addEventListener('change', () => {
+controlSettings.invertMove = invChk.checked;
+saveControls(controlSettings);
+});
+const invSpan = document.createElement('span');
+invSpan.textContent = '左右移動を反転する';
+invLabel.appendChild(invChk);
+invLabel.appendChild(invSpan);
+wrap.appendChild(invLabel);
+const resetBtn = document.createElement('button');
+resetBtn.type = 'button';
+resetBtn.textContent = '操作設定を初期値に戻す';
+resetBtn.style.marginTop = '6px';
+resetBtn.addEventListener('click', () => {
+listeningControlField = null;
+controlSettings = { ...DEFAULT_CONTROLS };
+saveControls(controlSettings);
+rows.forEach(r => {
+keyButtons[r.key].classList.remove('active-lock');
+keyButtons[r.key].textContent = formatKeyLabel(controlSettings[r.key]);
+});
+dashSlider.value = String(controlSettings.dashSpeedMult);
+dashVal.textContent = `${controlSettings.dashSpeedMult.toFixed(2)}x`;
+invChk.checked = false;
+});
+wrap.appendChild(resetBtn);
+box.appendChild(wrap);
+refreshSettingsModalUI = () => {
+rows.forEach(r => {
+const btn = keyButtons[r.key];
+if (!btn) return;
+const active = listeningControlField === r.key;
+btn.classList.toggle('active-lock', active);
+btn.textContent = active ? 'キーを押してください...' : formatKeyLabel(controlSettings[r.key]);
+});
+dashSlider.value = String(controlSettings.dashSpeedMult);
+dashVal.textContent = `${Number(controlSettings.dashSpeedMult).toFixed(2)}x`;
+invChk.checked = Boolean(controlSettings.invertMove);
+};
+refreshSettingsModalUI();
+});
+});
+const ACCOUNTS_DB_KEY = 'byu_accounts_db_v1';
+const SUPABASE_URL = 'https://asjzxncehtqlxojwmfax.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable__vmHbm9CN3pW4BzcI8EObQ_yjvt6_7I'; // 公開用キー
+const AUTH_SESSION_KEY = 'byu_supabase_session_v2';
+function readSupabaseSession() {
+try {
+const raw = localStorage.getItem(AUTH_SESSION_KEY);
+const session = raw ? JSON.parse(raw) : null;
+return session && typeof session === 'object' ? session : null;
+} catch (_) { return null; }
+}
+function saveSupabaseSession(data, username = '') {
+if (!data || !data.access_token || !data.refresh_token) return false;
+const session = {
+access_token: data.access_token,
+refresh_token: data.refresh_token,
+expires_at: Number(data.expires_at) || (Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600)),
+username: username || (data.user && data.user.user_metadata && data.user.user_metadata.username) || ''
+};
+try {
+localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+sessionStorage.setItem('byu_sb_access_token', data.access_token);
+return true;
+} catch (_) { return false; }
+}
+function clearSupabaseSession() {
+try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
+try { sessionStorage.removeItem('byu_sb_access_token'); } catch (_) {}
+}
+function getSupabaseHeaders(useAuthToken = false) {
+const headers = { 'Content-Type': 'application/json' };
+if (SUPABASE_ANON_KEY) {
+headers['apikey'] = SUPABASE_ANON_KEY;
+headers['Authorization'] = `Bearer ${SUPABASE_ANON_KEY}`;
+}
+if (useAuthToken) {
+const saved = readSupabaseSession();
+const tok = (saved && saved.access_token) || sessionStorage.getItem('byu_sb_access_token');
+if (tok) headers['Authorization'] = `Bearer ${tok}`;
+}
+return headers;
+}
+async function sbRefreshSession() {
+const saved = readSupabaseSession();
+if (!saved || !saved.refresh_token) return false;
+try {
+const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+method: 'POST',
+headers: getSupabaseHeaders(false),
+body: JSON.stringify({ refresh_token: saved.refresh_token })
+});
+const data = await res.json().catch(() => ({}));
+if (!res.ok || !data.access_token || !data.refresh_token) {
+clearSupabaseSession();
+setLoggedInAccount(null);
+return false;
+}
+return saveSupabaseSession(data, saved.username);
+} catch (_) { return false; }
+}
+function buildPseudoEmail(username) {
+const safeAscii = Array.from(String(username).toLowerCase())
+.map(ch => (/[a-z0-9._-]/.test(ch) ? ch : 'u' + ch.charCodeAt(0).toString(36)))
+.join('')
+.slice(0, 48) || 'player';
+return `${safeAscii}@players.breakyou.local`;
+}
+async function sbSignUpAccount(username, password) {
+  const emailPseudo =
+    `${encodeURIComponent(username.toLowerCase())}@players.breakyou.local`;
+
+  if (!SUPABASE_ANON_KEY) {
+    return {
+      ok: false,
+      message: 'Supabaseの接続キーが設定されていません。'
+    };
+  }
+
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/auth/v1/signup`,
+      {
+        method: 'POST',
+        headers: getSupabaseHeaders(false),
+        body: JSON.stringify({
+          email: emailPseudo,
+          password,
+          data: {
+            player_name: username
+          }
+        })
+      }
+    );
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        message:
+          data.msg ||
+          data.error_description ||
+          data.message ||
+          'クラウド登録に失敗しました。'
+      };
+    }
+
+    if (data.access_token) {
+      sessionStorage.setItem(
+        'byu_sb_access_token',
+        data.access_token
+      );
+    }
+
+    return {
+      ok: true,
+      mode: 'supabase'
+    };
+
+  } catch (error) {
+    return {
+      ok: false,
+      message:
+        '通信に失敗しました。インターネット接続を確認してください。' + getOpenInBrowserNotice()
+    };
+  }
+}
+async function sbSignInAccount(username, password, localAccountValid = false) {
+if (!hasSupabaseCloudConfig()) {
+return localAccountValid
+? { ok: true, mode: 'local' }
+: { ok: false, message: 'クラウド接続設定がありません。' };
+}
+const emailPseudo = buildPseudoEmail(username);
+try {
+const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+method: 'POST',
+headers: getSupabaseHeaders(false),
+body: JSON.stringify({ email: emailPseudo, password })
+});
+const data = await res.json().catch(() => ({}));
+if (res.ok && saveSupabaseSession(data, username)) return { ok: true, mode: 'supabase' };
+if (localAccountValid) {
+clearSupabaseSession();
+return { ok: true, mode: 'local' };
+}
+return { ok: false, message: data.msg || data.error_description || data.message || 'アカウント名またはパスワードが正しくありません。' };
+} catch (_) {
+if (localAccountValid) {
+clearSupabaseSession();
+return { ok: true, mode: 'local' };
+}
+return { ok: false, message: 'クラウドに接続できません。通信環境を確認してください。' + getOpenInBrowserNotice() };
+}
+}
+const cloudClearedSeedsCache = new Map();
+let cloudRunRecordsCache = [];
+function hasSupabaseCloudConfig() {
+return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+}
+async function sbSyncClearedSeedsToCloud(username, seedsArray) {
+if (!hasSupabaseCloudConfig() || !username) return;
+const cleanList = Array.from(new Set((Array.isArray(seedsArray) ? seedsArray : []).map(String).filter(Boolean)));
+try {
+await fetch(`${SUPABASE_URL}/rest/v1/player_cleared_seeds`, {
+method: 'POST',
+headers: { ...getSupabaseHeaders(true), 'Prefer': 'resolution=merge-duplicates' },
+body: JSON.stringify({
+username,
+cleared_seeds: cleanList,
+updated_at: new Date().toISOString()
+})
+});
+} catch (_) {}
+}
+async function sbLoadClearedSeedsFromCloud(username) {
+if (!hasSupabaseCloudConfig() || !username) return null;
+try {
+const q = `${SUPABASE_URL}/rest/v1/player_cleared_seeds?username=eq.${encodeURIComponent(username)}&select=cleared_seeds&limit=1`;
+const res = await fetch(q, {
+method: 'GET',
+headers: getSupabaseHeaders(true)
+});
+if (!res.ok) return null;
+const rows = await res.json().catch(() => []);
+if (Array.isArray(rows) && rows.length > 0 && Array.isArray(rows[0].cleared_seeds)) {
+const list = rows[0].cleared_seeds.map(String);
+cloudClearedSeedsCache.set(username, new Set(list));
+try {
+localStorage.setItem(`${CLEARED_SEEDS_KEY}::${username}`, JSON.stringify(list));
+} catch (_) {}
+return new Set(list);
+}
+return null;
+} catch (_) {
+return null;
+}
+}
+async function sbSaveRunRecordToCloud(entry, username = null) {
+if (!hasSupabaseCloudConfig()) return;
+try {
+await fetch(`${SUPABASE_URL}/rest/v1/run_records`, {
+method: 'POST',
+headers: { ...getSupabaseHeaders(true), 'Prefer': 'return=minimal' },
+body: JSON.stringify({
+username: username || getLoggedInAccount() || null,
+seed: String(entry.seed),
+difficulty: String(entry.difficulty),
+speed: Number(entry.speed),
+time_sec: Number(entry.time),
+miss: Number(entry.miss),
+max_combo: Number(entry.maxCombo),
+created_at: entry.at || new Date().toISOString()
+})
+});
+} catch (_) {}
+}
+async function syncAccountCloudDataOnLogin(username) {
+if (!hasSupabaseCloudConfig() || !username) return;
+try {
+const localRaw = localStorage.getItem(`${CLEARED_SEEDS_KEY}::${username}`);
+const localArr = localRaw ? JSON.parse(localRaw) : [];
+const localSet = new Set(Array.isArray(localArr) ? localArr.map(String) : []);
+const remoteSet = await sbLoadClearedSeedsFromCloud(username);
+const merged = new Set([...localSet, ...(remoteSet ? Array.from(remoteSet) : [])]);
+const mergedArr = Array.from(merged);
+cloudClearedSeedsCache.set(username, merged);
+try {
+localStorage.setItem(`${CLEARED_SEEDS_KEY}::${username}`, JSON.stringify(mergedArr));
+} catch (_) {}
+await sbSyncClearedSeedsToCloud(username, mergedArr);
+if (ui.secretSeedModal && ui.secretSeedModal.classList.contains('show')) {
+renderSecretSeedPanels();
+}
+} catch (_) {}
+await sbLoadRunRecordsFromCloud();
+}
+function hashPasswordSimple(pw) {
+let h = 0x811c9dc5 >>> 0;
+for (let i = 0; i < pw.length; i++) {
+h ^= pw.charCodeAt(i);
+h = Math.imul(h, 0x01000193);
+}
+return (h >>> 0).toString(16).padStart(8, '0');
+}
+function bytesToHex(bytes) {
+return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+function hexToBytes(hex) {
+if (!/^(?:[0-9a-f]{2})+$/i.test(hex)) return null;
+return new Uint8Array(hex.match(/.{2}/g).map(v => parseInt(v, 16)));
+}
+async function createPasswordHash(password) {
+const c = window.crypto;
+if (c && c.subtle && typeof c.getRandomValues === 'function' && typeof TextEncoder !== 'undefined') {
+try {
+const salt = c.getRandomValues(new Uint8Array(16));
+const key = await c.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+const bits = await c.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256);
+return `pbkdf2$150000$${bytesToHex(salt)}$${bytesToHex(new Uint8Array(bits))}`;
+} catch (_) {}
+}
+return `legacy$${hashPasswordSimple(password)}`;
+}
+async function verifyPasswordHash(password, stored) {
+if (typeof stored !== 'string' || !stored) return false;
+if (stored.startsWith('pbkdf2$')) {
+const parts = stored.split('$');
+const iterations = Number(parts[1]);
+const salt = hexToBytes(parts[2] || '');
+const expected = hexToBytes(parts[3] || '');
+const c = window.crypto;
+if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 500000 ||
+!salt || !expected || !c || !c.subtle || typeof TextEncoder === 'undefined') return false;
+try {
+const key = await c.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+const bits = await c.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, key, expected.length * 8);
+const actual = new Uint8Array(bits);
+if (actual.length !== expected.length) return false;
+let diff = 0;
+for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+return diff === 0;
+} catch (_) { return false; }
+}
+if (stored.startsWith('legacy$')) return stored.slice(7) === hashPasswordSimple(password);
+return stored === hashPasswordSimple(password);
+}
+function getAccountsDB() {
+try {
+const raw = localStorage.getItem(ACCOUNTS_DB_KEY);
+const parsed = raw ? JSON.parse(raw) : {};
+return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+} catch (_) {
+return {};
+}
+}
+function saveAccountsDB(db) {
+try {
+localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
+return true;
+} catch (_) { return false; }
+}
+ui.startPlayerBtn.addEventListener('click', () => {
+const currentUser = getLoggedInAccount();
+if (currentUser) {
+openInfoModal(currentUser, (box) => {
+const db = getAccountsDB();
+const accountKey = Object.keys(db).find(k => k.toLowerCase() === currentUser.toLowerCase());
+const accountInfo = accountKey ? db[accountKey] : null;
+if (accountInfo && accountInfo.authMode === 'local') {
+const note = document.createElement('p');
+note.style.fontSize = '12px';
+note.style.color = '#fbbf24';
+note.textContent = 'このアカウントはこの端末内に保存されています。他の端末では利用できません。';
+box.appendChild(note);
+}
+const isLocalAccount = Boolean(accountInfo && (accountInfo.authMode === 'local' || !accountInfo.syncedWith));
+let cloudRegBtn = null;
+let cloudRegStatusP = null;
+
+if (isLocalAccount) {
+cloudRegStatusP = document.createElement('p');
+cloudRegStatusP.style.fontSize = '12px';
+cloudRegStatusP.style.minHeight = '16px';
+cloudRegStatusP.style.color = '#7dd3fc';
+cloudRegStatusP.textContent = '';
+
+const pwPromptRow = document.createElement('div');
+pwPromptRow.style.display = 'none';
+pwPromptRow.style.flexDirection = 'column';
+pwPromptRow.style.gap = '6px';
+pwPromptRow.style.alignItems = 'center';
+
+const cloudPwInput = document.createElement('input');
+cloudPwInput.type = 'password';
+cloudPwInput.placeholder = '現在のパスワード（クラウド登録用）';
+Object.assign(cloudPwInput.style, {
+width: 'min(280px, 100%)',
+background: '#040914',
+color: '#f0f9ff',
+border: '1px solid rgba(56, 189, 248, 0.45)',
+borderRadius: '8px',
+padding: '8px 10px',
+fontSize: '13px',
+userSelect: 'text',
+webkitUserSelect: 'text'
+});
+
+const confirmCloudBtn = document.createElement('button');
+confirmCloudBtn.type = 'button';
+confirmCloudBtn.className = 'primary';
+confirmCloudBtn.textContent = 'このパスワードでクラウドに登録';
+
+pwPromptRow.appendChild(cloudPwInput);
+pwPromptRow.appendChild(confirmCloudBtn);
+
+async function runCloudUpgrade(pwToUse) {
+if (!pwToUse || pwToUse.length < 4) {
+cloudRegStatusP.style.color = '#fb7185';
+cloudRegStatusP.textContent = '4文字以上のパスワードを入力してください。';
+pwPromptRow.style.display = 'flex';
+cloudPwInput.focus();
+return;
+}
+if (!hasSupabaseCloudConfig()) {
+cloudRegStatusP.style.color = '#fb7185';
+cloudRegStatusP.textContent = 'クラウド接続設定がありません。';
+return;
+}
+cloudRegBtn.disabled = true;
+confirmCloudBtn.disabled = true;
+const prevText = cloudRegBtn.textContent;
+cloudRegBtn.textContent = 'クラウド登録中...';
+cloudRegStatusP.style.color = '#7dd3fc';
+cloudRegStatusP.textContent = 'クラウドへ登録・同期しています...';
+try {
+let res = await sbSignUpAccount(currentUser, pwToUse);
+if (res.ok && res.mode !== 'supabase') {
+res = await sbSignInAccount(currentUser, pwToUse, false);
+}
+if (!res.ok || res.mode !== 'supabase') {
+const signInTry = await sbSignInAccount(currentUser, pwToUse, false);
+if (!signInTry.ok || signInTry.mode !== 'supabase') {
+cloudRegStatusP.style.color = '#fb7185';
+cloudRegStatusP.textContent = (signInTry && signInTry.message) || (res && res.message) || 'クラウド登録できませんでした。別のアカウント名やパスワードをお試しください。';
+return;
+}
+}
+const updatedHash = await createPasswordHash(pwToUse);
+const freshDb = getAccountsDB();
+const targetKey = Object.keys(freshDb).find(k => k.toLowerCase() === currentUser.toLowerCase()) || currentUser;
+freshDb[targetKey] = {
+createdAt: (accountInfo && accountInfo.createdAt) || new Date().toISOString(),
+passwordHash: updatedHash,
+authMode: 'supabase',
+syncedWith: SUPABASE_URL
+};
+saveAccountsDB(freshDb);
+setLoggedInAccount(targetKey);
+await syncAccountCloudDataOnLogin(targetKey);
+const localRecs = loadAccountLocalRecords(targetKey);
+for (const r of localRecs) {
+await sbSaveRunRecordToCloud(r, targetKey);
+}
+pwPromptRow.style.display = 'none';
+cloudRegBtn.style.display = 'none';
+cloudRegStatusP.style.color = '#34d399';
+cloudRegStatusP.textContent = 'クラウド登録が完了しました！他の端末と同期できます。';
+} catch (_) {
+cloudRegStatusP.style.color = '#fb7185';
+cloudRegStatusP.textContent = '通信エラーが発生しました。もう一度お試しください。';
+} finally {
+cloudRegBtn.disabled = false;
+confirmCloudBtn.disabled = false;
+cloudRegBtn.textContent = prevText;
+}
+}
+
+cloudRegBtn = document.createElement('button');
+cloudRegBtn.type = 'button';
+cloudRegBtn.className = 'primary';
+cloudRegBtn.textContent = 'クラウド登録';
+cloudRegBtn.addEventListener('click', async () => {
+if (pwPromptRow.style.display === 'flex') {
+await runCloudUpgrade(cloudPwInput.value);
+return;
+}
+pwPromptRow.style.display = 'flex';
+cloudPwInput.focus();
+cloudRegStatusP.style.color = '#7dd3fc';
+cloudRegStatusP.textContent = '登録に使用するパスワードを入力して実行してください。';
+});
+
+confirmCloudBtn.addEventListener('click', async () => {
+await runCloudUpgrade(cloudPwInput.value);
+});
+cloudPwInput.addEventListener('keydown', async (e) => {
+if (e.key === 'Enter') {
+e.preventDefault();
+await runCloudUpgrade(cloudPwInput.value);
+}
+});
+
+box.appendChild(cloudRegBtn);
+box.appendChild(pwPromptRow);
+box.appendChild(cloudRegStatusP);
+}
+
+const logoutBtn = document.createElement('button');
+logoutBtn.type = 'button';
+logoutBtn.className = isLocalAccount ? '' : 'primary';
+logoutBtn.textContent = 'ログアウト';
+logoutBtn.addEventListener('click', () => {
+setKeepLoginEnabled(false);
+clearSupabaseSession();
+setLoggedInAccount(null);
+ui.infoModal.classList.remove('show');
+});
+box.appendChild(logoutBtn);
+});
+return;
+}
+openInfoModal('アカウント設定', (box) => {
+const modeRow = document.createElement('div');
+modeRow.style.display = 'flex';
+modeRow.style.gap = '8px';
+modeRow.style.justifyContent = 'center';
+const registerTabBtn = document.createElement('button');
+registerTabBtn.type = 'button';
+registerTabBtn.className = 'filter-btn active';
+registerTabBtn.textContent = '新規登録';
+const loginTabBtn = document.createElement('button');
+loginTabBtn.type = 'button';
+loginTabBtn.className = 'filter-btn';
+loginTabBtn.textContent = 'ログイン';
+modeRow.appendChild(registerTabBtn);
+modeRow.appendChild(loginTabBtn);
+box.appendChild(modeRow);
+const formCol = document.createElement('div');
+formCol.style.display = 'flex';
+formCol.style.flexDirection = 'column';
+formCol.style.gap = '8px';
+formCol.style.alignItems = 'center';
+const inputStyle = {
+width: 'min(280px, 100%)',
+background: '#040914',
+color: '#f0f9ff',
+border: '1px solid rgba(56, 189, 248, 0.45)',
+borderRadius: '8px',
+padding: '8px 10px',
+fontSize: '13px',
+userSelect: 'text',
+webkitUserSelect: 'text'
+};
+const userInput = document.createElement('input');
+userInput.type = 'text';
+userInput.placeholder = 'アカウント名（ユーザー名）';
+Object.assign(userInput.style, inputStyle);
+const pwInput = document.createElement('input');
+pwInput.type = 'password';
+pwInput.placeholder = 'パスワード（4文字以上）';
+Object.assign(pwInput.style, inputStyle);
+const feedbackP = document.createElement('p');
+feedbackP.style.fontSize = '12px';
+feedbackP.style.minHeight = '18px';
+feedbackP.style.color = '#fda4af';
+const submitBtn = document.createElement('button');
+submitBtn.type = 'button';
+submitBtn.className = 'primary';
+submitBtn.textContent = 'アカウント登録';
+let isRegisterMode = true;
+function updateModeUI() {
+registerTabBtn.classList.toggle('active', isRegisterMode);
+loginTabBtn.classList.toggle('active', !isRegisterMode);
+submitBtn.textContent = isRegisterMode ? 'アカウント登録' : 'ログイン';
+pwInput.placeholder = isRegisterMode ? 'パスワード（4文字以上）' : 'パスワード';
+feedbackP.textContent = '';
+feedbackP.style.color = '#fda4af';
+}
+registerTabBtn.addEventListener('click', () => { isRegisterMode = true; updateModeUI(); });
+loginTabBtn.addEventListener('click', () => { isRegisterMode = false; updateModeUI(); });
+submitBtn.addEventListener('click', async () => {
+if (submitBtn.disabled) return;
+const name = userInput.value.trim();
+const pw = pwInput.value;
+if (!name) {
+feedbackP.style.color = '#fda4af';
+feedbackP.textContent = 'アカウント名を入力してください。';
+return;
+}
+if (!pw) {
+feedbackP.style.color = '#fda4af';
+feedbackP.textContent = 'パスワードを入力してください。';
+return;
+}
+if (name.length > 32 || /[\u0000-\u001f]/.test(name) || ['__proto__', 'prototype', 'constructor'].includes(name.toLowerCase())) {
+feedbackP.style.color = '#fda4af';
+feedbackP.textContent = 'アカウント名は32文字以内で入力してください。';
+return;
+}
+const db = getAccountsDB();
+const normName = name.toLowerCase();
+const matchedKey = Object.keys(db).find(k => k.toLowerCase() === normName);
+submitBtn.disabled = true;
+registerTabBtn.disabled = true;
+loginTabBtn.disabled = true;
+const originalLabel = isRegisterMode ? 'アカウント登録' : 'ログイン';
+submitBtn.textContent = '処理中...';
+feedbackP.textContent = '';
+try {
+if (isRegisterMode) {
+  if (pw.length < 8) {
+    feedbackP.style.color = '#fda4af';
+    feedbackP.textContent = 'パスワードは8文字以上で入力してください。';
+    return;
+  }
+
+  const exists = Object.keys(db).some(
+    k => k.toLowerCase() === normName
+  );
+
+  if (exists) {
+    feedbackP.style.color = '#fb7185';
+    feedbackP.textContent =
+      'そのアカウント名はすでに使われています。別の名前を入力してください。';
+    return;
+  }
+
+  sbSignUpAccount(name, pw).then((res) => {
+    if (!res.ok) {
+      feedbackP.style.color = '#fb7185';
+      feedbackP.textContent =
+        res.message || '登録に失敗しました。';
+      return;
+    }
+
+    db[name] = {
+      createdAt: new Date().toISOString(),
+      syncedWith: SUPABASE_URL
+    };
+
+    saveAccountsDB(db);
+    setLoggedInAccount(name);
+    syncAccountCloudDataOnLogin(name);
+    promptKeepLoginChoice();
+  });
+}
+const targetName = matchedKey || name;
+const localEntry = matchedKey ? db[matchedKey] : null;
+const localValid = Boolean(localEntry && await verifyPasswordHash(pw, localEntry.passwordHash));
+if (localEntry && localEntry.authMode === 'local') {
+if (!localValid) {
+feedbackP.style.color = '#fb7185';
+feedbackP.textContent = 'アカウント名またはパスワードが正しくありません。';
+return;
+}
+clearSupabaseSession();
+setLoggedInAccount(targetName);
+feedbackP.style.color = '#67e8f9';
+feedbackP.textContent = '端末内アカウントにログインしました。';
+setTimeout(() => { promptKeepLoginChoice(); }, 500);
+return;
+}
+const res = await sbSignInAccount(targetName, pw, localValid);
+if (!res.ok) {
+feedbackP.style.color = '#fb7185';
+feedbackP.textContent = res.message || 'ログインに失敗しました。';
+return;
+}
+const mode = res.mode || (localValid ? 'local' : 'supabase');
+const updatedHash = await createPasswordHash(pw);
+db[targetName] = {
+createdAt: (localEntry && localEntry.createdAt) || new Date().toISOString(),
+passwordHash: updatedHash,
+authMode: mode,
+syncedWith: mode === 'supabase' ? SUPABASE_URL : null
+};
+const accountSaved = saveAccountsDB(db);
+if (!accountSaved && mode === 'local') {
+feedbackP.style.color = '#fb7185';
+feedbackP.textContent = '端末に保存できませんでした。空き容量を確認してください。';
+return;
+}
+if (mode === 'local') clearSupabaseSession();
+setLoggedInAccount(targetName);
+if (mode === 'supabase') syncAccountCloudDataOnLogin(targetName);
+feedbackP.style.color = '#67e8f9';
+feedbackP.textContent = mode === 'supabase' ? 'ログインしました。' : '端末内アカウントにログインしました。';
+setTimeout(() => { promptKeepLoginChoice(); }, 500);
+} catch (err) {
+feedbackP.style.color = '#fb7185';
+feedbackP.textContent = '処理中にエラーが発生しました。もう一度お試しください。';
+} finally {
+submitBtn.disabled = false;
+registerTabBtn.disabled = false;
+loginTabBtn.disabled = false;
+submitBtn.textContent = originalLabel;
+}
+});
+[userInput, pwInput].forEach(input => input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); } }));
+
+formCol.appendChild(userInput);
+formCol.appendChild(pwInput);
+formCol.appendChild(feedbackP);
+formCol.appendChild(submitBtn);
+box.appendChild(formCol);
+});
+});
+ui.startDuoPlayBtn.addEventListener('click', () => {
+openInfoModal('2人プレイ（準備中）', (box) => {
+const p = document.createElement('p');
+p.textContent = 'Web版は1人プレイのみ対応です。2人プレイはアプリ版での実装を検討しています。';
+box.appendChild(p);
+});
+});
+function mergeRunRecords(localList, cloudList) {
+const combined = [...(Array.isArray(cloudList) ? cloudList : []), ...(Array.isArray(localList) ? localList : [])];
+const seen = new Set();
+const unique = [];
+for (const r of combined) {
+const sig = `${r.at || ''}|${r.seed}|${r.difficulty}|${Number(r.speed).toFixed(2)}|${Number(r.time).toFixed(2)}|${r.miss}|${r.maxCombo}`;
+if (!seen.has(sig)) {
+seen.add(sig);
+unique.push(r);
+}
+}
+return unique;
+}
+function getAccountRecordsStorageKey(username) {
+return `${RUN_RECORDS_KEY}::${username}`;
+}
+function clearGuestOrLoggedOutRecords() {
+cloudRunRecordsCache = [];
+try { localStorage.removeItem(RUN_RECORDS_KEY); } catch (_) {}
+if ((recordsScreenMode === 'personal' || recordsScreenMode === 'world') &&
+screens.records && screens.records.classList.contains('active')) {
+renderRecordsScreen();
+}
+}
+function loadAccountLocalRecords(username) {
+if (!username) return [];
+try {
+const raw = localStorage.getItem(getAccountRecordsStorageKey(username));
+const parsed = raw ? JSON.parse(raw) : [];
+return Array.isArray(parsed) ? parsed : [];
+} catch (_) {
+return [];
+}
+}
+function saveAccountLocalRecords(username, list) {
+if (!username) return;
+try {
+localStorage.setItem(getAccountRecordsStorageKey(username), JSON.stringify((Array.isArray(list) ? list : []).slice(0, 200)));
+} catch (_) {}
+}
+async function sbLoadRunRecordsFromCloud(username = null) {
+const activeUser = username || getLoggedInAccount();
+if (!hasSupabaseCloudConfig() || !activeUser) {
+cloudRunRecordsCache = [];
+return null;
+}
+try {
+const q = `${SUPABASE_URL}/rest/v1/run_records?username=eq.${encodeURIComponent(activeUser)}&select=seed,difficulty,speed,max_speed,time_sec,miss,max_combo,created_at&order=created_at.desc&limit=200`;
+const res = await fetch(q, {
+method: 'GET',
+headers: getSupabaseHeaders(true)
+});
+if (!res.ok) return null;
+const rows = await res.json().catch(() => []);
+if (!Array.isArray(rows)) return null;
+const mapped = rows.map(r => ({
+seed: r.seed,
+difficulty: r.difficulty,
+speed: Number(r.speed),
+maxSpeed: Number(r.max_speed ?? r.speed ?? 1.0),
+time: Number(r.time_sec),
+miss: Number(r.miss),
+maxCombo: Number(r.max_combo),
+at: r.created_at || ''
+}));
+cloudRunRecordsCache = mapped;
+const localList = loadAccountLocalRecords(activeUser);
+const merged = mergeRunRecords(localList, mapped);
+saveAccountLocalRecords(activeUser, merged);
+return merged;
+} catch (_) {
+return null;
+}
+}
+function getAllRunRecords() {
+const activeUser = getLoggedInAccount();
+if (!activeUser) return guestRunRecordsCache.slice();
+const localList = loadAccountLocalRecords(activeUser);
+return mergeRunRecords(localList, cloudRunRecordsCache);
+}
+async function deleteSelectedRunRecords(sigsToDelete) {
+const activeUser = getLoggedInAccount();
+if (!activeUser || !sigsToDelete || sigsToDelete.size === 0) return;
+const currentLocal = loadAccountLocalRecords(activeUser);
+const filteredLocal = currentLocal.filter(r => !sigsToDelete.has(getRecordSignature(r)));
+saveAccountLocalRecords(activeUser, filteredLocal);
+cloudRunRecordsCache = cloudRunRecordsCache.filter(r => !sigsToDelete.has(getRecordSignature(r)));
+const publishedSet = getPublishedWorldSignatures();
+let pubChanged = false;
+for (const sig of sigsToDelete) {
+if (publishedSet.has(sig)) {
+publishedSet.delete(sig);
+pubChanged = true;
+}
+}
+if (pubChanged) {
+savePublishedWorldSignatures(publishedSet);
+}
+if (hasSupabaseCloudConfig()) {
+try {
+const q = `${SUPABASE_URL}/rest/v1/run_records?username=eq.${encodeURIComponent(activeUser)}&select=id,seed,difficulty,speed,time_sec,miss,max_combo,created_at&limit=200`;
+const res = await fetch(q, {
+method: 'GET',
+headers: getSupabaseHeaders(true)
+});
+if (res.ok) {
+const rows = await res.json().catch(() => []);
+if (Array.isArray(rows)) {
+for (const row of rows) {
+const mappedSig = getRecordSignature({
+seed: row.seed,
+difficulty: row.difficulty,
+speed: Number(row.speed),
+time: Number(row.time_sec),
+miss: Number(row.miss),
+maxCombo: Number(row.max_combo),
+at: row.created_at || ''
+});
+if (sigsToDelete.has(mappedSig) && row.id !== undefined && row.id !== null) {
+await fetch(`${SUPABASE_URL}/rest/v1/run_records?id=eq.${encodeURIComponent(String(row.id))}`, {
+method: 'DELETE',
+headers: getSupabaseHeaders(true)
+}).catch(() => {});
+}
+}
+}
+}
+} catch (_) {}
+}
+}
+const WORLD_PUBLISHED_KEY = 'byu_world_published_v1';
+let recordsScreenMode = 'personal'; // 'personal' | 'world'
+let activeRecordTab = 'single'; // 'single' | 'rensen_normal' | 'secret' | 'rensen_secret'
+let recordSelectionMode = false;
+let selectedRecordSigs = new Set();
+function getPublishedWorldSignatures() {
+try {
+const raw = localStorage.getItem(WORLD_PUBLISHED_KEY);
+const arr = raw ? JSON.parse(raw) : [];
+return new Set(Array.isArray(arr) ? arr.map(String) : []);
+} catch (_) {
+return new Set();
+}
+}
+function savePublishedWorldSignatures(setObj) {
+try {
+localStorage.setItem(WORLD_PUBLISHED_KEY, JSON.stringify(Array.from(setObj)));
+} catch (_) {}
+}
+function getRecordSignature(r) {
+return `${r.at || ''}|${r.seed}|${r.difficulty}|${Number(r.speed).toFixed(2)}|${Number(r.time).toFixed(2)}|${r.miss}|${r.maxCombo}`;
+}
+function isSecretRecord(r) {
+const s = String(r.seed ?? '').trim().toLowerCase();
+const base = s.replace(/:0$/i, '');
+if (KNOWN_SECRET_SEEDS.has(base) || s.includes('+')) return true;
+return ['error', 'largest', 'breaking'].includes(base);
+}
+function isRensenRecord(r) {
+return String(r.difficulty ?? '') === '連戦';
+}
+function filterRecordsByTab(records, tabKey) {
+if (tabKey === 'single') {
+return records.filter(r => !isRensenRecord(r) && !isSecretRecord(r));
+}
+if (tabKey === 'rensen_normal') {
+return records.filter(r => isRensenRecord(r) && !isSecretRecord(r));
+}
+if (tabKey === 'secret') {
+return records.filter(r => !isRensenRecord(r) && isSecretRecord(r));
+}
+if (tabKey === 'rensen_secret') {
+return records.filter(r => isRensenRecord(r) && isSecretRecord(r));
+}
+return records;
+}
+function renderRecordsScreen() {
+const screenEl = document.getElementById('recordsScreen');
+if (!screenEl) return;
+screens.records = screenEl;
+const titleEl = document.getElementById('recordsScreenTitle');
+const badgeEl = document.getElementById('recordsModeBadge');
+const tabsBar = document.getElementById('recordsTabsBar');
+const tableWrap = document.getElementById('recordsTableContainer');
+const hintEl = document.getElementById('recordsFooterHint');
+const isWorld = recordsScreenMode === 'world';
+titleEl.textContent = isWorld ? '世界記録' : '記録';
+badgeEl.innerHTML = '';
+badgeEl.style.display = 'flex';
+badgeEl.style.alignItems = 'center';
+badgeEl.style.gap = '8px';
+if (!isWorld) {
+const selectDelBtn = document.createElement('button');
+selectDelBtn.type = 'button';
+selectDelBtn.className = 'seed-mini-btn' + (recordSelectionMode ? ' active-lock' : '');
+selectDelBtn.textContent = recordSelectionMode ? '選択削除を実行' : '選択削除';
+selectDelBtn.addEventListener('click', async () => {
+if (!recordSelectionMode) {
+recordSelectionMode = true;
+selectedRecordSigs.clear();
+renderRecordsScreen();
+return;
+}
+if (selectedRecordSigs.size > 0) {
+await deleteSelectedRunRecords(new Set(selectedRecordSigs));
+}
+recordSelectionMode = false;
+selectedRecordSigs.clear();
+renderRecordsScreen();
+});
+badgeEl.appendChild(selectDelBtn);
+if (recordSelectionMode) {
+const cancelSelBtn = document.createElement('button');
+cancelSelBtn.type = 'button';
+cancelSelBtn.className = 'seed-mini-btn';
+cancelSelBtn.textContent = 'キャンセル';
+cancelSelBtn.addEventListener('click', () => {
+recordSelectionMode = false;
+selectedRecordSigs.clear();
+renderRecordsScreen();
+});
+badgeEl.appendChild(cancelSelBtn);
+}
+}
+hintEl.textContent = '';
+const tabs = [
+{ key: 'single', label: '単体難易度' },
+{ key: 'rensen_normal', label: '連続挑戦（普通）' },
+{ key: 'secret', label: '隠しシード' },
+{ key: 'rensen_secret', label: '連続挑戦（隠し）' }
+];
+tabsBar.innerHTML = '';
+tabs.forEach(t => {
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'filter-btn' + (t.key === activeRecordTab ? ' active' : '');
+btn.textContent = t.label;
+btn.addEventListener('click', () => {
+activeRecordTab = t.key;
+renderRecordsScreen();
+});
+tabsBar.appendChild(btn);
+});
+const allRecords = getAllRunRecords();
+const publishedSet = getPublishedWorldSignatures();
+const tabRecords = filterRecordsByTab(allRecords, activeRecordTab);
+const displayRows = isWorld
+? tabRecords
+.filter(r => publishedSet.has(getRecordSignature(r)))
+.sort((a, b) => Number(a.time) - Number(b.time))
+: tabRecords;
+tableWrap.innerHTML = '';
+const table = document.createElement('table');
+table.className = 'records-grid-table';
+const thead = document.createElement('thead');
+const headTr = document.createElement('tr');
+const headers = [];
+if (!isWorld && recordSelectionMode) headers.push('選択');
+headers.push('Seed', 'Difficulty', 'Speed', 'Maxspeed', 'Time', 'Miss', 'Maxcombo');
+if (isWorld) headers.push('世界記録');
+headers.forEach(h => {
+const th = document.createElement('th');
+th.textContent = h;
+headTr.appendChild(th);
+});
+thead.appendChild(headTr);
+table.appendChild(thead);
+const tbody = document.createElement('tbody');
+if (displayRows.length === 0) {
+const emptyTr = document.createElement('tr');
+const td = document.createElement('td');
+td.colSpan = headers.length;
+td.style.padding = '22px';
+td.style.color = '#94a3b8';
+td.textContent = isWorld
+? '提出された世界記録はまだありません。下の「記録から選択して提出」から出したい記録を選んでください。'
+: '該当する記録はありません。';
+emptyTr.appendChild(td);
+tbody.appendChild(emptyTr);
+} else {
+displayRows.forEach(r => {
+const tr = document.createElement('tr');
+const sig = getRecordSignature(r);
+const isPub = publishedSet.has(sig);
+const isPicked = selectedRecordSigs.has(sig);
+if (isPub) tr.classList.add('is-published');
+if (!isWorld && recordSelectionMode && isPicked) {
+tr.style.background = 'rgba(251, 113, 133, 0.18)';
+}
+if (!isWorld && recordSelectionMode) {
+const selTd = document.createElement('td');
+const chk = document.createElement('input');
+chk.type = 'checkbox';
+chk.checked = isPicked;
+chk.style.touchAction = 'auto';
+chk.addEventListener('change', () => {
+if (chk.checked) selectedRecordSigs.add(sig);
+else selectedRecordSigs.delete(sig);
+renderRecordsScreen();
+});
+selTd.appendChild(chk);
+tr.appendChild(selTd);
+}
+const recordedMaxSpeed = Number(r.maxSpeed ?? r.speed ?? 1.0);
+const cells = [
+String(r.seed),
+String(r.difficulty),
+`${Number(r.speed).toFixed(1)}x`,
+`${recordedMaxSpeed.toFixed(2)}x`,
+`${Number(r.time).toFixed(2)}s`,
+String(r.miss),
+String(r.maxCombo)
+];
+cells.forEach(val => {
+const td = document.createElement('td');
+td.textContent = val;
+tr.appendChild(td);
+});
+if (!isWorld && recordSelectionMode) {
+tr.style.cursor = 'pointer';
+tr.addEventListener('click', (e) => {
+if (e.target && e.target.tagName === 'INPUT') return;
+if (selectedRecordSigs.has(sig)) selectedRecordSigs.delete(sig);
+else selectedRecordSigs.add(sig);
+renderRecordsScreen();
+});
+}
+if (isWorld) {
+const actTd = document.createElement('td');
+const toggleBtn = document.createElement('button');
+toggleBtn.type = 'button';
+toggleBtn.className = 'seed-mini-btn';
+toggleBtn.textContent = isPub ? '取消' : '提出';
+toggleBtn.addEventListener('click', () => {
+const nextSet = getPublishedWorldSignatures();
+if (nextSet.has(sig)) nextSet.delete(sig);
+else nextSet.add(sig);
+savePublishedWorldSignatures(nextSet);
+renderRecordsScreen();
+});
+actTd.appendChild(toggleBtn);
+tr.appendChild(actTd);
+}
+tbody.appendChild(tr);
+});
+}
+table.appendChild(tbody);
+tableWrap.appendChild(table);
+if (isWorld) {
+const pickerBox = document.createElement('div');
+pickerBox.style.padding = '10px 12px';
+pickerBox.style.borderTop = '1px solid rgba(56, 189, 248, 0.25)';
+pickerBox.style.display = 'flex';
+pickerBox.style.flexDirection = 'column';
+pickerBox.style.gap = '6px';
+const pickerLabel = document.createElement('div');
+pickerLabel.style.fontSize = '12px';
+pickerLabel.style.fontWeight = '700';
+pickerLabel.style.color = '#7dd3fc';
+pickerLabel.textContent = 'このタブの自分の記録から世界記録に出すものを選択：';
+pickerBox.appendChild(pickerLabel);
+if (tabRecords.length === 0) {
+const noneP = document.createElement('div');
+noneP.style.fontSize = '12px';
+noneP.style.color = '#94a3b8';
+noneP.textContent = 'このタブの記録がありません。';
+pickerBox.appendChild(noneP);
+} else {
+tabRecords.forEach(r => {
+const sig = getRecordSignature(r);
+const checked = publishedSet.has(sig);
+const row = document.createElement('div');
+row.style.display = 'flex';
+row.style.alignItems = 'center';
+row.style.justifyContent = 'space-between';
+row.style.gap = '8px';
+row.style.padding = '6px 8px';
+row.style.borderRadius = '8px';
+row.style.background = 'rgba(11, 20, 38, 0.8)';
+row.style.fontSize = '12px';
+const infoSpan = document.createElement('span');
+const recMaxSpd = Number(r.maxSpeed ?? r.speed ?? 1.0);
+infoSpan.textContent = `${r.seed} | ${r.difficulty} | ${Number(r.speed).toFixed(1)}x | Max:${recMaxSpd.toFixed(2)}x | ${Number(r.time).toFixed(2)}s | Miss:${r.miss} | Maxcombo:${r.maxCombo}`;
+const pickBtn = document.createElement('button');
+pickBtn.type = 'button';
+pickBtn.className = 'seed-mini-btn' + (checked ? ' active-lock' : '');
+pickBtn.textContent = checked ? '提出中' : '世界記録に出す';
+pickBtn.addEventListener('click', () => {
+const nextSet = getPublishedWorldSignatures();
+if (nextSet.has(sig)) nextSet.delete(sig);
+else nextSet.add(sig);
+savePublishedWorldSignatures(nextSet);
+renderRecordsScreen();
+});
+row.appendChild(infoSpan);
+row.appendChild(pickBtn);
+pickerBox.appendChild(row);
+});
+}
+tableWrap.appendChild(pickerBox);
+}
+}
+async function openRecordsScreen(mode) {
+recordsScreenMode = mode;
+activeRecordTab = 'single';
+recordSelectionMode = false;
+selectedRecordSigs.clear();
+const activeUser = getLoggedInAccount();
+if (!activeUser) {
+clearGuestOrLoggedOutRecords();
+} else {
+await sbLoadRunRecordsFromCloud(activeUser);
+}
+renderRecordsScreen();
+activateForcedLandscape();
+showScreen('records');
+}
+const backFromRecordsBtn = document.getElementById('backFromRecordsBtn');
+if (backFromRecordsBtn) {
+backFromRecordsBtn.addEventListener('click', () => {
+showScreen('entry');
+});
+}
+ui.startRecordsBtn.addEventListener('click', () => {
+openRecordsScreen('personal');
+});
+ui.startWorldRecordsBtn.addEventListener('click', () => {
+openRecordsScreen('world');
+});
+ui.backToEntryBtn.addEventListener('click', () => {
+showScreen('entry');
+});
+const CLEARED_SEEDS_KEY = 'byu_cleared_seeds_v1';
+const ACCOUNT_KEY = 'byu_account_user_v1';
+const KEEP_LOGIN_KEY = 'byu_keep_login_v1';
+const CONTROLS_KEY = 'byu_controls_v1';
+const DEFAULT_CONTROLS = {
+moveLeftKey: 'KeyA',
+moveRightKey: 'KeyD',
+altLeftKey: 'ArrowLeft',
+altRightKey: 'ArrowRight',
+jgKey: 'KeyW',
+dashKey: 'ShiftLeft',
+dashSpeedMult: 1.75,
+invertMove: false
+};
+function formatKeyLabel(code) {
+if (!code) return '未設定';
+if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Shift') return 'Shift';
+if (code === 'Space') return 'Space';
+if (code === 'ArrowLeft') return '←';
+if (code === 'ArrowRight') return '→';
+if (code.startsWith('Key')) return code.slice(3);
+if (code.startsWith('Digit')) return code.slice(5);
+return code;
+}
+function loadControls() {
+try {
+const raw = localStorage.getItem(CONTROLS_KEY);
+if (raw) {
+return { ...DEFAULT_CONTROLS, ...JSON.parse(raw) };
+}
+} catch (_) {}
+return { ...DEFAULT_CONTROLS };
+}
+function saveControls(cfg) {
+try {
+localStorage.setItem(CONTROLS_KEY, JSON.stringify(cfg));
+} catch (_) {}
+}
+let controlSettings = loadControls();
+function updateTopAccountButtonLabel() {
+if (!ui.startPlayerBtn) return;
+const currentUser = getLoggedInAccount();
+ui.startPlayerBtn.textContent = currentUser ? currentUser : 'アカウント設定';
+}
+function removeTargetLocalAccount(targetUsername) {
+const normTarget = String(targetUsername || '').trim().toLowerCase();
+if (!normTarget) return false;
+let success = true;
+try {
+const rawDb = localStorage.getItem(ACCOUNTS_DB_KEY);
+const db = rawDb ? JSON.parse(rawDb) : {};
+if (db && typeof db === 'object' && !Array.isArray(db)) {
+let changed = false;
+for (const key of Object.keys(db)) {
+if (key.toLowerCase() === normTarget) {
+delete db[key];
+changed = true;
+}
+}
+if (changed) localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
+} else if (rawDb) {
+success = false;
+}
+} catch (_) { success = false; }
+try {
+const current = localStorage.getItem(ACCOUNT_KEY);
+if (current && current.trim().toLowerCase() === normTarget) {
+localStorage.removeItem(ACCOUNT_KEY);
+const saved = readSupabaseSession();
+if (saved && String(saved.username || '').trim().toLowerCase() === normTarget) clearSupabaseSession();
+}
+} catch (_) { success = false; }
+return success;
+}
+
+function isKeepLoginEnabled() {
+try { return localStorage.getItem(KEEP_LOGIN_KEY) === '1'; } catch (_) { return false; }
+}
+function setKeepLoginEnabled(enabled) {
+try {
+if (enabled) localStorage.setItem(KEEP_LOGIN_KEY, '1');
+else localStorage.removeItem(KEEP_LOGIN_KEY);
+} catch (_) {}
+}
+function promptKeepLoginChoice(onDone) {
+openInfoModal('ログイン保持の確認', (box) => {
+const p = document.createElement('p');
+p.textContent = 'ログイン状況を保持しますか？';
+p.style.textAlign = 'center';
+p.style.marginBottom = '16px';
+box.appendChild(p);
+
+const row = document.createElement('div');
+row.style.display = 'flex';
+row.style.gap = '12px';
+row.style.justifyContent = 'center';
+
+const yesBtn = document.createElement('button');
+yesBtn.type = 'button';
+yesBtn.className = 'primary';
+yesBtn.textContent = 'はい';
+yesBtn.addEventListener('click', () => {
+setKeepLoginEnabled(true);
+ui.infoModal.classList.remove('show');
+if (onDone) onDone(true);
+});
+
+const noBtn = document.createElement('button');
+noBtn.type = 'button';
+noBtn.textContent = 'いいえ';
+noBtn.addEventListener('click', () => {
+setKeepLoginEnabled(false);
+ui.infoModal.classList.remove('show');
+if (onDone) onDone(false);
+});
+
+row.appendChild(yesBtn);
+row.appendChild(noBtn);
+box.appendChild(row);
+});
+}
+
+async function restoreAccountSessionOnEntry() {
+if (!isKeepLoginEnabled()) {
+clearSupabaseSession();
+setLoggedInAccount(null);
+updateTopAccountButtonLabel();
+return;
+}
+const current = getLoggedInAccount();
+const db = getAccountsDB();
+const localKey = current && Object.keys(db).find(k => k.toLowerCase() === current.toLowerCase());
+const localEntry = localKey ? db[localKey] : null;
+if (localEntry && (localEntry.authMode === 'local' || (localEntry.passwordHash && !localEntry.authMode))) {
+clearSupabaseSession();
+setLoggedInAccount(localKey);
+updateTopAccountButtonLabel();
+return;
+}
+const saved = readSupabaseSession();
+if (!saved || !saved.access_token || !saved.username) {
+setLoggedInAccount(null);
+updateTopAccountButtonLabel();
+return;
+}
+const nowSec = Math.floor(Date.now() / 1000);
+if (Number(saved.expires_at || 0) <= nowSec + 90) {
+const refreshed = await sbRefreshSession();
+if (!refreshed) {
+updateTopAccountButtonLabel();
+return;
+}
+} else {
+try { sessionStorage.setItem('byu_sb_access_token', saved.access_token); } catch (_) {}
+}
+setLoggedInAccount(saved.username);
+updateTopAccountButtonLabel();
+syncAccountCloudDataOnLogin(saved.username);
+}
+function getLoggedInAccount() {
+try {
+const u = localStorage.getItem(ACCOUNT_KEY);
+return u && u.trim() ? u.trim() : null;
+} catch (_) {
+return null;
+}
+}
+function setLoggedInAccount(username) {
+try {
+if (username && username.trim()) {
+localStorage.setItem(ACCOUNT_KEY, username.trim());
+} else {
+localStorage.removeItem(ACCOUNT_KEY);
+}
+} catch (_) {}
+if (!username || !username.trim()) {
+sessionClearedSeeds.clear();
+selectedSecretSeeds.clear();
+colonZeroExpanded = false;
+clearGuestOrLoggedOutRecords();
+if (!menuState.seedLocked) {
+ui.seedInput.value = String(menuState.lockedSeedValue || 123456);
+}
+} else {
+cloudRunRecordsCache = loadAccountLocalRecords(username.trim());
+}
+updateTopAccountButtonLabel();
+renderSecretSeedPanels();
+}
+const sessionClearedSeeds = new Set();
+const APP_VERSION = 'v44';
+let guestRunRecordsCache = [];
+function getClearedSeeds() {
+const account = getLoggedInAccount();
+if (!account) {
+return new Set(sessionClearedSeeds);
+}
+let localSet = new Set();
+try {
+const raw = localStorage.getItem(`${CLEARED_SEEDS_KEY}::${account}`);
+const arr = raw ? JSON.parse(raw) : [];
+localSet = new Set(Array.isArray(arr) ? arr.map(String) : []);
+} catch (_) {}
+const cachedCloud = cloudClearedSeedsCache.get(account);
+if (cachedCloud) {
+return new Set([...localSet, ...cachedCloud]);
+}
+return localSet;
+}
+function markSeedCleared(seedVal) {
+const key = normalizeSeedKey(String(seedVal));
+sessionClearedSeeds.add(key);
+const account = getLoggedInAccount();
+if (!account) return;
+try {
+const storageKey = `${CLEARED_SEEDS_KEY}::${account}`;
+const raw = localStorage.getItem(storageKey);
+const arr = raw ? JSON.parse(raw) : [];
+const set = new Set(Array.isArray(arr) ? arr.map(String) : []);
+set.add(key);
+const cachedCloud = cloudClearedSeedsCache.get(account);
+if (cachedCloud) {
+cachedCloud.add(key);
+} else {
+cloudClearedSeedsCache.set(account, new Set(set));
+}
+const mergedArr = Array.from(new Set([...set, ...(cachedCloud ? Array.from(cachedCloud) : [])]));
+localStorage.setItem(storageKey, JSON.stringify(mergedArr));
+sbSyncClearedSeedsToCloud(account, mergedArr);
+} catch (_) {}
+}
+const SINGLE_SEED_DEFS = [
+{ key: '0', name: '0', category: 'func', catchcopy: '「1度ミスると終わりだ」', effect: '1ミスで GAME OVER に' },
+{ key: '365', name: '365', category: 'func', catchcopy: '「1年、四季を感じる」', effect: '背景やブロックを四季の色に / 制限時間365秒' },
+{ key: '366', name: '366', category: 'func', catchcopy: '「うるう年、一日多い…いらね」', effect: '背景やブロックを四季の色に / 制限時間366秒 / 中央に"stone"追加' },
+{ key: 'π', name: 'π', category: 'func', catchcopy: '「3.141592…終わりが見えない…」', effect: '3 Miss で Game Over に / 一列壊すと上から一列追加 / エンドレスモード' },
+{ key: 'big', name: 'big', category: 'func', catchcopy: '「玉がでっか〜い」', effect: '玉が大きくなる / 常に2ブロック貫通' },
+{ key: 'bomb', name: 'bomb', category: 'func', catchcopy: '「楽だしきもち〜」', effect: '全ブロックが"bomb"に' },
+{ key: 'double', name: 'double', category: 'func', catchcopy: '「全部壊すの大変…めんど…」', effect: '全ブロックが"double"に' },
+{ key: 'gravity', name: 'gravity', category: 'func', catchcopy: '「ゲーム変わった！？避けゲーや」', effect: '玉消去、ランダムにブロックが落下 / "stone"は幅いっぱいになり落下しジャスガで壊せる / 1回でも当たると Game Over に' },
+{ key: 'long', name: 'long', category: 'func', catchcopy: '「棒がなっが〜い」', effect: '棒が長くなる' },
+{ key: 'normal', name: 'normal', category: 'func', catchcopy: '「普通にやるよりも簡単」', effect: '全ブロックが"normal"に' },
+{ key: 'reflection', name: 'reflection', category: 'func', catchcopy: '「（ブロック）反射して抵抗すればよかったんや…反省」', effect: 'ブロックが高確率で壊れず棒から一番遠い場所に玉を反射する / "bomb"が他ブロックより反射する確率が高い / 反射時、ブロックが光り黄色の火花が散る' },
+{ key: 'sand', name: 'sand', category: 'func', catchcopy: '「隠しシードの中で一番楽しい！！」', effect: 'ブロック破壊時、砂状に / 砂が棒に触れたらブロック復活 / "stone"は5回当てると砂状に' },
+{ key: 'dream', name: 'dream', category: 'func', catchcopy: '「はっ！！今のは夢か〜」', effect: '1回全破壊すると1回完全復活 / 1回目は軽く画面が揺れる / 稀にブロックが壊れなくなる' },
+{ key: 'illusion', name: 'illusion', category: 'func', catchcopy: '「あべこべでややこしい」', effect: 'ブロックの性能そのまま見た目がランダムに / 稀に玉と棒が見えなくなる' },
+{ key: 'heavy', name: 'heavy', category: 'func', catchcopy: '「玉がおっも〜い」', effect: '玉の速度が低下 / ジャスガ加速度1/2に' },
+{ key: 'automatic', name: 'automatic', category: 'func', catchcopy: '「お茶でもついでこよっと」', effect: '玉が自動でブロックを狙い棒に戻る / "stone"消去' },
+{ key: 'shoot', name: 'shoot', category: 'func', catchcopy: '「ゲーム変わった！？STGや」', effect: '玉消去、ジャスガボタンで玉発射（シューティングゲーム風） / レトロな音楽を流す' },
+{ key: 'fire', name: 'fire', category: 'visual', catchcopy: '「飛び火しないでね」', effect: '玉が炎のようになる / 速度が上がると尾が長くなる' },
+{ key: 'heartbeat', name: 'heartbeat', category: 'visual', catchcopy: '「背景が生きてる!?」', effect: '背景のグリッドにそって心電図' },
+{ key: 'laser', name: 'laser', category: 'visual', catchcopy: '「あの剣みたいでかっこいい」', effect: 'エネルギーの脈動が走るネオン棒に / 移動時に残像をおく' },
+{ key: 'metallic', name: 'metallic', category: 'visual', catchcopy: '「ジャスガのエフェクトかっこいい」', effect: '銀の光沢があるメタリック棒 / ジャストガードで火花を放つ' },
+{ key: 'monochrome', name: 'monochrome', category: 'visual', catchcopy: '「昔の写真みたい」', effect: '画面に写っているもの全てがモノクロに' },
+{ key: 'simple', name: 'simple', category: 'visual', catchcopy: '「すっごいシンプル」', effect: 'ネオンのような発光がなくなり、全て単色になる / 玉は白色の円、棒は青色の棒に' },
+{ key: 'thunder', name: 'thunder', category: 'visual', catchcopy: '「インパクトない稲妻」', effect: '玉が雷のようになる / 速度が上がると尾が長くなる' },
+{ key: 'water', name: 'water', category: 'visual', catchcopy: '「水滴の強化版」', effect: '玉が水滴のようになる / 速度が上がると尾が長くなる' },
+{ key: 'disco', name: 'disco', category: 'visual', catchcopy: '「気分がハイになってきた!!」', effect: 'ブロックがミラーボールのようにランダム発色' },
+{ key: 'tort', name: 'tort', category: 'visual', catchcopy: '「なんか見づらいんだけど…」', effect: '画面上に黄色いもやがかかる' },
+{ key: 'catch', name: 'catch', category: 'visual', catchcopy: '「落とすなよ…絶対に落とすなよ…」', effect: '（玉消去）ブロックがランダムに落下 / 1つでも取りこぼすと GAME OVER / 石ブロックはジャストガードで回収' }
+];
+const COMBO_SEED_DEFS = [
+{ key: 'error', name: 'Error', catchcopy: '「バグってる!! Help me!!」', effect: '※ normal & double & bomb で出現 / ブロック全てにグリッジエフェクト / ザーザー音 / 玉が稀に別の場所にワープ' },
+{ key: 'largest', name: 'Largest', catchcopy: '「操作してるの巨人!?」', effect: '※ big & long で出現 / 玉が大きくなる・棒が長くなる・玉が常に2ブロック貫通・石もジャストガード3発で壊せる' },
+{ key: 'breaking', name: 'Breaking', catchcopy: '「もうこれ以外しないかも…てかムズっ」', effect: '※ gravity & sand で出現 / ブロックがバラバラの砂状になりランダム落下（石5回・ダブル2回・それ以外1回） / ボムブロックは1回でも取り逃がすと GAME OVER / 砂に当たるとブロックが元の場所に戻る / どれだけ元通りにできたかを競う' }
+];
+const COLON_ZERO_TARGETS = ['0', '365', '366', 'π', 'big', 'long', 'normal', 'bomb', 'double', 'sand', 'shoot', 'reflection', 'illusion', 'dream', 'heavy', 'automatic', 'error', 'largest', 'breaking'];
+let colonZeroExpanded = false;
+const selectedSecretSeeds = new Set();
+function normalizeSingleSeedKey(key) {
+const low = String(key ?? '').trim().toLowerCase();
+return low === 'π' ? 'pi' : low;
+}
+function renderSelectedSeedChips() {
+const chipsEl = document.getElementById('selectedSeedChips');
+if (!chipsEl) return;
+const list = Array.from(selectedSecretSeeds);
+if (list.length === 0) {
+chipsEl.style.display = 'none';
+chipsEl.innerHTML = '';
+return;
+}
+chipsEl.style.display = 'inline-flex';
+chipsEl.innerHTML = list.map(k => {
+const def = SINGLE_SEED_DEFS.find(d => d.key === k);
+const label = def ? def.name : k;
+return `<span class="seed-chip" data-remove-chip="${k}" title="タップで解除">${label} ×</span>`;
+}).join('');
+chipsEl.querySelectorAll('[data-remove-chip]').forEach(chipEl => {
+chipEl.addEventListener('click', (ev) => {
+ev.stopPropagation();
+const remKey = chipEl.getAttribute('data-remove-chip');
+if (!remKey) return;
+selectedSecretSeeds.delete(remKey);
+syncSeedInputFromSelection();
+if (ui.secretSeedModal && ui.secretSeedModal.classList.contains('show')) {
+renderSecretSeedPanels();
+}
+});
+});
+}
+function syncSeedInputFromSelection() {
+renderSelectedSeedChips();
+clearSeedError();
+}
+function resolveComboSeedFromSelection(seedList) {
+const normSet = new Set(seedList.map(normalizeSingleSeedKey));
+if (normSet.size === 2 && normSet.has('big') && normSet.has('long')) {
+return { matched: true, comboKey: 'largest', displayName: 'Largest' };
+}
+if (normSet.size === 3 && normSet.has('normal') && normSet.has('double') && normSet.has('bomb')) {
+return { matched: true, comboKey: 'error', displayName: 'Error' };
+}
+if (normSet.size === 2 && normSet.has('gravity') && normSet.has('sand')) {
+return { matched: true, comboKey: 'breaking', displayName: 'Breaking' };
+}
+return { matched: false, comboKey: null, displayName: null };
+}
+function renderSeedCard(item, isUnlocked, isSelectable = false, isSelected = false) {
+const selClass = isSelected ? ' selected-seed' : '';
+const clickClass = isSelectable ? ' selectable' : '';
+const attrKey = isSelectable ? ` data-secret-key="${item.key}"` : '';
+if (!isUnlocked) {
+return `<div class="panel-box secret-seed-card${clickClass}${selClass}"${attrKey} style="gap:4px; padding:10px 12px;">
+ <div style="font-size:14px; font-weight:800; color:#94a3b8; text-align:center;">？？？</div>
+ </div>`;
+}
+return `<div class="panel-box secret-seed-card${clickClass}${selClass}"${attrKey} style="gap:4px; padding:10px 12px;">
+ <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+ <strong style="font-size:13px; color:#67e8f9;">${item.name}</strong>
+ <span style="font-size:12px; color:#e2e8f0;">${item.catchcopy}</span>
+ </div>
+ <div style="font-size:12px; color:#cbd5e1; white-space:pre-line;">${item.effect}</div>
+ </div>`;
+}
+function isSingleSeedUnlocked(def, clearedSet) {
+return clearedSet.has(def.key) || clearedSet.has(normalizeSingleSeedKey(def.key));
+}
+function renderSecretSeedPanels() {
+const cleared = getClearedSeeds();
+for (const k of Array.from(selectedSecretSeeds)) {
+const found = SINGLE_SEED_DEFS.find(d => d.key === k);
+if (!found || !isSingleSeedUnlocked(found, cleared)) {
+selectedSecretSeeds.delete(k);
+}
+}
+let lastCategory = null;
+singleSeedPanel.innerHTML = SINGLE_SEED_DEFS.map(d => {
+let headerHtml = '';
+if (d.category !== lastCategory) {
+lastCategory = d.category;
+const catLabel = d.category === 'visual' ? '見た目' : '機能';
+headerHtml = `<div style="margin-top:${d.category === 'visual' ? '8px' : '0'}; padding:4px 8px; border-left:3px solid #38bdf8; font-size:13px; font-weight:800; color:#7dd3fc; letter-spacing:0.06em;">${catLabel}</div>`;
+}
+const isUnlocked = isSingleSeedUnlocked(d, cleared);
+const isSelected = isUnlocked && selectedSecretSeeds.has(d.key);
+const cardHtml = renderSeedCard(d, isUnlocked, isUnlocked, isSelected);
+if (!isUnlocked) {
+return headerHtml + cardHtml.replace(
+'class="panel-box secret-seed-card',
+'aria-disabled="true" title="未解放のため選択できません" style="opacity:0.65; cursor:not-allowed; gap:4px; padding:10px 12px;" class="panel-box secret-seed-card'
+);
+}
+return headerHtml + cardHtml;
+}).join('');
+singleSeedPanel.querySelectorAll('[data-secret-key]').forEach(el => {
+el.addEventListener('click', () => {
+const k = el.getAttribute('data-secret-key');
+if (!k) return;
+const def = SINGLE_SEED_DEFS.find(d => d.key === k);
+if (!def || !isSingleSeedUnlocked(def, cleared)) {
+return;
+}
+if (selectedSecretSeeds.has(k)) {
+selectedSecretSeeds.delete(k);
+} else {
+selectedSecretSeeds.add(k);
+}
+syncSeedInputFromSelection();
+renderSecretSeedPanels();
+});
+});
+let comboHtml = COMBO_SEED_DEFS.map(d => renderSeedCard(d, cleared.has(d.key), false, false)).join('');
+const hasZeroUnlocked = cleared.has('0');
+const anyFuncUnlocked = ['365', '366', 'π', 'big', 'long', 'normal', 'bomb', 'double', 'sand', 'shoot', 'reflection', 'illusion'].some(k => cleared.has(k));
+const anyColonZeroUnlocked = hasZeroUnlocked && (anyFuncUnlocked || cleared.has('0:0'));
+const czLabel = anyColonZeroUnlocked
+? ':0系（タップで 〜:0 一覧を表示）'
+: '？？？';
+comboHtml += `<button id="colonZeroSeriesBtn" type="button" style="width:100%; text-align:center; padding:10px 12px;">
+ ${czLabel}
+ </button>`;
+if (colonZeroExpanded) {
+comboHtml += `<div id="colonZeroList" style="display:flex; flex-direction:column; gap:6px; padding-left:8px;">` +
+COLON_ZERO_TARGETS.map(baseKey => {
+const czKey = `${baseKey}:0`;
+const unlocked = baseKey === '0'
+? (cleared.has('0') && cleared.has('0:0'))
+: (cleared.has('0') && cleared.has(baseKey));
+if (!unlocked) {
+return `<div class="panel-box" style="padding:8px 10px;">
+ <div style="font-size:13px; font-weight:700; color:#94a3b8; text-align:center;">？？？</div>
+ </div>`;
+}
+const desc = baseKey === '0'
+? 'ジャストガード失敗で即 GAME OVER（追加効果なし）'
+: `${baseKey} の効果 + ジャストガード失敗で即 GAME OVER`;
+return `<div class="panel-box" style="padding:8px 10px; gap:3px;">
+ <strong style="font-size:12px; color:#fde68a;">${czKey}</strong>
+ <span style="font-size:12px; color:#e2e8f0;">${desc}</span>
+ </div>`;
+}).join('') +
+`</div>`;
+}
+comboSeedPanel.innerHTML = comboHtml;
+const czBtn = document.getElementById('colonZeroSeriesBtn');
+if (czBtn) {
+czBtn.addEventListener('click', () => {
+colonZeroExpanded = !colonZeroExpanded;
+renderSecretSeedPanels();
+});
+}
+}
+function saveRunRecord(entry) {
+const activeUser = getLoggedInAccount();
+if (!activeUser) {
+guestRunRecordsCache.unshift(entry);
+if (guestRunRecordsCache.length > 200) guestRunRecordsCache.length = 200;
+return;
+}
+cloudRunRecordsCache.unshift(entry);
+if (cloudRunRecordsCache.length > 200) cloudRunRecordsCache.length = 200;
+const list = loadAccountLocalRecords(activeUser);
+list.unshift(entry);
+saveAccountLocalRecords(activeUser, list);
+sbSaveRunRecordToCloud(entry, activeUser);
+}
+function hashSeed(str) {
+let h = 2166136261 >>> 0;
+for (let i = 0; i < str.length; i++) {
+h ^= str.charCodeAt(i);
+h = Math.imul(h, 16777619);
+}
+return h >>> 0;
+}
+function mulberry32(a) {
+return function() {
+let t = (a += 0x6D2B79F5);
+t = Math.imul(t ^ (t >>> 15), t | 1);
+t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+}
+const DIFF_CONFIG = {
+NORMAL: { cols: 20, rows: 5,  maxStone: 4,  maxBomb: 2, maxDoubleRatio: 0.20 },
+HARD:   { cols: 20, rows: 10, maxStone: 6,  maxBomb: 4, maxDoubleRatio: 0.30 },
+DEVIL:  { cols: 25, rows: 15, maxStone: 10, maxBomb: 6, maxDoubleRatio: 0.40 }
+};
+function distGrid(a, b) {
+return Math.hypot(a.row - b.row, a.col - b.col);
+}
+function pickSpacedCells(cells, count, placedSpecials, rng) {
+const chosen = [];
+const pool = cells.slice();
+while (chosen.length < count && pool.length > 0) {
+let bestScore = -1;
+let bestIdx = 0;
+for (let i = 0; i < pool.length; i++) {
+const c = pool[i];
+let minDist = Infinity;
+for (const sp of placedSpecials) {
+const d = distGrid(c, sp);
+if (d < minDist) minDist = d;
+}
+for (const ch of chosen) {
+const d = distGrid(c, ch);
+if (d < minDist) minDist = d;
+}
+const score = (minDist === Infinity ? 999 : minDist) + rng() * 0.25;
+if (score > bestScore) {
+bestScore = score;
+bestIdx = i;
+}
+}
+const picked = pool.splice(bestIdx, 1)[0];
+chosen.push(picked);
+placedSpecials.push(picked);
+}
+return chosen;
+}
+function generateStage(difficulty, seedNum) {
+const cfg = DIFF_CONFIG[difficulty] || DIFF_CONFIG.NORMAL;
+const rng = mulberry32(hashSeed(`${difficulty}::${seedNum}`));
+const marginX = 48;
+const topY = 58;
+const maxAreaH = difficulty === 'DEVIL' ? 370 : (difficulty === 'HARD' ? 310 : 210);
+const gap = difficulty === 'DEVIL' ? 3 : 4;
+const totalW = WORLD_W - marginX * 2;
+const bw = (totalW - gap * (cfg.cols - 1)) / cfg.cols;
+const bh = (maxAreaH - gap * (cfg.rows - 1)) / cfg.rows;
+const coords = [];
+for (let r = 0; r < cfg.rows; r++) {
+for (let c = 0; c < cfg.cols; c++) {
+coords.push({
+row: r,
+col: c,
+x: marginX + c * (bw + gap),
+y: topY + r * (bh + gap),
+w: bw,
+h: bh,
+type: 'NORMAL',
+hp: 1,
+maxHp: 1,
+alive: true
+});
+}
+}
+const totalCount = coords.length;
+const placedSpecials = [];
+const stoneCells = pickSpacedCells(coords, cfg.maxStone, placedSpecials, rng);
+const stoneSet = new Set(stoneCells.map(c => `${c.row},${c.col}`));
+for (const c of stoneCells) {
+c.type = 'STONE';
+c.hp = Infinity;
+c.maxHp = Infinity;
+}
+const nonStone = coords.filter(c => !stoneSet.has(`${c.row},${c.col}`));
+const bombCells = pickSpacedCells(nonStone, cfg.maxBomb, placedSpecials, rng);
+const bombSet = new Set(bombCells.map(c => `${c.row},${c.col}`));
+for (const c of bombCells) {
+c.type = 'BOMB';
+c.hp = 1;
+c.maxHp = 1;
+}
+const maxDouble = Math.floor(totalCount * cfg.maxDoubleRatio);
+const remainingForDouble = coords.filter(c => !stoneSet.has(`${c.row},${c.col}`) && !bombSet.has(`${c.row},${c.col}`));
+for (let i = remainingForDouble.length - 1; i > 0; i--) {
+const j = Math.floor(rng() * (i + 1));
+const tmp = remainingForDouble[i];
+remainingForDouble[i] = remainingForDouble[j];
+remainingForDouble[j] = tmp;
+}
+const doubleCount = Math.min(maxDouble, remainingForDouble.length);
+for (let i = 0; i < doubleCount; i++) {
+remainingForDouble[i].type = 'DOUBLE';
+remainingForDouble[i].hp = 2;
+remainingForDouble[i].maxHp = 2;
+}
+return coords;
+}
+const SEASON_PALETTES = [
+{ name: 'SPRING', bg: '#091d1a', grid: 'rgba(110, 231, 183, 0.08)', normalTop: '#34d399', normalMid: '#059669', normalBot: '#064e3b', border: '#a7f3d0' },
+{ name: 'SUMMER', bg: '#071b2e', grid: 'rgba(56, 189, 248, 0.09)', normalTop: '#38bdf8', normalMid: '#0284c7', normalBot: '#0c4a6e', border: '#bae6fd' },
+{ name: 'AUTUMN', bg: '#261207', grid: 'rgba(251, 146, 60, 0.09)', normalTop: '#fb923c', normalMid: '#ea580c', normalBot: '#7c2d12', border: '#fed7aa' },
+{ name: 'WINTER', bg: '#0c1528', grid: 'rgba(186, 230, 253, 0.09)', normalTop: '#e0f2fe', normalMid: '#7dd3fc', normalBot: '#1e3a8a', border: '#ffffff' }
+];
+let secretAudioCtx = null;
+let errorNoiseNode = null;
+let retroMusicTimer = null;
+function ensureSecretAudioCtx() {
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+if (!AudioCtx) return null;
+if (!secretAudioCtx) {
+secretAudioCtx = new AudioCtx();
+}
+if (secretAudioCtx.state === 'suspended') {
+secretAudioCtx.resume().catch(() => {});
+}
+return secretAudioCtx;
+}
+function stopSecretAudio() {
+if (errorNoiseNode) {
+try {
+errorNoiseNode.gain.setTargetAtTime(0.0001, secretAudioCtx.currentTime, 0.02);
+} catch (_) {}
+}
+if (retroMusicTimer) {
+clearInterval(retroMusicTimer);
+retroMusicTimer = null;
+}
+}
+function syncSecretAudio(activeMods) {
+stopSecretAudio();
+if (!state.playing || state.cleared) return;
+const ctxAudio = ensureSecretAudioCtx();
+if (!ctxAudio) return;
+if (activeMods.errorSound) {
+const bufferSize = ctxAudio.sampleRate * 2;
+const noiseBuffer = ctxAudio.createBuffer(1, bufferSize, ctxAudio.sampleRate);
+const output = noiseBuffer.getChannelData(0);
+for (let i = 0; i < bufferSize; i++) {
+output[i] = Math.random() * 2 - 1;
+}
+const whiteNoise = ctxAudio.createBufferSource();
+whiteNoise.buffer = noiseBuffer;
+whiteNoise.loop = true;
+const gain = ctxAudio.createGain();
+gain.gain.value = 0.035;
+whiteNoise.connect(gain);
+gain.connect(ctxAudio.destination);
+whiteNoise.start(0);
+errorNoiseNode = gain;
+}
+if (activeMods.retroMusic) {
+const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 392.0];
+let stepIdx = 0;
+retroMusicTimer = setInterval(() => {
+if (!state.playing || state.cleared || document.body.classList.contains('is-portrait')) return;
+try {
+const osc = ctxAudio.createOscillator();
+const g = ctxAudio.createGain();
+osc.type = 'square';
+osc.frequency.value = notes[stepIdx % notes.length];
+g.gain.setValueAtTime(0.03, ctxAudio.currentTime);
+g.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 0.14);
+osc.connect(g);
+g.connect(ctxAudio.destination);
+osc.start();
+osc.stop(ctxAudio.currentTime + 0.15);
+stepIdx += 1;
+} catch (_) {}
+}, 170);
+}
+}
+function createDefaultMods(rawKey = '', baseKey = '', hasColonZero = false) {
+return {
+rawKey,
+baseKey,
+hasColonZero,
+isSecretRandomStage: false,
+maxMisses: null,
+jgMissGameOver: false,
+timeLimitSec: null,
+addCenterStone: false,
+endlessBottomRefill: false,
+ballScale: 1.0,
+paddleScale: 1.0,
+pierceCount: 0,
+allNormal: false,
+allBomb: false,
+allDouble: false,
+gravityMode: false,
+sandMode: false,
+shootMode: false,
+retroMusic: false,
+reflectionMode: false,
+illusionMode: false,
+errorMode: false,
+errorSound: false,
+largestMode: false,
+breakingMode: false,
+seasonTheme: false,
+seasonNormalOnly: false,
+metallicVisual: false,
+laserVisual: false,
+fireVisual: false,
+thunderVisual: false,
+waterVisual: false,
+heartbeatVisual: false,
+monochromeVisual: false,
+simpleVisual: false,
+discoVisual: false,
+tortVisual: false,
+dreamVisual: false,
+heavyMode: false,
+automaticMode: false,
+catchVisual: false
+};
+}
+const SINGLE_SEED_EFFECTS = {
+'0': [m => { m.maxMisses = 1; }],
+'365': [m => { m.timeLimitSec = 365; }, m => { m.seasonTheme = true; }],
+'366': [m => { m.timeLimitSec = 366; }, m => { m.seasonTheme = true; }, m => { m.addCenterStone = true; }],
+'pi': [m => { m.maxMisses = 3; }, m => { m.endlessBottomRefill = true; }],
+'big': [m => { m.ballScale = 1.9; }],
+'long': [m => { m.paddleScale = 1.85; }],
+'normal': [m => { m.allNormal = true; }],
+'bomb': [m => { m.allBomb = true; }],
+'double': [m => { m.allDouble = true; }],
+'gravity': [m => { m.gravityMode = true; }],
+'sand': [m => { m.sandMode = true; }],
+'shoot': [m => { m.shootMode = true; }, m => { m.retroMusic = true; }],
+'reflection': [m => { m.reflectionMode = true; }],
+'illusion': [m => { m.illusionMode = true; }],
+'dream': [m => { m.dreamVisual = true; }],
+'heavy': [m => { m.heavyMode = true; }],
+'automatic': [m => { m.automaticMode = true; }]
+};
+function applyOneRandomEffectFromSingleSeed(mods, seedKey) {
+const effects = SINGLE_SEED_EFFECTS[normalizeSingleSeedKey(seedKey)];
+if (effects && effects.length > 0) {
+effects[Math.floor(Math.random() * effects.length)](mods);
+}
+}
+function resolveConflictingMods(mods) {
+const blockFlags = [];
+if (mods.allNormal) blockFlags.push('allNormal');
+if (mods.allBomb) blockFlags.push('allBomb');
+if (mods.allDouble) blockFlags.push('allDouble');
+if (blockFlags.length > 1) {
+const keep = blockFlags[Math.floor(Math.random() * blockFlags.length)];
+mods.allNormal = keep === 'allNormal';
+mods.allBomb = keep === 'allBomb';
+mods.allDouble = keep === 'allDouble';
+}
+if (mods.gravityMode && mods.breakingMode) {
+if (Math.random() < 0.5) {
+mods.breakingMode = false;
+} else {
+mods.gravityMode = false;
+}
+}
+if (mods.timeLimitSec === 365 && mods.addCenterStone) {
+if (Math.random() < 0.5) {
+mods.addCenterStone = false;
+} else {
+mods.timeLimitSec = 366;
+}
+}
+}
+function computeSeedMods(seedVal, customOptions = null) {
+if (customOptions && Array.isArray(customOptions.randomMixSeeds)) {
+const mods = createDefaultMods(String(seedVal ?? ''), 'random_mix', false);
+mods.skipRecord = true;
+for (const sKey of customOptions.randomMixSeeds) {
+applyOneRandomEffectFromSingleSeed(mods, sKey);
+}
+resolveConflictingMods(mods);
+return mods;
+}
+const raw = String(seedVal ?? '').trim();
+const hasColonZero = /:0$/i.test(raw);
+const baseLower = raw.replace(/:0$/i, '').toLowerCase();
+const mods = createDefaultMods(raw.toLowerCase(), baseLower, hasColonZero);
+const isKnownSecret = KNOWN_SECRET_SEEDS.has(baseLower) || ['error', 'largest', 'breaking'].includes(baseLower);
+if (isKnownSecret) {
+mods.isSecretRandomStage = true;
+}
+if (baseLower === '0') {
+if (hasColonZero) {
+mods.jgMissGameOver = true;
+} else {
+mods.maxMisses = 1;
+}
+}
+if (baseLower === '365') { mods.timeLimitSec = 365; mods.seasonTheme = true; mods.seasonNormalOnly = true; }
+if (baseLower === '366') { mods.timeLimitSec = 366; mods.seasonTheme = true; mods.seasonNormalOnly = true; mods.addCenterStone = true; }
+if (baseLower === 'pi' || baseLower === 'π') { mods.maxMisses = 3; mods.endlessBottomRefill = true; }
+if (baseLower === 'big') { mods.ballScale = 1.9; mods.pierceCount = 2; }
+if (baseLower === 'long') { mods.paddleScale = 1.85; }
+if (baseLower === 'normal') { mods.allNormal = true; }
+if (baseLower === 'bomb') { mods.allBomb = true; }
+if (baseLower === 'double') { mods.allDouble = true; }
+if (baseLower === 'gravity') { mods.gravityMode = true; }
+if (baseLower === 'sand') { mods.sandMode = true; }
+if (baseLower === 'shoot') { mods.shootMode = true; mods.retroMusic = true; }
+if (baseLower === 'reflection') { mods.reflectionMode = true; }
+if (baseLower === 'illusion') { mods.illusionMode = true; }
+if (baseLower === 'metallic') { mods.metallicVisual = true; }
+if (baseLower === 'laser') { mods.laserVisual = true; }
+if (baseLower === 'fire') { mods.fireVisual = true; }
+if (baseLower === 'thunder') { mods.thunderVisual = true; }
+if (baseLower === 'water') { mods.waterVisual = true; }
+if (baseLower === 'heartbeat') { mods.heartbeatVisual = true; }
+if (baseLower === 'monochrome') { mods.monochromeVisual = true; }
+if (baseLower === 'simple') { mods.simpleVisual = true; }
+if (baseLower === 'disco') { mods.discoVisual = true; }
+if (baseLower === 'tort') { mods.tortVisual = true; }
+if (baseLower === 'dream') { mods.dreamVisual = true; }
+if (baseLower === 'heavy') { mods.heavyMode = true; }
+if (baseLower === 'automatic') { mods.automaticMode = true; }
+if (baseLower === 'catch') { mods.catchVisual = true; }
+if (baseLower === 'error') {
+mods.errorMode = true;
+mods.errorSound = true;
+}
+if (baseLower === 'largest') {
+mods.ballScale = 1.9;
+mods.paddleScale = 1.85;
+mods.pierceCount = 2;
+mods.largestMode = true;
+}
+if (baseLower === 'breaking') {
+mods.breakingMode = true;
+mods.sandMode = true;
+}
+if (hasColonZero && baseLower !== '0' && !FORBIDDEN_COLON_ZERO_BASES.has(baseLower)) {
+mods.jgMissGameOver = true;
+}
+return mods;
+}
+function triggerGameOverState(reasonText) {
+if (!state.playing || state.cleared) return;
+state.playing = false;
+state.cleared = false;
+stopSecretAudio();
+if (state.rafId) cancelAnimationFrame(state.rafId);
+if (state.missCount >= 3) {
+markSeedCleared('pi');
+}
+const finalTime = state.elapsedSec + state.missCount * MISS_PENALTY_SEC;
+const diffLabel = state.rensenMode ? '連戦' : state.difficulty;
+const extraLine = state.mods && state.mods.breakingMode
+? `<br>元通り復元ブロック数: <strong>${state.restoredCount}</strong> / ${state.breakingTotalTarget}`
+: '';
+ui.resultTitle.textContent = 'GAME OVER';
+ui.resultTitle.style.color = '#fb7185';
+ui.resultStats.innerHTML =
+`${reasonText || 'ミス上限に達しました'}<br>` +
+`Seed: ${state.seed} / Difficulty: ${diffLabel} / Speed: ${state.gameSpeedMult.toFixed(1)}x<br>` +
+`Time: <strong>${finalTime.toFixed(2)}s</strong> / Miss: ${state.missCount} / 最大コンボ: ${state.maxCombo}${extraLine}`;
+ui.resultActions.innerHTML = '';
+const retryBtn = document.createElement('button');
+retryBtn.type = 'button';
+retryBtn.className = 'primary';
+retryBtn.textContent = 'RETRY';
+retryBtn.addEventListener('click', () => {
+ui.resultOverlay.classList.remove('show');
+beginSession({ rensen: false, startDiff: menuState.selectedDifficulty, seedVal: state.seed });
+});
+const menuBtn = document.createElement('button');
+menuBtn.type = 'button';
+menuBtn.textContent = 'メニューへ戻る';
+menuBtn.addEventListener('click', () => {
+ui.resultOverlay.classList.remove('show');
+showScreen('menu');
+});
+ui.resultActions.appendChild(retryBtn);
+ui.resultActions.appendChild(menuBtn);
+ui.resultOverlay.classList.add('show');
+updateHUD();
+}
+function applyModsToStage(blocks, difficulty, seedVal, mods) {
+const rng = mulberry32(hashSeed(`MODS::${difficulty}::${seedVal}`));
+for (const blk of blocks) {
+blk.stoneHits = 0;
+blk.isSand = false;
+blk.sandTimer = 0;
+blk.falling = false;
+blk.fallVy = 0;
+blk.fallCount = 0;
+blk.targetFalls = 0;
+blk.origX = blk.x;
+blk.origY = blk.y;
+blk.origW = blk.w;
+blk.origH = blk.h;
+blk.restored = false;
+if (mods.allNormal) {
+blk.type = 'NORMAL';
+blk.hp = 1;
+blk.maxHp = 1;
+} else if (mods.allBomb) {
+blk.type = 'BOMB';
+blk.hp = 1;
+blk.maxHp = 1;
+} else if (mods.allDouble) {
+blk.type = 'DOUBLE';
+blk.hp = 2;
+blk.maxHp = 2;
+}
+if (mods.breakingMode) {
+if (blk.type === 'STONE') blk.targetFalls = 5;
+else if (blk.type === 'DOUBLE') blk.targetFalls = 2;
+else if (blk.type === 'BOMB') blk.targetFalls = 1;
+else blk.targetFalls = 1;
+}
+}
+if ((mods.shootMode || mods.automaticMode) && blocks.length > 0) {
+for (const blk of blocks) {
+if (blk.type === 'STONE') {
+blk.alive = false;
+}
+}
+}
+if (mods.addCenterStone && blocks.length > 0) {
+const maxBlkBottom = blocks.reduce((m, b) => Math.max(m, b.y + b.h), 58);
+const stoneY = Math.min(WORLD_H - 125, Math.max(maxBlkBottom + 78, WORLD_H - 185));
+blocks.push({
+row: 999,
+col: 0,
+x: WORLD_W / 2 - 48,
+y: stoneY,
+w: 96,
+h: 18,
+type: 'STONE',
+hp: Infinity,
+maxHp: Infinity,
+alive: true,
+stoneHits: 0,
+isSand: false,
+sandTimer: 0,
+falling: false,
+fallVy: 0,
+fallCount: 0,
+targetFalls: 0,
+origX: WORLD_W / 2 - 48,
+origY: stoneY,
+origW: 96,
+origH: 18,
+restored: false
+});
+}
+if (mods.gravityMode && blocks.length > 0) {
+for (const blk of blocks) {
+if (blk.type === 'STONE') {
+blk.stoneHits = 0;
+}
+}
+}
+if (mods.illusionMode) {
+const visualTypes = ['NORMAL', 'DOUBLE', 'BOMB', 'STONE'];
+for (const blk of blocks) {
+blk.visualType = visualTypes[Math.floor(rng() * visualTypes.length)];
+}
+}
+return rng;
+}
+function spawnTopRowForPi(blocks, seedVal) {
+const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.NORMAL;
+const cols = cfg.cols;
+const maxRow = blocks.reduce((m, b) => Math.max(m, b.row), 0);
+const sampleBlk = blocks.find(b => b.alive && b.row < 900);
+const stepH = sampleBlk ? (sampleBlk.h + 4) : 22;
+for (const b of blocks) {
+if (b.row >= 900) continue;
+b.row += 1;
+b.y += stepH;
+b.origY += stepH;
+}
+const marginX = 48;
+const gap = 4;
+const bw = (WORLD_W - marginX * 2 - gap * (cols - 1)) / cols;
+const bh = sampleBlk ? sampleBlk.h : 18;
+const rng = mulberry32(hashSeed(`PI_ROW::${seedVal}::${maxRow}::${blocks.length}`));
+for (let c = 0; c < cols; c++) {
+const rVal = rng();
+const type = rVal < 0.12 ? 'DOUBLE' : (rVal < 0.18 ? 'BOMB' : 'NORMAL');
+blocks.push({
+row: 0,
+col: c,
+x: marginX + c * (bw + gap),
+y: 58,
+w: bw,
+h: bh,
+type,
+hp: type === 'DOUBLE' ? 2 : 1,
+maxHp: type === 'DOUBLE' ? 2 : 1,
+alive: true,
+stoneHits: 0,
+isSand: false,
+sandTimer: 0,
+falling: false,
+fallVy: 0,
+fallCount: 0,
+targetFalls: 1,
+origX: marginX + c * (bw + gap),
+origY: 58,
+origW: bw,
+origH: bh,
+restored: false
+});
+}
+}
+const RENSEN_ORDER = ['NORMAL', 'HARD', 'DEVIL'];
+const state = {
+playing: false,
+cleared: false,
+mods: computeSeedMods(123456),
+restoredCount: 0,
+breakingTotalTarget: 0,
+fallSpawnTimer: 1.4,
+seasonTimer: 0,
+seasonIndex: 0,
+devilBlackoutTimer: 5.0,
+devilBlackoutActiveTimer: 0,
+rensenMode: false,
+rensenIndex: 0,
+difficulty: 'NORMAL',
+seed: 123456,
+gameSpeedMult: 1.0,
+elapsedSec: 0,
+missCount: 0,
+combo: 0,
+maxCombo: 0,
+maxSpeedMult: 1.0,
+missCooldownRealSec: 0,
+pendingBombs: [],
+blocks: [],
+particles: [],
+trail: [],
+keys: { left: false, right: false },
+jgFeedback: { text: '', color: '#67e8f9', timer: 0 },
+paddleFlash: 0,
+ballFlash: 0,
+activeJG: null,
+ballInvisibleTimer: 0,
+ballInvisibleCooldown: 2.6,
+paddleInvisibleTimer: 0,
+dreamReviveUsed: false,
+dreamShakeTimer: 0,
+fallingSandBlocks: [],
+errorTeleportTimer: 1.8,
+piRefillLock: false,
+lastPiRefillRow: -1,
+bullets: [],
+shootCooldown: 0,
+sandParticles: [],
+metalSparks: [],
+laserTrail: [],
+heartbeats: [],
+heartbeatSpawnTimer: 0.4,
+paddle: { x: WORLD_W / 2 - 80, y: WORLD_H - 58, w: 160, h: 18, speed: 760 },
+ball: { x: WORLD_W / 2, y: WORLD_H - 80, r: 10, vx: 0, vy: 0, speed: BASE_SPEED },
+rafId: null,
+lastTs: 0
+};
+function countRemaining() {
+let count = 0;
+for (const b of state.blocks) {
+if (b.alive && b.type !== 'STONE') count++;
+}
+return count;
+}
+function launchBallFromPaddle() {
+state.ball.x = state.paddle.x + state.paddle.w / 2;
+state.ball.y = state.paddle.y - state.ball.r - 2;
+const angle = (-Math.PI / 2) + (Math.random() * 0.5 - 0.25);
+state.ball.vx = Math.cos(angle) * state.ball.speed;
+state.ball.vy = Math.sin(angle) * state.ball.speed;
+state.trail = [];
+}
+function parkBallOnPaddleCenter() {
+state.paddle.x = WORLD_W / 2 - state.paddle.w / 2;
+state.ball.x = state.paddle.x + state.paddle.w / 2;
+state.ball.y = state.paddle.y - state.ball.r - 2;
+state.ball.vx = 0;
+state.ball.vy = 0;
+state.trail = [];
+}
+function startMissCooldown() {
+state.missCount += 1;
+state.combo = 0;
+state.ball.speed = (state.mods && state.mods.heavyMode) ? Math.round(BASE_SPEED * 0.62) : BASE_SPEED;
+state.maxSpeedMult = Number(((BASE_SPEED / BASE_SPEED) * state.gameSpeedMult) || 1.0);
+state.activeJG = null;
+if (state.mods && state.mods.maxMisses !== null && state.missCount >= state.mods.maxMisses) {
+triggerGameOverState(`ミス回数（${state.missCount}）が上限に達しました`);
+return;
+}
+state.missCooldownRealSec = MISS_COOLDOWN_REAL_SEC;
+state.jgFeedback = { text: 'MISS', color: '#fb7185', timer: JG_DISPLAY_SEC };
+parkBallOnPaddleCenter();
+}
+function registerComboGain() {
+state.combo += 1;
+if (state.combo > state.maxCombo) {
+state.maxCombo = state.combo;
+}
+}
+function spawnSandCrumble(x, y, w, h, count = 24, blockRef = null) {
+for (let i = 0; i < count; i++) {
+if (state.sandParticles.length >= 360) state.sandParticles.shift();
+const px = x + Math.random() * Math.max(4, w);
+const py = y + Math.random() * Math.max(4, h);
+state.sandParticles.push({
+x: px,
+y: py,
+vx: (Math.random() - 0.5) * 65,
+vy: 30 + Math.random() * 75,
+gravity: 190 + Math.random() * 110,
+life: 6.0,
+maxLife: 6.0,
+size: 2 + Math.random() * 2.2,
+color: Math.random() < 0.55 ? '#facc15' : '#eab308',
+block: blockRef,
+startX: px,
+startY: py
+});
+}
+}
+function spawnParticles(x, y, color, count = 10) {
+for (let i = 0; i < count; i++) {
+if (state.particles.length >= MAX_PARTICLES) state.particles.shift();
+const a = Math.random() * Math.PI * 2;
+const spd = 90 + Math.random() * 220;
+state.particles.push({
+x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+life: 0.26 + Math.random() * 0.24, maxLife: 0.5, color, size: 2 + Math.random() * 3
+});
+}
+}
+function detonateBombNow(sourceBlock) {
+const dirs = [
+[sourceBlock.row - 1, sourceBlock.col],
+[sourceBlock.row + 1, sourceBlock.col],
+[sourceBlock.row, sourceBlock.col - 1],
+[sourceBlock.row, sourceBlock.col + 1]
+];
+spawnParticles(sourceBlock.x + sourceBlock.w / 2, sourceBlock.y + sourceBlock.h / 2, '#fb7185', 20);
+for (const [nr, nc] of dirs) {
+const t = state.blocks.find(b => b.alive && b.row === nr && b.col === nc);
+if (!t || t.type === 'STONE') continue;
+if (t.type === 'BOMB') {
+t.alive = false;
+const alreadyQueued = state.pendingBombs.some(p => p.block === t);
+if (!alreadyQueued) {
+state.pendingBombs.push({ block: t, timerGameSec: BOMB_CHAIN_DELAY_GAME_SEC });
+}
+} else if (t.type === 'NORMAL') {
+t.alive = false;
+spawnParticles(t.x + t.w / 2, t.y + t.h / 2, '#38bdf8', 8);
+} else if (t.type === 'DOUBLE') {
+t.hp -= 1;
+if (t.hp <= 0) {
+t.alive = false;
+spawnParticles(t.x + t.w / 2, t.y + t.h / 2, '#f0f9ff', 8);
+}
+}
+}
+}
+function attemptJustGuard() {
+if (!state.playing || state.cleared || state.missCooldownRealSec > 0) return;
+const p = state.paddle;
+if (state.mods && state.mods.shootMode) {
+if (state.shootCooldown <= 0) {
+state.bullets.push({
+x: p.x + p.w / 2,
+y: p.y - 6,
+vy: -820,
+r: 6
+});
+state.shootCooldown = 0.14;
+state.paddleFlash = 0.08;
+}
+return;
+}
+if (state.mods && (state.mods.gravityMode || state.mods.breakingMode)) {
+let hitAny = false;
+for (const blk of state.blocks) {
+if (!blk.alive || !blk.falling) continue;
+const overlapX = blk.x + blk.w >= p.x - 10 && blk.x <= p.x + p.w + 10;
+const nearY = blk.y + blk.h >= p.y - 38 && blk.y <= p.y + p.h + 10;
+if (overlapX && nearY) {
+hitAny = true;
+if (state.mods.gravityMode && blk.type === 'STONE') {
+blk.alive = false;
+blk.falling = false;
+spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#38bdf8', 18);
+state.jgFeedback = { text: 'PERFECT', color: '#67e8f9', timer: JG_DISPLAY_SEC };
+registerComboGain();
+} else if (state.mods.breakingMode && blk.isSand) {
+blk.fallCount = (blk.fallCount || 0) + 1;
+if (blk.fallCount >= (blk.targetFalls || 1)) {
+blk.falling = false;
+blk.isSand = false;
+blk.x = blk.origX; blk.y = blk.origY; blk.w = blk.origW; blk.h = blk.origH;
+if (!blk.restored) { blk.restored = true; state.restoredCount += 1; }
+spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#34d399', 12);
+} else {
+blk.y = Math.max(58, blk.y - 90);
+}
+state.jgFeedback = { text: 'RESTORE', color: '#34d399', timer: JG_DISPLAY_SEC };
+registerComboGain();
+}
+}
+}
+if (!hitAny) {
+state.combo = 0;
+state.jgFeedback = { text: 'MISS', color: '#fb7185', timer: JG_DISPLAY_SEC };
+if (state.mods.jgMissGameOver) {
+triggerGameOverState('ジャストガードのミスにより GAME OVER');
+}
+}
+return;
+}
+const b = state.ball;
+const nearestX = Math.max(p.x, Math.min(b.x, p.x + p.w));
+const nearestY = Math.max(p.y, Math.min(b.y, p.y + p.h));
+const distToPaddle = Math.hypot(b.x - nearestX, b.y - nearestY);
+if (distToPaddle > JG_DETECT_RADIUS) return;
+const absDist = Math.abs(p.y - (b.y + b.r));
+if (absDist > JG_DIST.GOOD) {
+state.combo = 0;
+state.ball.speed = (state.mods && state.mods.heavyMode) ? Math.round(BASE_SPEED * 0.62) : BASE_SPEED;
+state.activeJG = null;
+state.jgFeedback = { text: 'MISS', color: '#fb7185', timer: JG_DISPLAY_SEC };
+if (state.mods && state.mods.jgMissGameOver) {
+triggerGameOverState('ジャストガードのミスにより GAME OVER（0:0）');
+}
+return;
+}
+const pierceVal = (state.mods && state.mods.pierceCount > 0) ? state.mods.pierceCount : 3;
+if (absDist <= JG_DIST.PERFECT) {
+registerComboGain();
+state.ball.speed = Math.min(MAX_SPEED, state.ball.speed + (state.mods && state.mods.heavyMode ? SPEED_ACCEL_PERFECT * 0.5 : SPEED_ACCEL_PERFECT));
+state.activeJG = { rank: 'PERFECT', pierceLeft: pierceVal };
+state.paddleFlash = 0.28; state.ballFlash = 0.36;
+state.jgFeedback = { text: 'PERFECT', color: '#67e8f9', timer: JG_DISPLAY_SEC };
+if (state.mods && state.mods.metallicVisual) {
+spawnMetallicBurst(b.x, p.y, 18);
+}
+} else if (absDist <= JG_DIST.GREAT) {
+registerComboGain();
+state.ball.speed = Math.min(MAX_SPEED, state.ball.speed + (state.mods && state.mods.heavyMode ? SPEED_ACCEL_GREAT * 0.5 : SPEED_ACCEL_GREAT));
+state.activeJG = { rank: 'GREAT', pierceLeft: 2 };
+state.paddleFlash = 0.2; state.ballFlash = 0.24;
+state.jgFeedback = { text: 'GREAT', color: '#3b82f6', timer: JG_DISPLAY_SEC };
+if (state.mods && state.mods.metallicVisual) {
+spawnMetallicBurst(b.x, p.y, 12);
+}
+} else {
+registerComboGain();
+state.ball.speed = Math.min(MAX_SPEED, state.ball.speed + (state.mods && state.mods.heavyMode ? SPEED_ACCEL_GOOD * 0.5 : SPEED_ACCEL_GOOD));
+state.activeJG = { rank: 'GOOD', pierceLeft: 0 };
+state.paddleFlash = 0.14;
+state.jgFeedback = { text: 'GOOD', color: '#7dd3fc', timer: JG_DISPLAY_SEC };
+}
+if (state.mods && state.mods.shootMode) {
+b.vx = 0;
+b.vy = -b.speed;
+} else if (state.mods && state.mods.breakingMode) {
+const targetBlk = state.blocks.find(blk => blk.alive && blk.falling && !blk.restored);
+if (targetBlk) {
+const tx = targetBlk.origX + targetBlk.origW / 2;
+const ty = targetBlk.origY + targetBlk.origH / 2;
+const ang = Math.atan2(ty - b.y, tx - b.x);
+b.vx = Math.cos(ang) * b.speed;
+b.vy = Math.sin(ang) * b.speed;
+} else {
+const mag = Math.hypot(b.vx, b.vy) || 1;
+b.vx = (b.vx / mag) * b.speed;
+b.vy = (b.vy / mag) * b.speed;
+}
+} else {
+const mag = Math.hypot(b.vx, b.vy) || 1;
+b.vx = (b.vx / mag) * b.speed;
+b.vy = (b.vy / mag) * b.speed;
+}
+}
+function updateHUD() {
+const finalTimeStr = (state.elapsedSec + state.missCount * MISS_PENALTY_SEC).toFixed(2);
+if (_lastHud.time !== finalTimeStr) { _lastHud.time = finalTimeStr; ui.hudTime.textContent = finalTimeStr; }
+const missStr = String(state.missCount);
+if (_lastHud.miss !== missStr) { _lastHud.miss = missStr; ui.hudMiss.textContent = missStr; }
+const comboStr = String(state.combo);
+if (_lastHud.combo !== comboStr) { _lastHud.combo = comboStr; ui.hudCombo.textContent = comboStr; }
+const curSpeedMult = (state.ball.speed / BASE_SPEED) * state.gameSpeedMult;
+if (curSpeedMult > state.maxSpeedMult) {
+state.maxSpeedMult = curSpeedMult;
+}
+const speedStr = curSpeedMult.toFixed(2) + 'x';
+if (_lastHud.speed !== speedStr) { _lastHud.speed = speedStr; ui.hudSpeed.textContent = speedStr; }
+const diffStr = state.rensenMode ? `連戦(${state.difficulty})` : state.difficulty;
+if (_lastHud.diff !== diffStr) { _lastHud.diff = diffStr; ui.hudDiff.textContent = diffStr; }
+const seedStr = String(state.seed);
+if (_lastHud.seed !== seedStr) { _lastHud.seed = seedStr; ui.hudSeed.textContent = seedStr; }
+if (ui.hudSeedTag) {
+const b = state.mods && state.mods.baseKey ? state.mods.baseKey : '';
+const cz = state.mods && state.mods.hasColonZero ? ':0' : '';
+const tagStr = KNOWN_SECRET_SEEDS.has(b) ? `[${b}${cz}]` : '';
+if (_lastHud.seedTag !== tagStr) { _lastHud.seedTag = tagStr; ui.hudSeedTag.textContent = tagStr; }
+}
+const remainStr = String(countRemaining());
+if (_lastHud.remain !== remainStr) { _lastHud.remain = remainStr; ui.hudRemain.textContent = remainStr; }
+}
+function resolveBlockCollision(b, blk) {
+const nx = Math.max(blk.x, Math.min(b.x, blk.x + blk.w));
+const ny = Math.max(blk.y, Math.min(b.y, blk.y + blk.h));
+const dx = b.x - nx;
+const dy = b.y - ny;
+if (dx * dx + dy * dy > b.r * b.r) return false;
+const overlapLeft = (b.x + b.r) - blk.x;
+const overlapRight = (blk.x + blk.w) - (b.x - b.r);
+const overlapTop = (b.y + b.r) - blk.y;
+const overlapBottom = (blk.y + blk.h) - (b.y - b.r);
+const minOverlapX = Math.min(overlapLeft, overlapRight);
+const minOverlapY = Math.min(overlapTop, overlapBottom);
+const alwaysPierce = Boolean(state.mods && state.mods.pierceCount > 0 && !state.mods.reflectionMode);
+if (alwaysPierce) {
+if (!state.activeJG) {
+state.activeJG = { rank: 'PIERCE', pierceLeft: state.mods.pierceCount };
+} else if ((state.activeJG.pierceLeft || 0) < state.mods.pierceCount) {
+state.activeJG.pierceLeft = state.mods.pierceCount;
+}
+}
+const shouldReflect = (blk.type === 'STONE') || !(state.activeJG && state.activeJG.pierceLeft > 0);
+if (state.mods && state.mods.reflectionMode && !blk.falling) {
+const reflChance = blk.type === 'BOMB' ? 0.90 : 0.65;
+if (Math.random() < reflChance) {
+const padCenterX = state.paddle.x + state.paddle.w / 2;
+const farX = padCenterX < WORLD_W / 2 ? WORLD_W - 60 : 60;
+const farY = WORLD_H - 90;
+const ang = Math.atan2(farY - b.y, farX - b.x);
+b.vx = Math.cos(ang) * b.speed;
+b.vy = Math.sin(ang) * b.speed;
+blk.reflectFlashTimer = 0.28;
+spawnParticles(nx, ny, '#facc15', 14);
+spawnParticles(nx, ny, '#fef08a', 6);
+return true;
+}
+}
+if (blk.isSand) {
+blk.isSand = false;
+blk.falling = false;
+blk.hp = blk.type === 'DOUBLE' ? 2 : 1;
+blk.maxHp = blk.hp;
+spawnParticles(nx, ny, '#fde047', 10);
+return true;
+}
+if (blk.type === 'STONE') {
+if (state.mods && state.mods.largestMode && state.activeJG) {
+blk.stoneHits = (blk.stoneHits || 0) + 1;
+spawnParticles(nx, ny, '#fbbf24', 8);
+if (blk.stoneHits >= 3) {
+blk.alive = false;
+spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#f59e0b', 18);
+}
+return true;
+}
+if (state.mods && state.mods.sandMode) {
+blk.stoneHits = (blk.stoneHits || 0) + 1;
+if (blk.stoneHits >= 5) {
+blk.type = 'NORMAL';
+blk.isSand = true;
+blk.hp = 1;
+blk.maxHp = 1;
+spawnParticles(nx, ny, '#eab308', 14);
+return true;
+}
+}
+state.activeJG = null;
+spawnParticles(nx, ny, '#94a3b8', 5);
+} else {
+if (state.mods && state.mods.dreamVisual && Math.random() < 0.12) {
+spawnParticles(nx, ny, '#e0f2fe', 6);
+state.activeJG = null;
+} else {
+blk.hp -= 1;
+}
+if (blk.hp <= 0) {
+blk.alive = false;
+if (state.mods && state.mods.sandMode && !state.mods.breakingMode) {
+blk.alive = false;
+spawnSandCrumble(blk.x, blk.y, blk.w, blk.h, 26, blk);
+} else {
+if (blk.type === 'BOMB') detonateBombNow(blk);
+else if (blk.type === 'DOUBLE') spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#f0f9ff', 10);
+else spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#38bdf8', 9);
+}
+} else {
+spawnParticles(nx, ny, '#e2e8f0', 6);
+}
+if (!shouldReflect && state.activeJG && state.activeJG.pierceLeft > 0) {
+if (alwaysPierce) {
+state.activeJG.pierceLeft = Math.max(state.mods.pierceCount, state.activeJG.pierceLeft - 1);
+} else {
+state.activeJG.pierceLeft -= 1;
+if (state.activeJG.pierceLeft <= 0) state.activeJG = null;
+}
+}
+}
+if (shouldReflect) {
+if (minOverlapX < minOverlapY) {
+if (overlapLeft < overlapRight) { b.x = blk.x - b.r - 0.1; b.vx = -Math.abs(b.vx); }
+else { b.x = blk.x + blk.w + b.r + 0.1; b.vx = Math.abs(b.vx); }
+} else {
+if (overlapTop < overlapBottom) { b.y = blk.y - b.r - 0.1; b.vy = -Math.abs(b.vy); }
+else { b.y = blk.y + blk.h + b.r + 0.1; b.vy = Math.abs(b.vy); }
+}
+const minVy = b.speed * 0.18;
+if (Math.abs(b.vy) < minVy) {
+const sy = b.vy >= 0 ? 1 : -1;
+const sx = b.vx >= 0 ? 1 : -1;
+b.vy = sy * minVy;
+b.vx = sx * Math.sqrt(Math.max(1, b.speed * b.speed - b.vy * b.vy));
+}
+return true;
+}
+return false;
+}
+function stepSub(subDt) {
+const p = state.paddle;
+const b = state.ball;
+b.x += b.vx * subDt;
+b.y += b.vy * subDt;
+if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); }
+if (b.x + b.r > WORLD_W) { b.x = WORLD_W - b.r; b.vx = -Math.abs(b.vx); }
+if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); }
+if (b.y - b.r > WORLD_H) {
+startMissCooldown();
+return;
+}
+if (b.vy > 0 &&
+b.y + b.r >= p.y &&
+b.y - b.r <= p.y + p.h &&
+b.x + b.r >= p.x &&
+b.x - b.r <= p.x + p.w) {
+b.y = p.y - b.r - 0.1;
+if (state.mods && state.mods.automaticMode) {
+const targets = state.blocks.filter(blk => blk.alive && blk.type !== 'STONE');
+if (targets.length > 0) {
+const t = targets[Math.floor(Math.random() * targets.length)];
+const ang = Math.atan2((t.y + t.h / 2) - b.y, (t.x + t.w / 2) - b.x);
+b.vx = Math.cos(ang) * b.speed;
+b.vy = Math.sin(ang) * b.speed;
+} else {
+b.vy = -Math.abs(b.vy);
+}
+} else {
+const hitPos = Math.max(-1, Math.min(1, (b.x - (p.x + p.w / 2)) / (p.w / 2)));
+const angle = -Math.PI / 2 + hitPos * (Math.PI / 3);
+b.vx = Math.cos(angle) * b.speed;
+b.vy = Math.sin(angle) * b.speed;
+}
+}
+let nearestBlock = null;
+let nearestDistanceSq = Infinity;
+const radiusSq = b.r * b.r;
+for (let i = 0; i < state.blocks.length; i++) {
+const blk = state.blocks[i];
+if (!blk.alive) continue;
+if (b.x + b.r < blk.x || b.x - b.r > blk.x + blk.w || b.y + b.r < blk.y || b.y - b.r > blk.y + blk.h) continue;
+const nx = Math.max(blk.x, Math.min(b.x, blk.x + blk.w));
+const ny = Math.max(blk.y, Math.min(b.y, blk.y + blk.h));
+const dx = b.x - nx;
+const dy = b.y - ny;
+const d2 = dx * dx + dy * dy;
+if (d2 <= radiusSq && d2 < nearestDistanceSq) {
+nearestDistanceSq = d2;
+nearestBlock = blk;
+}
+}
+if (nearestBlock) resolveBlockCollision(b, nearestBlock);
+}
+function setupStageForDifficulty(diffName, seedVal, customModOpts = null) {
+state.difficulty = diffName;
+state.seed = seedVal;
+state.mods = computeSeedMods(seedVal, customModOpts);
+state.activeJG = null;
+state.ballInvisibleTimer = 0;
+state.ballInvisibleCooldown = 2.4;
+state.paddleInvisibleTimer = 0;
+state.dreamReviveUsed = false;
+state.dreamShakeTimer = 0;
+state.fallingSandBlocks = [];
+state.errorTeleportTimer = 1.8;
+state.piRefillLock = false;
+state.lastPiRefillRow = -1;
+state.bullets = [];
+state.shootCooldown = 0;
+state.sandParticles = [];
+state.pendingBombs = [];
+state.particles = [];
+state.metalSparks = [];
+state.laserTrail = [];
+state.heartbeats = [];
+state.heartbeatSpawnTimer = 0.4;
+state.trail = [];
+state.ball.r = Math.round(10 * state.mods.ballScale);
+state.paddle.w = Math.round(160 * state.mods.paddleScale);
+state.ball.speed = BASE_SPEED;
+state.paddle.x = WORLD_W / 2 - state.paddle.w / 2;
+state.blocks = generateStage(diffName, seedVal);
+if (state.mods && state.mods.isSecretRandomStage) {
+const stageRng = mulberry32((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+const totalSlots = state.blocks.length;
+const cfg = DIFF_CONFIG[diffName] || DIFF_CONFIG.NORMAL;
+const typePool = [];
+for (let i = 0; i < cfg.maxStone && typePool.length < totalSlots; i++) typePool.push('STONE');
+for (let i = 0; i < cfg.maxBomb && typePool.length < totalSlots; i++) typePool.push('BOMB');
+const doubleCount = Math.floor(totalSlots * cfg.maxDoubleRatio);
+for (let i = 0; i < doubleCount && typePool.length < totalSlots; i++) typePool.push('DOUBLE');
+while (typePool.length < totalSlots) typePool.push('NORMAL');
+for (let i = typePool.length - 1; i > 0; i--) {
+const j = Math.floor(stageRng() * (i + 1));
+const tmp = typePool[i]; typePool[i] = typePool[j]; typePool[j] = tmp;
+}
+for (let i = 0; i < totalSlots; i++) {
+const blk = state.blocks[i];
+blk.alive = true;
+const t = typePool[i];
+blk.type = t;
+blk.hp = t === 'STONE' ? Infinity : (t === 'DOUBLE' ? 2 : 1);
+blk.maxHp = blk.hp;
+}
+}
+applyModsToStage(state.blocks, diffName, seedVal, state.mods);
+state.breakingTotalTarget = state.blocks.filter(b => b.type !== 'STONE').length;
+state.restoredCount = 0;
+state.fallSpawnTimer = 1.4;
+state.seasonTimer = 0;
+state.seasonIndex = 0;
+state.devilBlackoutTimer = 5.0;
+state.devilBlackoutActiveTimer = 0;
+const noBallMode = Boolean(state.mods && (state.mods.gravityMode || state.mods.breakingMode || state.mods.shootMode));
+if (noBallMode) {
+state.ball.vx = 0;
+state.ball.vy = 0;
+state.trail = [];
+} else {
+launchBallFromPaddle();
+}
+syncSecretAudio(state.mods);
+}
+function handleStageClear() {
+if (state.rensenMode && state.rensenIndex < RENSEN_ORDER.length - 1) {
+state.rensenIndex += 1;
+setupStageForDifficulty(RENSEN_ORDER[state.rensenIndex], state.seed);
+updateHUD();
+return;
+}
+state.cleared = true;
+state.playing = false;
+stopSecretAudio();
+if (state.rafId) cancelAnimationFrame(state.rafId);
+const finalTime = state.elapsedSec + state.missCount * MISS_PENALTY_SEC;
+const diffLabel = state.rensenMode ? '連戦' : state.difficulty;
+if (!state.rensenMode || state.difficulty === 'DEVIL') {
+markSeedCleared(state.seed);
+}
+if (!(state.mods && state.mods.skipRecord)) {
+saveRunRecord({
+seed: state.seed,
+difficulty: diffLabel,
+speed: state.gameSpeedMult,
+maxSpeed: state.maxSpeedMult,
+time: finalTime,
+miss: state.missCount,
+maxCombo: state.maxCombo,
+at: new Date().toISOString()
+});
+}
+ui.resultTitle.textContent = state.rensenMode ? '連続戦闘 COMPLETE' : 'STAGE CLEAR';
+ui.resultStats.innerHTML =
+`Seed: ${state.seed} / Difficulty: ${diffLabel} / Speed: ${state.gameSpeedMult.toFixed(1)}x<br>` +
+`Time: <strong>${finalTime.toFixed(2)}s</strong> / Miss: ${state.missCount} / 最大コンボ: ${state.maxCombo}`;
+ui.resultActions.innerHTML = '';
+if (state.rensenMode) {
+const nextBtn = document.createElement('button');
+nextBtn.type = 'button';
+nextBtn.className = 'primary';
+nextBtn.textContent = '次へ';
+nextBtn.addEventListener('click', () => {
+const nextSeed = menuState.seedLocked ? state.seed : randomSeedNumber();
+if (!menuState.seedLocked) {
+ui.seedInput.value = String(nextSeed);
+}
+ui.resultOverlay.classList.remove('show');
+beginSession({ rensen: true, startDiff: 'NORMAL', seedVal: nextSeed });
+});
+const homeBtn = document.createElement('button');
+homeBtn.type = 'button';
+homeBtn.textContent = 'ホームへ';
+homeBtn.addEventListener('click', () => {
+ui.resultOverlay.classList.remove('show');
+showScreen('menu');
+});
+ui.resultActions.appendChild(nextBtn);
+ui.resultActions.appendChild(homeBtn);
+} else {
+const retryBtn = document.createElement('button');
+retryBtn.type = 'button';
+retryBtn.className = 'primary';
+retryBtn.textContent = 'RETRY';
+retryBtn.addEventListener('click', () => {
+ui.resultOverlay.classList.remove('show');
+beginSession({ rensen: false, startDiff: menuState.selectedDifficulty, seedVal: state.seed });
+});
+const menuBtn = document.createElement('button');
+menuBtn.type = 'button';
+menuBtn.textContent = 'メニューへ戻る';
+menuBtn.addEventListener('click', () => {
+ui.resultOverlay.classList.remove('show');
+showScreen('menu');
+});
+ui.resultActions.appendChild(retryBtn);
+ui.resultActions.appendChild(menuBtn);
+}
+ui.resultOverlay.classList.add('show');
+updateHUD();
+}
+function spawnMetallicBurst(cx, cy, count = 16) {
+for (let i = 0; i < count; i++) {
+const angle = -Math.PI * Math.random();
+const spd = 160 + Math.random() * 340;
+state.metalSparks.push({
+x: cx + (Math.random() - 0.5) * state.paddle.w * 0.6,
+y: cy,
+vx: Math.cos(angle) * spd,
+vy: Math.sin(angle) * spd - 40,
+life: 0.25 + Math.random() * 0.22,
+maxLife: 0.47,
+len: 10 + Math.random() * 14
+});
+}
+}
+function step(rawDt) {
+if (!state.playing || state.cleared) return;
+if (document.body.classList.contains('is-portrait')) return;
+const gameDt = rawDt * state.gameSpeedMult;
+state.elapsedSec += rawDt;
+if (state.jgFeedback.timer > 0) state.jgFeedback.timer = Math.max(0, state.jgFeedback.timer - rawDt);
+if (state.paddleFlash > 0) state.paddleFlash = Math.max(0, state.paddleFlash - rawDt);
+if (state.ballFlash > 0) state.ballFlash = Math.max(0, state.ballFlash - rawDt);
+if (state.mods && state.mods.illusionMode && state.missCooldownRealSec <= 0) {
+if (state.ballInvisibleTimer > 0) {
+state.ballInvisibleTimer = Math.max(0, state.ballInvisibleTimer - rawDt);
+} else {
+state.ballInvisibleCooldown -= rawDt;
+if (state.ballInvisibleCooldown <= 0) {
+state.ballInvisibleCooldown = 2.6 + Math.random() * 2.2;
+if (Math.random() < 0.45) {
+state.ballInvisibleTimer = 0.45 + Math.random() * 0.4;
+state.paddleInvisibleTimer = 0.45 + Math.random() * 0.4;
+}
+}
+}
+if (state.paddleInvisibleTimer > 0) {
+state.paddleInvisibleTimer = Math.max(0, state.paddleInvisibleTimer - rawDt);
+}
+} else {
+state.ballInvisibleTimer = 0;
+state.paddleInvisibleTimer = 0;
+}
+for (let i = state.pendingBombs.length - 1; i >= 0; i--) {
+const item = state.pendingBombs[i];
+item.timerGameSec -= gameDt;
+if (item.timerGameSec <= 0) {
+state.pendingBombs.splice(i, 1);
+detonateBombNow(item.block);
+}
+}
+if (state.missCooldownRealSec > 0) {
+state.missCooldownRealSec -= rawDt;
+parkBallOnPaddleCenter();
+if (state.missCooldownRealSec <= 0) {
+state.missCooldownRealSec = 0;
+launchBallFromPaddle();
+}
+} else {
+const p = state.paddle;
+const prevPx = p.x;
+const isDashing = isDashPressed();
+const moveSpeed = p.speed * (isDashing ? Number(controlSettings.dashSpeedMult || 1.75) : 1.0);
+const goLeft = controlSettings.invertMove ? state.keys.right : state.keys.left;
+const goRight = controlSettings.invertMove ? state.keys.left : state.keys.right;
+if (state.mods && state.mods.automaticMode) {
+const targetX = state.ball.x - p.w / 2;
+const diff = targetX - p.x;
+p.x += Math.max(-p.speed * 1.6 * rawDt, Math.min(p.speed * 1.6 * rawDt, diff));
+} else {
+if (goLeft) p.x -= moveSpeed * rawDt;
+if (goRight) p.x += moveSpeed * rawDt;
+}
+p.x = Math.max(0, Math.min(WORLD_W - p.w, p.x));
+if (state.mods && state.mods.laserVisual && Math.abs(p.x - prevPx) > 0.2) {
+state.laserTrail.push({
+x1: Math.min(prevPx, p.x),
+x2: Math.max(prevPx + p.w, p.x + p.w),
+y: p.y + p.h / 2,
+life: 0.24,
+maxLife: 0.24
+});
+if (state.laserTrail.length > 24) state.laserTrail.shift();
+}
+const hasElementalBall = state.mods && (state.mods.fireVisual || state.mods.thunderVisual || state.mods.waterVisual);
+const maxTrailLen = hasElementalBall
+? Math.min(28, Math.max(10, Math.round(10 + ((state.ball.speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED)) * 18)))
+: 10;
+if (state.mods && state.mods.shootMode) {
+state.trail = [];
+} else {
+state.trail.push({ x: state.ball.x, y: state.ball.y });
+while (state.trail.length > maxTrailLen) state.trail.shift();
+}
+const noBallMode = Boolean(state.mods && (state.mods.gravityMode || state.mods.breakingMode || state.mods.shootMode));
+if (state.shootCooldown > 0) state.shootCooldown = Math.max(0, state.shootCooldown - rawDt);
+if (state.mods && state.mods.shootMode) {
+for (let i = state.bullets.length - 1; i >= 0; i--) {
+const blt = state.bullets[i];
+blt.y += blt.vy * gameDt;
+if (blt.y + blt.r < 0) {
+state.bullets.splice(i, 1);
+continue;
+}
+let hitBlk = null;
+for (const blk of state.blocks) {
+if (!blk.alive) continue;
+if (blt.x + blt.r >= blk.x && blt.x - blt.r <= blk.x + blk.w &&
+blt.y + blt.r >= blk.y && blt.y - blt.r <= blk.y + blk.h) {
+hitBlk = blk;
+break;
+}
+}
+if (hitBlk) {
+state.bullets.splice(i, 1);
+hitBlk.hp -= 1;
+if (hitBlk.hp <= 0) {
+hitBlk.alive = false;
+if (hitBlk.type === 'BOMB') detonateBombNow(hitBlk);
+else if (hitBlk.type === 'DOUBLE') spawnParticles(hitBlk.x + hitBlk.w / 2, hitBlk.y + hitBlk.h / 2, '#f0f9ff', 10);
+else spawnParticles(hitBlk.x + hitBlk.w / 2, hitBlk.y + hitBlk.h / 2, '#38bdf8', 9);
+} else {
+spawnParticles(blt.x, blt.y, '#e2e8f0', 6);
+}
+}
+}
+} else if (!noBallMode) {
+const steps = Math.max(1, Math.min(10, Math.ceil((state.ball.speed * gameDt) / 4)));
+const subDt = gameDt / steps;
+for (let i = 0; i < steps; i++) {
+stepSub(subDt);
+if (state.missCooldownRealSec > 0) break;
+}
+}
+}
+for (let i = state.particles.length - 1; i >= 0; i--) {
+const pt = state.particles[i];
+pt.x += pt.vx * rawDt;
+pt.y += pt.vy * rawDt;
+pt.life -= rawDt;
+if (pt.life <= 0) state.particles.splice(i, 1);
+}
+if (state.dreamShakeTimer > 0) {
+state.dreamShakeTimer = Math.max(0, state.dreamShakeTimer - rawDt);
+}
+for (let i = state.blocks.length - 1; i >= 0; i--) {
+if (state.blocks[i].reflectFlashTimer > 0) {
+state.blocks[i].reflectFlashTimer = Math.max(0, state.blocks[i].reflectFlashTimer - rawDt);
+}
+}
+for (let i = state.fallingSandBlocks.length - 1; i >= 0; i--) {
+const fs = state.fallingSandBlocks[i];
+fs.vy += 120 * rawDt;
+fs.x += fs.vx * rawDt;
+fs.y += fs.vy * rawDt;
+const p = state.paddle;
+const hitPaddle = (fs.y + fs.h >= p.y && fs.y <= p.y + p.h && fs.x + fs.w >= p.x && fs.x <= p.x + p.w);
+if (hitPaddle) {
+const blk = fs.block;
+blk.alive = true;
+blk.hp = blk.maxHp || 1;
+spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#facc15', 10);
+state.fallingSandBlocks.splice(i, 1);
+continue;
+}
+if (fs.y > WORLD_H + 20) {
+state.fallingSandBlocks.splice(i, 1);
+}
+}
+for (let i = state.sandParticles.length - 1; i >= 0; i--) {
+const sp = state.sandParticles[i];
+if (sp.rewinding) {
+sp.rewindTimer -= rawDt;
+const tx = sp.targetX;
+const ty = sp.targetY;
+const lerp = Math.min(1, rawDt * 12);
+sp.x += (tx - sp.x) * lerp;
+sp.y += (ty - sp.y) * lerp;
+if (sp.rewindTimer <= 0 || Math.hypot(tx - sp.x, ty - sp.y) < 4) {
+if (sp.block && !sp.block.alive) {
+sp.block.alive = true;
+sp.block.hp = sp.block.maxHp || 1;
+spawnParticles(sp.block.x + sp.block.w / 2, sp.block.y + sp.block.h / 2, '#facc15', 8);
+}
+state.sandParticles.splice(i, 1);
+}
+continue;
+}
+sp.vy += sp.gravity * rawDt;
+sp.vx += Math.sin(state.elapsedSec * 12 + i) * 30 * rawDt;
+sp.x += sp.vx * rawDt;
+sp.y += sp.vy * rawDt;
+sp.life -= rawDt;
+if (sp.block && state.mods && state.mods.sandMode && !state.mods.breakingMode) {
+const p = state.paddle;
+if (sp.y + sp.size >= p.y && sp.y <= p.y + p.h && sp.x + sp.size >= p.x && sp.x <= p.x + p.w) {
+const targetBlk = sp.block;
+for (let j = state.sandParticles.length - 1; j >= 0; j--) {
+const other = state.sandParticles[j];
+if (other.block === targetBlk && !other.rewinding) {
+other.rewinding = true;
+other.rewindTimer = 0.38;
+other.targetX = targetBlk.x + targetBlk.w * 0.5;
+other.targetY = targetBlk.y + targetBlk.h * 0.5;
+}
+}
+continue;
+}
+}
+if (sp.life <= 0 || sp.y > WORLD_H + 12) state.sandParticles.splice(i, 1);
+}
+for (let i = state.metalSparks.length - 1; i >= 0; i--) {
+const sp = state.metalSparks[i];
+sp.x += sp.vx * rawDt;
+sp.y += sp.vy * rawDt;
+sp.vy += 680 * rawDt;
+sp.life -= rawDt;
+if (sp.life <= 0) state.metalSparks.splice(i, 1);
+}
+for (let i = state.laserTrail.length - 1; i >= 0; i--) {
+const lt = state.laserTrail[i];
+lt.life -= rawDt;
+if (lt.life <= 0) state.laserTrail.splice(i, 1);
+}
+if (state.mods && state.mods.heartbeatVisual) {
+state.heartbeatSpawnTimer -= rawDt;
+if (state.heartbeatSpawnTimer <= 0) {
+state.heartbeatSpawnTimer = 0.45 + Math.random() * 0.55;
+const horizontal = Math.random() < 0.55;
+const reverse = Math.random() < 0.5;
+if (horizontal) {
+const rowY = Math.floor(Math.random() * Math.floor(WORLD_H / 64)) * 64;
+state.heartbeats.push({
+horizontal: true,
+pos: reverse ? WORLD_W : 0,
+fixed: rowY,
+dir: reverse ? -1 : 1,
+speed: 980 + Math.random() * 420,
+pulsePhase: Math.random() * Math.PI * 2
+});
+} else {
+const colX = Math.floor(Math.random() * Math.floor(WORLD_W / 64)) * 64;
+state.heartbeats.push({
+horizontal: false,
+pos: reverse ? WORLD_H : 0,
+fixed: colX,
+dir: reverse ? -1 : 1,
+speed: 920 + Math.random() * 380,
+pulsePhase: Math.random() * Math.PI * 2
+});
+}
+}
+for (let i = state.heartbeats.length - 1; i >= 0; i--) {
+const hb = state.heartbeats[i];
+hb.pos += hb.dir * hb.speed * rawDt;
+hb.pulsePhase += rawDt * 22;
+if (hb.pos < -140 || hb.pos > WORLD_W + 140) {
+state.heartbeats.splice(i, 1);
+}
+}
+}
+if (state.dreamShakeTimer > 0) {
+ctx.save();
+const mag = 6 * (state.dreamShakeTimer / 0.6);
+ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+}
+if (state.mods && state.mods.seasonTheme) {
+state.seasonTimer += rawDt;
+state.seasonIndex = Math.floor(state.seasonTimer / 8) % SEASON_PALETTES.length;
+}
+if (state.difficulty === 'DEVIL') {
+if (state.devilBlackoutActiveTimer > 0) {
+state.devilBlackoutActiveTimer = Math.max(0, state.devilBlackoutActiveTimer - rawDt);
+} else {
+state.devilBlackoutTimer -= gameDt;
+if (state.devilBlackoutTimer <= 0) {
+state.devilBlackoutTimer = 5.0;
+state.devilBlackoutActiveTimer = 0.25;
+document.body.classList.remove('shake-error');
+void document.body.offsetWidth;
+document.body.classList.add('shake-error');
+try {
+if (navigator.vibrate) navigator.vibrate([70, 30, 70]);
+} catch (_) {}
+setTimeout(() => {
+document.body.classList.remove('shake-error');
+}, 420);
+}
+}
+} else {
+state.devilBlackoutActiveTimer = 0;
+}
+if (state.mods && state.mods.timeLimitSec !== null) {
+const totalTimeNow = state.elapsedSec + state.missCount * MISS_PENALTY_SEC;
+if (totalTimeNow >= state.mods.timeLimitSec) {
+triggerGameOverState(`制限時間（${state.mods.timeLimitSec}秒）を超過しました`);
+return;
+}
+}
+if (state.mods && (state.mods.gravityMode || state.mods.breakingMode)) {
+state.fallSpawnTimer -= gameDt;
+if (state.fallSpawnTimer <= 0) {
+state.fallSpawnTimer = state.mods.breakingMode ? 1.05 : 0.72;
+const candidates = state.blocks.filter(b => b.alive && !b.falling && !b.restored && !b.expandingStone);
+const dropCount = state.mods.gravityMode ? Math.min(candidates.length, 2 + Math.floor(Math.random() * 2)) : 1;
+for (let dc = 0; dc < dropCount; dc++) {
+if (candidates.length === 0) break;
+const pickIdx = Math.floor(Math.random() * candidates.length);
+const pick = candidates.splice(pickIdx, 1)[0];
+if (state.mods.gravityMode && pick.type === 'STONE') {
+pick.expandingStone = true;
+pick.falling = false;
+pick.fallVy = 210;
+} else {
+pick.falling = true;
+pick.fallVy = state.mods.breakingMode ? 140 : (190 + Math.random() * 65);
+if (state.mods.breakingMode) {
+pick.isSand = true;
+}
+}
+}
+}
+for (const blk of state.blocks) {
+if (!blk.alive) continue;
+if (state.mods.gravityMode && blk.expandingStone) {
+const targetW = WORLD_W;
+const grow = 760 * gameDt;
+blk.w = Math.min(targetW, blk.w + grow);
+blk.x = Math.max(0, (WORLD_W - blk.w) / 2);
+if (blk.w >= targetW - 1) {
+blk.w = targetW;
+blk.x = 0;
+blk.expandingStone = false;
+blk.falling = true;
+}
+continue;
+}
+if (!blk.falling) continue;
+blk.y += blk.fallVy * gameDt;
+const p = state.paddle;
+const b = state.ball;
+const hitPaddle = (blk.y + blk.h >= p.y && blk.y <= p.y + p.h && blk.x + blk.w >= p.x && blk.x <= p.x + p.w);
+const hitBall = Math.hypot((blk.x + blk.w / 2) - b.x, (blk.y + blk.h / 2) - b.y) < (b.r + Math.min(blk.w, blk.h) * 0.6);
+if (state.mods.breakingMode) {
+if (hitBall && state.activeJG) {
+blk.fallCount = (blk.fallCount || 0) + 1;
+if (blk.fallCount >= (blk.targetFalls || 1)) {
+blk.falling = false;
+blk.isSand = false;
+blk.x = blk.origX;
+blk.y = blk.origY;
+blk.w = blk.origW;
+blk.h = blk.origH;
+if (!blk.restored) {
+blk.restored = true;
+state.restoredCount += 1;
+}
+spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#34d399', 12);
+} else {
+blk.y = Math.max(58, blk.y - 55);
+}
+} else if (hitPaddle || blk.y > WORLD_H) {
+if (blk.type === 'BOMB') {
+triggerGameOverState('ボムブロックを落としたため GAME OVER');
+return;
+}
+blk.alive = false;
+blk.falling = false;
+spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#fb7185', 8);
+}
+} else if (state.mods.gravityMode) {
+if (hitPaddle || hitBall) {
+if (blk.type === 'STONE' && state.activeJG) {
+blk.alive = false;
+blk.falling = false;
+spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#38bdf8', 14);
+} else {
+triggerGameOverState('落下ブロックに当たったため GAME OVER');
+return;
+}
+} else if (blk.y > WORLD_H) {
+blk.alive = false;
+blk.falling = false;
+}
+}
+}
+}
+if (state.mods && state.mods.endlessBottomRefill && !state.piRefillLock) {
+const rowMap = new Map();
+for (const b of state.blocks) {
+if (b.row >= 900 || b.type === 'STONE') continue;
+if (!rowMap.has(b.row)) rowMap.set(b.row, { total: 0, alive: 0 });
+const info = rowMap.get(b.row);
+info.total += 1;
+if (b.alive) info.alive += 1;
+}
+let clearedRow = -1;
+for (const [rIdx, info] of rowMap.entries()) {
+if (info.total > 0 && info.alive === 0 && rIdx !== state.lastPiRefillRow) {
+clearedRow = rIdx;
+break;
+}
+}
+if (clearedRow >= 0) {
+state.piRefillLock = true;
+state.lastPiRefillRow = clearedRow;
+for (const b of state.blocks) {
+if (b.row === clearedRow && b.type === 'STONE' && b.alive) {
+b.alive = false;
+spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#94a3b8', 8);
+}
+}
+spawnTopRowForPi(state.blocks, state.seed);
+state.blocks = state.blocks.filter(b => b.row !== clearedRow + 1);
+state.piRefillLock = false;
+}
+}
+if (countRemaining() === 0 && state.pendingBombs.length === 0) {
+if (state.mods && state.mods.dreamVisual && !state.dreamReviveUsed) {
+state.dreamReviveUsed = true;
+state.dreamShakeTimer = 0.6;
+for (const blk of state.blocks) {
+if (blk.type !== 'STONE') {
+blk.alive = true;
+blk.hp = blk.maxHp || (blk.type === 'DOUBLE' ? 2 : 1);
+}
+}
+state.jgFeedback = { text: 'DREAM REVIVE', color: '#e0f2fe', timer: 1.2 };
+updateHUD();
+return;
+}
+handleStageClear();
+return;
+}
+updateHUD();
+}
+function drawRoundedRectPath(x, y, w, h, r) {
+const radius = Math.min(r, w / 2, h / 2);
+ctx.beginPath();
+ctx.moveTo(x + radius, y);
+ctx.arcTo(x + w, y, x + w, y + h, radius);
+ctx.arcTo(x + w, y + h, x, y + h, radius);
+ctx.arcTo(x, y + h, x, y, radius);
+ctx.arcTo(x, y, x + w, y, radius);
+ctx.closePath();
+}
+function drawBlock3D(blk) {
+const { x, y, w, h, type, hp } = blk;
+const lookType = (state.mods && state.mods.illusionMode && blk.visualType) ? blk.visualType : type;
+const isSimple = Boolean(state.mods && state.mods.simpleVisual);
+const isHeavyDiff = state.difficulty === 'NORMAL' || state.difficulty === 'HARD' || state.difficulty === 'DEVIL';
+let border = '#7df9ff', glow = '#00d9ff';
+if (lookType === 'NORMAL' && state.mods && state.mods.seasonNormalOnly) {
+const pal = SEASON_PALETTES[state.seasonIndex % SEASON_PALETTES.length];
+border = pal.normalTop;
+glow = pal.normalMid;
+} else if (lookType === 'DOUBLE') { border = '#e2e8f0'; glow = '#e0f2fe'; }
+else if (lookType === 'BOMB') { border = '#ff4d7d'; glow = '#ff2a5f'; }
+else if (lookType === 'STONE') { border = '#94a3b8'; glow = '#64748b'; }
+const rx = x + 0.85;
+const ry = y + 0.85;
+const rw = w - 1.7;
+const rh = h - 1.7;
+const cornerRadius = Math.min(6, Math.max(2.5, Math.min(rw, rh) * 0.28));
+ctx.save();
+if (!isSimple && !isHeavyDiff) {
+ctx.shadowColor = glow;
+ctx.shadowBlur = lookType === 'STONE' ? 3 : 6;
+}
+drawRoundedRectPath(rx, ry, rw, rh, cornerRadius);
+if (!isSimple && lookType !== 'STONE') {
+ctx.fillStyle = lookType === 'BOMB' ? 'rgba(255, 42, 95, 0.14)' : (lookType === 'DOUBLE' ? 'rgba(226, 232, 240, 0.12)' : 'rgba(56, 189, 248, 0.10)');
+ctx.fill();
+}
+if (blk.reflectFlashTimer > 0) {
+ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
+ctx.fill();
+ctx.strokeStyle = '#fef08a';
+ctx.lineWidth = 2.6;
+ctx.shadowColor = '#facc15';
+ctx.shadowBlur = 16;
+ctx.stroke();
+} else {
+ctx.strokeStyle = border;
+ctx.lineWidth = lookType === 'STONE' ? 2.0 : 1.5;
+ctx.stroke();
+}
+if (lookType === 'DOUBLE' && hp === 1) {
+ctx.lineWidth = 1.2;
+ctx.beginPath();
+ctx.moveTo(x + w * 0.25, y + 2);
+ctx.lineTo(x + w * 0.5, y + h * 0.5);
+ctx.lineTo(x + w * 0.75, y + h - 2);
+ctx.stroke();
+}
+ctx.restore();
+}
+function draw() {
+if (state.mods && state.mods.seasonTheme) {
+const pal = SEASON_PALETTES[state.seasonIndex % SEASON_PALETTES.length];
+ctx.fillStyle = pal.bg;
+ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+ctx.strokeStyle = pal.grid;
+ctx.lineWidth = 1;
+ctx.beginPath();
+for (let x = 0; x < WORLD_W; x += 64) { ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); }
+for (let y = 0; y < WORLD_H; y += 64) { ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); }
+ctx.stroke();
+} else {
+ctx.drawImage(_gridCanvas, 0, 0);
+}
+if (state.mods && state.mods.heartbeatVisual) {
+for (const hb of state.heartbeats) {
+ctx.save();
+ctx.strokeStyle = '#ff2a5f';
+ctx.shadowColor = '#ff2a5f';
+ctx.shadowBlur = 16;
+ctx.lineWidth = 3.2;
+const segLen = 96;
+ctx.beginPath();
+if (hb.horizontal) {
+const startX = hb.pos - hb.dir * segLen;
+for (let s = 0; s <= 12; s++) {
+const t = s / 12;
+const px = startX + (hb.pos - startX) * t;
+const spike = (s === 5 ? -18 : (s === 6 ? 22 : (s === 7 ? -10 : 0))) * Math.sin(hb.pulsePhase);
+const py = hb.fixed + spike;
+if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+}
+} else {
+const startY = hb.pos - hb.dir * segLen;
+for (let s = 0; s <= 12; s++) {
+const t = s / 12;
+const py = startY + (hb.pos - startY) * t;
+const spike = (s === 5 ? -18 : (s === 6 ? 22 : (s === 7 ? -10 : 0))) * Math.sin(hb.pulsePhase);
+const px = hb.fixed + spike;
+if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+}
+}
+ctx.stroke();
+ctx.restore();
+}
+}
+for (const blk of state.blocks) {
+if (!blk.alive) continue;
+if (blk.isSand) {
+ctx.save();
+const dots = 12;
+for (let d = 0; d < dots; d++) {
+const px = blk.x + ((d * 17 + state.elapsedSec * 40) % Math.max(4, blk.w));
+const py = blk.y + ((d * 13 + Math.sin(state.elapsedSec * 9 + d) * 4) % Math.max(4, blk.h));
+ctx.fillStyle = d % 2 === 0 ? '#fde047' : '#ca8a04';
+ctx.fillRect(px, py, 3, 3);
+}
+ctx.restore();
+} else if (state.mods && state.mods.errorMode) {
+ctx.save();
+const jx = (Math.random() - 0.5) * 14;
+const jy = (Math.random() - 0.5) * 8;
+const colsErr = ['#ef4444', '#22d3ee', '#facc15', '#f8fafc', '#a855f7'];
+ctx.fillStyle = colsErr[Math.floor(Math.random() * colsErr.length)];
+ctx.globalAlpha = 0.72;
+ctx.fillRect(blk.x + jx, blk.y + jy, blk.w, blk.h);
+ctx.fillStyle = colsErr[Math.floor(Math.random() * colsErr.length)];
+ctx.globalAlpha = 0.55;
+ctx.fillRect(blk.x - jx * 0.6, blk.y + blk.h * 0.35, blk.w, Math.max(2, blk.h * 0.35));
+ctx.restore();
+} else {
+drawBlock3D(blk);
+}
+}
+const p = state.paddle;
+const drawH = (state.mods && state.mods.laserVisual) ? Math.max(10, Math.round(p.h * 0.65)) : p.h;
+const drawY = p.y + (p.h - drawH) / 2;
+if (state.mods && state.mods.laserVisual) {
+for (const lt of state.laserTrail) {
+ctx.save();
+ctx.globalAlpha = Math.max(0, lt.life / lt.maxLife) * 0.75;
+ctx.strokeStyle = '#67e8f9';
+ctx.shadowColor = '#38bdf8';
+ctx.shadowBlur = 14;
+ctx.lineWidth = 4;
+ctx.beginPath();
+ctx.moveTo(lt.x1, drawY + drawH / 2);
+ctx.lineTo(lt.x2, drawY + drawH / 2);
+ctx.stroke();
+ctx.restore();
+}
+}
+const isPaddleHidden = Boolean(state.mods && state.mods.illusionMode && state.paddleInvisibleTimer > 0);
+ctx.save();
+if (isPaddleHidden) {
+ctx.globalAlpha = 0.04;
+}
+if (state.mods && state.mods.simpleVisual) {
+ctx.shadowBlur = 0;
+ctx.fillStyle = '#38bdf8';
+ctx.fillRect(p.x, drawY, p.w, drawH);
+} else if (state.mods && state.mods.metallicVisual) {
+const mg = ctx.createLinearGradient(p.x, drawY, p.x, drawY + drawH);
+mg.addColorStop(0, '#f8fafc');
+mg.addColorStop(0.25, '#94a3b8');
+mg.addColorStop(0.5, '#ffffff');
+mg.addColorStop(0.75, '#475569');
+mg.addColorStop(1, '#cbd5e1');
+ctx.fillStyle = mg;
+ctx.shadowColor = state.paddleFlash > 0 ? '#ffffff' : '#e2e8f0';
+ctx.shadowBlur = state.paddleFlash > 0 ? 24 : 14;
+ctx.fillRect(p.x, drawY, p.w, drawH);
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 1.5;
+ctx.strokeRect(p.x + 1, drawY + 1, p.w - 2, drawH - 2);
+} else if (state.mods && state.mods.laserVisual) {
+const pulse = 0.75 + 0.25 * Math.sin(state.elapsedSec * 18);
+const lg = ctx.createLinearGradient(p.x, drawY, p.x + p.w, drawY);
+lg.addColorStop(0, '#22d3ee');
+lg.addColorStop(0.5, '#ffffff');
+lg.addColorStop(1, '#38bdf8');
+ctx.fillStyle = lg;
+ctx.shadowColor = '#22d3ee';
+ctx.shadowBlur = 18 * pulse;
+ctx.fillRect(p.x, drawY, p.w, drawH);
+} else {
+const pg = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y);
+pg.addColorStop(0, 'rgba(56,189,248,0.35)');
+pg.addColorStop(0.5, state.paddleFlash > 0 ? '#ffffff' : '#67e8f9');
+pg.addColorStop(1, 'rgba(56,189,248,0.35)');
+ctx.fillStyle = pg;
+ctx.shadowColor = state.paddleFlash > 0 ? '#ffffff' : '#38bdf8';
+ctx.shadowBlur = (state.difficulty === 'DEVIL' || state.difficulty === 'NORMAL') ? 0 : (state.paddleFlash > 0 ? 14 : 7);
+ctx.fillRect(p.x, p.y, p.w, p.h);
+}
+ctx.restore();
+for (const sp of state.metalSparks) {
+ctx.save();
+ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+ctx.strokeStyle = '#f8fafc';
+ctx.shadowColor = '#e2e8f0';
+ctx.shadowBlur = 10;
+ctx.lineWidth = 2.2;
+ctx.beginPath();
+ctx.moveTo(sp.x, sp.y);
+ctx.lineTo(sp.x - sp.vx * 0.03, sp.y - sp.vy * 0.03);
+ctx.stroke();
+ctx.restore();
+}
+const speedRatio = Math.min(1, Math.max(0, (state.ball.speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED)));
+for (let i = 0; i < state.trail.length; i++) {
+const t = state.trail[i];
+const r = (i + 1) / state.trail.length;
+ctx.save();
+if (state.mods && state.mods.fireVisual) {
+const flicker = Math.sin(i * 1.4 + state.elapsedSec * 28) * (4 + speedRatio * 7);
+ctx.beginPath();
+ctx.arc(t.x + flicker * 0.4, t.y - (state.trail.length - i) * (1.2 + speedRatio * 2.2), state.ball.r * (0.25 + 0.65 * r), 0, Math.PI * 2);
+ctx.fillStyle = r > 0.6 ? `rgba(251, 146, 60, ${0.25 + r * 0.45})` : `rgba(239, 68, 68, ${0.15 + r * 0.35})`;
+ctx.fill();
+} else if (state.mods && state.mods.thunderVisual) {
+const zig = ((i % 2 === 0 ? 1 : -1) * (5 + speedRatio * 10));
+ctx.beginPath();
+ctx.moveTo(t.x + zig, t.y - state.ball.r * 0.5);
+ctx.lineTo(t.x - zig, t.y + state.ball.r * 0.5);
+ctx.strokeStyle = `rgba(250, 204, 21, ${0.2 + r * 0.65})`;
+ctx.lineWidth = 2 + r * (2.5 + speedRatio * 2.5);
+ctx.stroke();
+} else if (state.mods && state.mods.waterVisual) {
+const wave = Math.sin(i * 0.9 + state.elapsedSec * 16) * (3 + speedRatio * 6);
+ctx.beginPath();
+ctx.ellipse(t.x + wave, t.y, state.ball.r * (0.35 + 0.55 * r), state.ball.r * (0.28 + 0.42 * r), 0, 0, Math.PI * 2);
+ctx.fillStyle = `rgba(34, 211, 238, ${0.12 + r * 0.35})`;
+ctx.fill();
+} else {
+ctx.beginPath();
+ctx.arc(t.x, t.y, state.ball.r * (0.4 + 0.5 * r), 0, Math.PI * 2);
+ctx.fillStyle = `rgba(56, 189, 248, ${0.06 + r * 0.22})`;
+ctx.fill();
+}
+ctx.restore();
+}
+const noBallDraw = Boolean(state.mods && (state.mods.gravityMode || state.mods.breakingMode || state.mods.shootMode));
+if (state.mods && state.mods.shootMode) {
+for (const blt of state.bullets) {
+ctx.save();
+ctx.beginPath(); ctx.arc(blt.x, blt.y, 10 + 2, 0, Math.PI * 2);
+ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 7;
+ctx.fill();
+ctx.beginPath(); ctx.arc(blt.x, blt.y, 10 * 0.72, 0, Math.PI * 2);
+ctx.fillStyle = '#ffffff'; ctx.fill();
+ctx.restore();
+}
+}
+const b = state.ball;
+const isBallHidden = noBallDraw || Boolean(state.mods && state.mods.illusionMode && state.ballInvisibleTimer > 0);
+ctx.save();
+if (isBallHidden) {
+} else if (state.mods && state.mods.simpleVisual) {
+ctx.shadowBlur = 0;
+ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+ctx.fillStyle = '#ffffff'; ctx.fill();
+} else if (state.mods && state.mods.fireVisual) {
+ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 4 + speedRatio * 3, 0, Math.PI * 2);
+ctx.fillStyle = 'rgba(249, 115, 22, 0.55)';
+ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 20 + speedRatio * 10;
+ctx.fill();
+ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.75, 0, Math.PI * 2);
+ctx.fillStyle = '#fef08a'; ctx.fill();
+} else if (state.mods && state.mods.thunderVisual) {
+ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2);
+ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
+ctx.shadowColor = '#facc15'; ctx.shadowBlur = 22;
+ctx.fill();
+ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.72, 0, Math.PI * 2);
+ctx.fillStyle = '#ffffff'; ctx.fill();
+} else if (state.mods && state.mods.waterVisual) {
+ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2);
+ctx.fillStyle = 'rgba(14, 165, 233, 0.5)';
+ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 18;
+ctx.fill();
+ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.72, 0, Math.PI * 2);
+ctx.fillStyle = '#e0f2fe'; ctx.fill();
+} else {
+ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 2, 0, Math.PI * 2);
+ctx.fillStyle = state.ballFlash > 0 ? 'rgba(255,255,255,0.65)' : 'rgba(56, 189, 248, 0.35)';
+ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = (state.difficulty === 'DEVIL' || state.difficulty === 'NORMAL') ? 0 : (state.ballFlash > 0 ? 14 : 7);
+ctx.fill();
+ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.72, 0, Math.PI * 2);
+ctx.fillStyle = '#ffffff'; ctx.fill();
+}
+ctx.restore();
+for (const pt of state.particles) {
+ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+ctx.fillStyle = pt.color;
+ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+}
+for (const fs of state.fallingSandBlocks) {
+ctx.save();
+ctx.fillStyle = '#facc15';
+ctx.fillRect(fs.x - fs.w / 2, fs.y - fs.h / 2, fs.w, fs.h);
+ctx.fillStyle = '#fef08a';
+ctx.fillRect(fs.x - fs.w / 4, fs.y - fs.h / 4, fs.w / 2, fs.h / 2);
+ctx.restore();
+}
+for (const sp of state.sandParticles) {
+ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+ctx.fillStyle = sp.color;
+ctx.fillRect(sp.x - sp.size / 2, sp.y - sp.size / 2, sp.size, sp.size);
+}
+ctx.globalAlpha = 1;
+if (state.mods && state.mods.errorMode) {
+ctx.save();
+for (let g = 0; g < 6; g++) {
+const gy = Math.random() * WORLD_H;
+const gh = 4 + Math.random() * 14;
+const gx = (Math.random() - 0.5) * 36;
+ctx.fillStyle = g % 2 === 0 ? 'rgba(103, 232, 249, 0.14)' : 'rgba(248, 250, 252, 0.12)';
+ctx.fillRect(gx, gy, WORLD_W, gh);
+}
+state.errorTeleportTimer -= 0.016;
+if (state.errorTeleportTimer <= 0 && state.missCooldownRealSec <= 0 && state.ball.vy < 0) {
+state.errorTeleportTimer = 2.4 + Math.random() * 2.2;
+state.ball.x = 80 + Math.random() * (WORLD_W - 160);
+state.ball.y = 140 + Math.random() * (WORLD_H - 320);
+}
+ctx.restore();
+}
+if (state.jgFeedback.timer > 0) {
+ctx.save();
+ctx.globalAlpha = Math.min(1, state.jgFeedback.timer / 0.25);
+ctx.font = '800 32px sans-serif';
+ctx.fillStyle = state.jgFeedback.color;
+ctx.shadowColor = state.jgFeedback.color;
+ctx.shadowBlur = 14;
+ctx.fillText(state.jgFeedback.text, 28, WORLD_H - 28);
+ctx.restore();
+}
+if (state.difficulty === 'HARD') {
+ctx.fillStyle = _hardFogGrad;
+ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+} else if (state.difficulty === 'DEVIL') {
+ctx.fillStyle = _devilFogGrad;
+ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+if (state.devilBlackoutActiveTimer > 0) {
+const alpha = Math.min(1, state.devilBlackoutActiveTimer / 0.18);
+ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.96, alpha)})`;
+ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+}
+}
+if (state.mods && state.mods.monochromeVisual) {
+ctx.save();
+ctx.globalCompositeOperation = 'saturation';
+ctx.fillStyle = '#000000';
+ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+ctx.globalCompositeOperation = 'source-over';
+ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+ctx.restore();
+}
+if (state.dreamShakeTimer > 0) {
+ctx.restore();
+}
+}
+function loop(ts) {
+const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+state.lastTs = ts;
+step(dt);
+draw();
+if (state.playing && !state.cleared) state.rafId = requestAnimationFrame(loop);
+}
+const comboOverlayEl = document.getElementById('comboIntroOverlay');
+const comboNeonTitleEl = document.getElementById('comboNeonTitle');
+const comboCountdownTextEl = document.getElementById('comboCountdownText');
+let comboIntroRunning = false;
+function waitMs(ms) {
+return new Promise((resolve) => setTimeout(resolve, ms));
+}
+function startGameplayLoopNow({ rensen, startDiff, seedVal, customModOpts = null }) {
+state.rensenMode = Boolean(rensen);
+state.rensenIndex = state.rensenMode ? 0 : RENSEN_ORDER.indexOf(startDiff);
+if (state.rensenIndex < 0) state.rensenIndex = 0;
+state.gameSpeedMult = menuState.speedMult;
+state.elapsedSec = 0;
+state.missCount = 0;
+state.combo = 0;
+state.maxCombo = 0;
+state.maxSpeedMult = menuState.speedMult;
+state.missCooldownRealSec = 0;
+state.cleared = false;
+state.playing = true;
+state.jgFeedback = { text: '', color: '#67e8f9', timer: 0 };
+const firstDiff = state.rensenMode ? RENSEN_ORDER[0] : startDiff;
+setupStageForDifficulty(firstDiff, seedVal, customModOpts);
+ui.resultOverlay.classList.remove('show');
+showScreen('game');
+updateHUD();
+state.lastTs = performance.now();
+if (state.rafId) cancelAnimationFrame(state.rafId);
+state.rafId = requestAnimationFrame(loop);
+}
+async function playComboIntroAndStart({ rensen, startDiff, displayName, comboKey }) {
+if (comboIntroRunning) return;
+comboIntroRunning = true;
+if (!menuState.seedLocked) {
+ui.seedInput.value = displayName;
+}
+comboNeonTitleEl.textContent = displayName;
+comboNeonTitleEl.classList.remove('visible');
+comboCountdownTextEl.textContent = '';
+comboOverlayEl.classList.remove('tv-glitch', 'blackout-flicker');
+comboOverlayEl.classList.add('active');
+void comboOverlayEl.offsetWidth;
+comboOverlayEl.classList.add('blackout-flicker');
+await waitMs(650);
+comboOverlayEl.classList.remove('blackout-flicker');
+comboOverlayEl.style.opacity = '1';
+comboOverlayEl.style.background = '#000000';
+comboOverlayEl.classList.add('tv-glitch');
+void comboNeonTitleEl.offsetWidth;
+comboNeonTitleEl.classList.add('visible');
+await waitMs(850);
+comboOverlayEl.classList.remove('tv-glitch');
+await waitMs(1000);
+comboCountdownTextEl.textContent = 'Ready';
+await waitMs(650);
+comboCountdownTextEl.textContent = 'Go!!';
+startGameplayLoopNow({
+rensen,
+startDiff,
+seedVal: comboKey
+});
+await waitMs(180);
+comboOverlayEl.classList.remove('active');
+comboOverlayEl.style.opacity = '';
+comboOverlayEl.style.background = '';
+comboNeonTitleEl.classList.remove('visible');
+comboCountdownTextEl.textContent = '';
+comboIntroRunning = false;
+}
+function beginSession({ rensen, startDiff, seedVal, customModOpts = null }) {
+startGameplayLoopNow({ rensen, startDiff, seedVal, customModOpts });
+}
+ui.startBreakoutBtn.addEventListener('click', () => {
+if (comboIntroRunning) return;
+if (selectedSecretSeeds.size > 0) {
+const pickedList = Array.from(selectedSecretSeeds);
+const comboRes = resolveComboSeedFromSelection(pickedList);
+clearSeedError();
+if (comboRes.matched) {
+playComboIntroAndStart({
+rensen: menuState.rensenOn,
+startDiff: menuState.selectedDifficulty,
+displayName: comboRes.displayName,
+comboKey: comboRes.comboKey
+});
+return;
+}
+const fallbackLabel = pickedList.join('+');
+beginSession({
+rensen: menuState.rensenOn,
+startDiff: menuState.selectedDifficulty,
+seedVal: fallbackLabel,
+customModOpts: { randomMixSeeds: pickedList }
+});
+return;
+}
+const rawSeed = menuState.seedLocked ? String(menuState.lockedSeedValue) : ui.seedInput.value;
+const parsed = parseValidSeed(rawSeed);
+if (parsed === null) {
+triggerStartError('シード値は 1 〜 1000000 の整数で入力してください。');
+return;
+}
+clearSeedError();
+if (menuState.seedLocked) {
+menuState.lockedSeedValue = parsed;
+}
+beginSession({
+rensen: menuState.rensenOn,
+startDiff: menuState.selectedDifficulty,
+seedVal: parsed
+});
+});
+function stopGameToMenu() {
+state.playing = false;
+stopSecretAudio();
+if (state.rafId) cancelAnimationFrame(state.rafId);
+ui.resultOverlay.classList.remove('show');
+showScreen('menu');
+}
+ui.exitGameBtn.addEventListener('click', stopGameToMenu);
+function clientXToWorld(clientX, clientY) {
+const rect = canvas.getBoundingClientRect();
+if (document.body.classList.contains('css-rotated-landscape')) {
+return ((clientY - rect.top) / rect.height) * WORLD_W;
+}
+return ((clientX - rect.left) / rect.width) * WORLD_W;
+}
+canvas.addEventListener('pointermove', (e) => {
+if (!state.playing || state.missCooldownRealSec > 0) return;
+const wx = clientXToWorld(e.clientX, e.clientY);
+state.paddle.x = Math.max(0, Math.min(WORLD_W - state.paddle.w, wx - state.paddle.w / 2));
+});
+canvas.addEventListener('pointerdown', (e) => {
+if (!state.playing || state.missCooldownRealSec > 0) return;
+if (e.pointerType === 'mouse') attemptJustGuard();
+else {
+const wx = clientXToWorld(e.clientX, e.clientY);
+state.paddle.x = Math.max(0, Math.min(WORLD_W - state.paddle.w, wx - state.paddle.w / 2));
+}
+});
+canvas.addEventListener('pointerup', (e) => {
+if (state.playing && state.missCooldownRealSec <= 0 && e.pointerType === 'touch') attemptJustGuard();
+});
+const pressedCodes = new Set();
+function matchesDashCode(code) {
+const target = controlSettings.dashKey || 'ShiftLeft';
+if (target === 'ShiftLeft' || target === 'ShiftRight' || target === 'Shift') {
+return code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Shift';
+}
+return code === target;
+}
+function isDashPressed() {
+const target = controlSettings.dashKey || 'ShiftLeft';
+if (target === 'ShiftLeft' || target === 'ShiftRight' || target === 'Shift') {
+return pressedCodes.has('ShiftLeft') || pressedCodes.has('ShiftRight') || pressedCodes.has('Shift');
+}
+return pressedCodes.has(target);
+}
+window.addEventListener('keydown', (e) => {
+if (listeningControlField) {
+e.preventDefault();
+const chosen = e.code;
+controlSettings[listeningControlField] = chosen;
+saveControls(controlSettings);
+listeningControlField = null;
+if (ui.infoModal.classList.contains('show') && typeof refreshSettingsModalUI === 'function') {
+refreshSettingsModalUI();
+}
+return;
+}
+pressedCodes.add(e.code);
+const isLeft = e.code === controlSettings.moveLeftKey || e.code === controlSettings.altLeftKey || e.code === 'ArrowLeft' || e.code === 'KeyA';
+const isRight = e.code === controlSettings.moveRightKey || e.code === controlSettings.altRightKey || e.code === 'ArrowRight' || e.code === 'KeyD';
+const isJg = e.code === controlSettings.jgKey || e.code === 'Space' || e.code === 'KeyW';
+if (isLeft) state.keys.left = true;
+if (isRight) state.keys.right = true;
+if (isJg && !e.repeat && state.playing && state.missCooldownRealSec <= 0) {
+e.preventDefault();
+attemptJustGuard();
+}
+});
+window.addEventListener('keyup', (e) => {
+pressedCodes.delete(e.code);
+const isLeft = e.code === controlSettings.moveLeftKey || e.code === controlSettings.altLeftKey || e.code === 'ArrowLeft' || e.code === 'KeyA';
+const isRight = e.code === controlSettings.moveRightKey || e.code === controlSettings.altRightKey || e.code === 'ArrowRight' || e.code === 'KeyD';
+if (isLeft) {
+const stillLeft = pressedCodes.has(controlSettings.moveLeftKey) || pressedCodes.has(controlSettings.altLeftKey) || pressedCodes.has('ArrowLeft') || pressedCodes.has('KeyA');
+if (!stillLeft) state.keys.left = false;
+}
+if (isRight) {
+const stillRight = pressedCodes.has(controlSettings.moveRightKey) || pressedCodes.has(controlSettings.altRightKey) || pressedCodes.has('ArrowRight') || pressedCodes.has('KeyD');
+if (!stillRight) state.keys.right = false;
+}
+});
+window.addEventListener('contextmenu', (e) => {
+const t = e.target;
+if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+e.preventDefault();
+}, { passive: false });
+window.addEventListener('selectstart', (e) => {
+const t = e.target;
+if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+e.preventDefault();
+}, { passive: false });
+window.addEventListener('resize', checkOrientation);
+window.addEventListener('orientationchange', checkOrientation);
+clearGuestOrLoggedOutRecords();
+applySeedLockUI();
+restoreAccountSessionOnEntry();
+window.addEventListener('pageshow', () => {
+restoreAccountSessionOnEntry();
+});
+setInterval(() => {
+const saved = readSupabaseSession();
+if (saved && Number(saved.expires_at || 0) <= Math.floor(Date.now() / 1000) + 300) sbRefreshSession();
+}, 240000);
+})();
+</script>
+</body>
+</html>
