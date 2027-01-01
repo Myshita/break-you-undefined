@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
- <title>Break You ~undefined~ ver.1.3</title>
+ <title>Break You ~undefined~ ver.1.3.1</title>
  <style>
 :root {
 --bg-deep: #050a14;
@@ -323,15 +323,16 @@ gap: 6px;
 flex-wrap: wrap;
 }
 .selected-seed-chips {
-display: inline-flex;
+display: flex;
 align-items: center;
 flex-wrap: wrap;
-gap: 5px;
-min-height: 28px;
+gap: 4px;
+margin-top: 2px;
+margin-bottom: 2px;
 padding: 3px 6px;
-border-radius: 8px;
+border-radius: 7px;
 background: rgba(4, 9, 20, 0.85);
-border: 1px dashed rgba(103, 232, 249, 0.45);
+border: 1px dashed rgba(103, 232, 249, 0.42);
 }
 .seed-chip {
 display: inline-flex;
@@ -858,6 +859,50 @@ border-bottom: 1px solid rgba(56, 189, 248, 0.4);
 .records-grid-table tr.is-published {
 background: rgba(16, 185, 129, 0.12);
 }
+
+.in-game-kb {
+display: none;
+position: fixed;
+left: 50%;
+bottom: 8px;
+transform: translateX(-50%);
+z-index: 9999;
+width: min(680px, 96vw);
+background: rgba(7, 16, 32, 0.98);
+border: 1.5px solid rgba(56, 189, 248, 0.7);
+border-radius: 14px;
+padding: 8px;
+box-shadow: 0 0 28px rgba(56, 189, 248, 0.4);
+flex-direction: column;
+gap: 6px;
+}
+.in-game-kb.show {
+display: flex;
+}
+.in-game-kb-row {
+display: flex;
+justify-content: center;
+gap: 4px;
+}
+.in-game-kb button {
+flex: 1;
+min-width: 28px;
+padding: 8px 4px;
+font-size: 13px;
+border-radius: 7px;
+background: rgba(15, 23, 42, 0.95);
+border: 1px solid rgba(56, 189, 248, 0.38);
+color: #f0f9ff;
+touch-action: manipulation;
+}
+.in-game-kb button.kb-wide {
+flex: 1.6;
+}
+.in-game-kb button.kb-accent {
+background: rgba(14, 165, 233, 0.32);
+border-color: #67e8f9;
+}
+
 </style>
 </head>
 <body>
@@ -901,26 +946,29 @@ background: rgba(16, 185, 129, 0.12);
  <button id="startWorldRecordsBtn" type="button">世界記録</button>
  </div>
  </div>
- <div style="position:absolute; right:16px; bottom:10px; font-size:12px; font-weight:700; letter-spacing:0.06em; color:rgba(125,211,252,0.78); pointer-events:none;">ver.1.3</div>
+ <div id="entryVersionText" style="position:absolute; right:16px; bottom:10px; font-size:12px; font-weight:700; letter-spacing:0.06em; color:rgba(125,211,252,0.78); cursor:pointer;">ver.1.3.1</div>
   </div>
  </section>
 <section id="menuScreen" class="screen" aria-label="メニュー画面">
   <div class="menu-frame">
  <div class="menu-top-grid">
-<div class="panel-box">
- <div class="panel-label">
+<div class="panel-box" style="gap: 8px;">
+ <div class="panel-label" style="flex-wrap: wrap; gap: 6px;">
+ <div style="display:inline-flex; align-items:center; gap:6px;">
  <span>SEED</span>
  <span id="seedLockBadge" style="color:#fbbf24; font-size:11px;"></span>
  </div>
- <div class="seed-box-row" style="justify-content: space-between; gap: 12px;">
- <div id="selectedSeedChips" class="selected-seed-chips" style="display:none;" aria-label="選択中の隠しシード"></div>
- <input id="seedInput" type="text" inputmode="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="123456" aria-label="シード値" style="flex: 0 1 132px; width: 132px; min-width: 84px;" />
- <div class="seed-action-group" style="margin-left: auto; gap: 7px;">
- <button id="fixSeedBtn" class="seed-mini-btn" type="button">固定</button>
- <button id="secretSeedBtn" class="seed-mini-btn" type="button">隠しシード</button>
+ <div class="seed-action-group" style="flex-direction: row; flex-wrap: wrap; gap: 6px; margin-left: auto;">
  <button id="randomSeedBtn" class="seed-mini-btn" type="button">ランダム</button>
+ <button id="secretSeedBtn" class="seed-mini-btn" type="button">隠しシード</button>
+ <button id="fixSeedBtn" class="seed-mini-btn" type="button">固定</button>
+ <button id="clearSeedBtn" class="seed-mini-btn" type="button">全削除</button>
  </div>
  </div>
+ <div class="seed-box-row">
+ <input id="seedInput" type="text" inputmode="none" readonly="readonly" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="123456" aria-label="シード値" />
+ </div>
+ <div id="selectedSeedChips" class="selected-seed-chips" style="display:none;" aria-label="選択中の隠しシード"></div>
  <p id="seedWarningText" class="seed-warn-text"></p>
  </div>
 <div class="panel-box">
@@ -1057,6 +1105,12 @@ const BOMB_CHAIN_DELAY_GAME_SEC = 1.0;
 const MAX_PARTICLES = 150;
 const BASE_SPEED = 460;
 const MAX_SPEED = 980;
+function getMaxBallSpeed() {
+const bonus = state.difficulty === 'DEVIL' ? 6 : (state.difficulty === 'HARD' ? 5 : 4);
+const baseMult = Math.max(0.5, Number(state.gameSpeedMult || 1.0));
+return BASE_SPEED * ((baseMult + bonus) / baseMult);
+}
+
 const SPEED_ACCEL_PERFECT = 55;
 const SPEED_ACCEL_GREAT = 32;
 const SPEED_ACCEL_GOOD = 12;
@@ -1152,7 +1206,7 @@ rensenOn: false
 function showScreen(name) {
 Object.values(screens).forEach(el => el.classList.remove('active'));
 screens[name].classList.add('active');
-if (name === 'entry') {
+if (name === 'attract') {
 document.body.classList.remove('require-landscape');
 document.body.classList.remove('css-rotated-landscape');
 } else {
@@ -1167,7 +1221,7 @@ return /Line\/|YJApp|YahooJapan|Instagram|FBAN|FBAV|Twitter|MicroMessenger|wv\)|
 function checkOrientation() {
 const isPortrait = window.innerHeight > window.innerWidth;
 const forceActive = document.body.classList.contains('force-landscape-active');
-const useCssRotate = forceActive && isPortrait && !screens.entry.classList.contains('active');
+const useCssRotate = forceActive && isPortrait && !screens.attract.classList.contains('active');
 document.body.classList.toggle('css-rotated-landscape', useCssRotate);
 document.body.classList.toggle('is-portrait', isPortrait && !useCssRotate);
 }
@@ -1259,6 +1313,7 @@ document.body.classList.remove('shake-error');
 function applySeedLockUI() {
 ui.seedInput.readOnly = menuState.seedLocked;
 ui.randomSeedBtn.disabled = menuState.seedLocked;
+const _clrBtn = document.getElementById('clearSeedBtn'); if (_clrBtn) _clrBtn.disabled = menuState.seedLocked;
 ui.fixSeedBtn.classList.toggle('active-lock', menuState.seedLocked);
 ui.fixSeedBtn.textContent = menuState.seedLocked ? '固定中' : '固定';
 ui.seedLockBadge.textContent = menuState.seedLocked ? 'LOCKED' : '';
@@ -1286,6 +1341,17 @@ return;
 ui.seedInput.value = String(randomSeedNumber());
 clearSeedError();
 });
+const clearSeedBtn = document.getElementById('clearSeedBtn');
+if (clearSeedBtn) {
+clearSeedBtn.addEventListener('click', () => {
+if (menuState.seedLocked) {
+ui.seedInput.value = String(menuState.lockedSeedValue);
+return;
+}
+ui.seedInput.value = '';
+clearSeedError();
+});
+}
 const tabSingleSeedBtn = document.getElementById('tabSingleSeedBtn');
 const tabComboSeedBtn = document.getElementById('tabComboSeedBtn');
 const singleSeedPanel = document.getElementById('singleSeedPanel');
@@ -1393,6 +1459,42 @@ stopListeningControlKey();
 refreshSettingsModalUI = null;
 ui.infoModal.classList.remove('show');
 });
+const entryVersionText = document.getElementById('entryVersionText');
+if (entryVersionText) {
+entryVersionText.addEventListener('click', () => {
+openInfoModal('アップデート履歴', (box) => {
+const wrap = document.createElement('div');
+wrap.style.display = 'flex';
+wrap.style.flexDirection = 'column';
+wrap.style.gap = '12px';
+wrap.style.textAlign = 'left';
+wrap.style.fontSize = '13px';
+wrap.style.lineHeight = '1.65';
+wrap.innerHTML = `
+<div>
+<strong style="color:#67e8f9; font-size:14px;">ver.1.3.1</strong><br>
+・隠しシードの効果編集<br>
+・細かいゲーム設定の変更<br>
+・ゲーム内キーボード追加
+</div>
+<div>
+<strong style="color:#67e8f9; font-size:14px;">ver.1.3</strong><br>
+・アカウント設定の不具合の修正
+</div>
+<div>
+<strong style="color:#67e8f9; font-size:14px;">ver.1.2</strong><br>
+・アカウント設定の不具合の修正
+</div>
+<div>
+<strong style="color:#67e8f9; font-size:14px;">Ver.1.1</strong><br>
+・隠しシード追加＆効果編集<br>
+・遊び方画面追加
+</div>
+`;
+box.appendChild(wrap);
+});
+});
+}
 ui.startHowToBtn.addEventListener('click', () => {
 openInfoModal('遊び方', (box) => {
 const wrap = document.createElement('div');
@@ -1523,6 +1625,41 @@ invSpan.textContent = '左右移動を反転する';
 invLabel.appendChild(invChk);
 invLabel.appendChild(invSpan);
 wrap.appendChild(invLabel);
+const kbModeRow = document.createElement('div');
+kbModeRow.style.display = 'flex';
+kbModeRow.style.flexDirection = 'column';
+kbModeRow.style.gap = '6px';
+kbModeRow.style.marginTop = '4px';
+const kbModeLbl = document.createElement('span');
+kbModeLbl.textContent = '入力キーボードの種類';
+const kbModeBtns = document.createElement('div');
+kbModeBtns.style.display = 'grid';
+kbModeBtns.style.gridTemplateColumns = '1fr 1fr';
+kbModeBtns.style.gap = '8px';
+const gameKbModeBtn = document.createElement('button');
+gameKbModeBtn.type = 'button';
+gameKbModeBtn.className = 'filter-btn';
+gameKbModeBtn.textContent = 'ゲーム内キーボード';
+const deviceKbModeBtn = document.createElement('button');
+deviceKbModeBtn.type = 'button';
+deviceKbModeBtn.className = 'filter-btn';
+deviceKbModeBtn.textContent = '端末キーボード';
+function setKeyboardModeChoice(mode) {
+controlSettings.keyboardMode = mode === 'device' ? 'device' : 'game';
+saveControls(controlSettings);
+if (typeof window.applyKeyboardMode === 'function') {
+window.applyKeyboardMode(controlSettings.keyboardMode);
+}
+gameKbModeBtn.classList.toggle('active', controlSettings.keyboardMode === 'game');
+deviceKbModeBtn.classList.toggle('active', controlSettings.keyboardMode === 'device');
+}
+gameKbModeBtn.addEventListener('click', () => setKeyboardModeChoice('game'));
+deviceKbModeBtn.addEventListener('click', () => setKeyboardModeChoice('device'));
+kbModeBtns.appendChild(gameKbModeBtn);
+kbModeBtns.appendChild(deviceKbModeBtn);
+kbModeRow.appendChild(kbModeLbl);
+kbModeRow.appendChild(kbModeBtns);
+wrap.appendChild(kbModeRow);
 const resetBtn = document.createElement('button');
 resetBtn.type = 'button';
 resetBtn.textContent = '操作設定を初期値に戻す';
@@ -1531,13 +1668,18 @@ resetBtn.addEventListener('click', () => {
 listeningControlField = null;
 controlSettings = { ...DEFAULT_CONTROLS };
 saveControls(controlSettings);
+if (typeof window.applyKeyboardMode === 'function') {
+window.applyKeyboardMode(controlSettings.keyboardMode);
+}
 rows.forEach(r => {
 keyButtons[r.key].classList.remove('active-lock');
 keyButtons[r.key].textContent = formatKeyLabel(controlSettings[r.key]);
 });
 dashSlider.value = String(controlSettings.dashSpeedMult);
-dashVal.textContent = `${controlSettings.dashSpeedMult.toFixed(2)}x`;
+dashVal.textContent = `${Number(controlSettings.dashSpeedMult).toFixed(2)}x`;
 invChk.checked = false;
+gameKbModeBtn.classList.toggle('active', controlSettings.keyboardMode === 'game');
+deviceKbModeBtn.classList.toggle('active', controlSettings.keyboardMode === 'device');
 });
 wrap.appendChild(resetBtn);
 box.appendChild(wrap);
@@ -1552,6 +1694,9 @@ btn.textContent = active ? 'キーを押してください...' : formatKeyLabel(
 dashSlider.value = String(controlSettings.dashSpeedMult);
 dashVal.textContent = `${Number(controlSettings.dashSpeedMult).toFixed(2)}x`;
 invChk.checked = Boolean(controlSettings.invertMove);
+const curMode = controlSettings.keyboardMode === 'device' ? 'device' : 'game';
+gameKbModeBtn.classList.toggle('active', curMode === 'game');
+deviceKbModeBtn.classList.toggle('active', curMode === 'device');
 };
 refreshSettingsModalUI();
 });
@@ -2755,7 +2900,8 @@ altRightKey: 'ArrowRight',
 jgKey: 'KeyW',
 dashKey: 'ShiftLeft',
 dashSpeedMult: 1.75,
-invertMove: false
+invertMove: false,
+keyboardMode: 'game'
 };
 function formatKeyLabel(code) {
 if (!code) return '未設定';
@@ -2933,7 +3079,7 @@ updateTopAccountButtonLabel();
 renderSecretSeedPanels();
 }
 const sessionClearedSeeds = new Set();
-const APP_VERSION = 'v1.3';
+const APP_VERSION = 'v1.3.1';
 let guestRunRecordsCache = [];
 function getClearedSeeds() {
 const account = getLoggedInAccount();
@@ -3836,10 +3982,14 @@ life: 0.26 + Math.random() * 0.24, maxLife: 0.5, color, size: 2 + Math.random() 
 }
 function detonateBombNow(sourceBlock) {
 const dirs = [
+[sourceBlock.row - 1, sourceBlock.col - 1],
 [sourceBlock.row - 1, sourceBlock.col],
-[sourceBlock.row + 1, sourceBlock.col],
+[sourceBlock.row - 1, sourceBlock.col + 1],
 [sourceBlock.row, sourceBlock.col - 1],
-[sourceBlock.row, sourceBlock.col + 1]
+[sourceBlock.row, sourceBlock.col + 1],
+[sourceBlock.row + 1, sourceBlock.col - 1],
+[sourceBlock.row + 1, sourceBlock.col],
+[sourceBlock.row + 1, sourceBlock.col + 1]
 ];
 spawnParticles(sourceBlock.x + sourceBlock.w / 2, sourceBlock.y + sourceBlock.h / 2, '#fb7185', 20);
 for (const [nr, nc] of dirs) {
@@ -3926,7 +4076,11 @@ if (distToPaddle > JG_DETECT_RADIUS) return;
 const absDist = Math.abs(p.y - (b.y + b.r));
 if (absDist > JG_DIST.GOOD) {
 state.combo = 0;
-state.ball.speed = (state.mods && state.mods.heavyMode) ? Math.round(BASE_SPEED * 0.62) : BASE_SPEED;
+const resetSpd = (state.mods && state.mods.heavyMode) ? Math.round(BASE_SPEED * 0.62) : BASE_SPEED;
+state.ball.speed = resetSpd;
+const curMag = Math.hypot(state.ball.vx, state.ball.vy) || 1;
+state.ball.vx = (state.ball.vx / curMag) * resetSpd;
+state.ball.vy = (state.ball.vy / curMag) * resetSpd;
 state.activeJG = null;
 state.jgFeedback = { text: 'MISS', color: '#fb7185', timer: JG_DISPLAY_SEC };
 if (state.mods && state.mods.jgMissGameOver) {
@@ -3934,11 +4088,12 @@ triggerGameOverState('ジャストガードのミスにより GAME OVER（0:0）
 }
 return;
 }
-const pierceVal = (state.mods && state.mods.pierceCount > 0) ? state.mods.pierceCount : 3;
+const isBigOrLargest = Boolean(state.mods && (state.mods.baseKey === 'big' || state.mods.largestMode));
+const maxSpdNow = getMaxBallSpeed();
 if (absDist <= JG_DIST.PERFECT) {
 registerComboGain();
-state.ball.speed = Math.min(MAX_SPEED, state.ball.speed + (state.mods && state.mods.heavyMode ? SPEED_ACCEL_PERFECT * 0.5 : SPEED_ACCEL_PERFECT));
-state.activeJG = { rank: 'PERFECT', pierceLeft: pierceVal };
+state.ball.speed = Math.min(maxSpdNow, state.ball.speed + (state.mods && state.mods.heavyMode ? SPEED_ACCEL_PERFECT * 0.5 : SPEED_ACCEL_PERFECT));
+state.activeJG = { rank: 'PERFECT', pierceLeft: isBigOrLargest ? 5 : 3 };
 state.paddleFlash = 0.28; state.ballFlash = 0.36;
 state.jgFeedback = { text: 'PERFECT', color: '#67e8f9', timer: JG_DISPLAY_SEC };
 if (state.mods && state.mods.metallicVisual) {
@@ -3946,8 +4101,8 @@ spawnMetallicBurst(b.x, p.y, 18);
 }
 } else if (absDist <= JG_DIST.GREAT) {
 registerComboGain();
-state.ball.speed = Math.min(MAX_SPEED, state.ball.speed + (state.mods && state.mods.heavyMode ? SPEED_ACCEL_GREAT * 0.5 : SPEED_ACCEL_GREAT));
-state.activeJG = { rank: 'GREAT', pierceLeft: 2 };
+state.ball.speed = Math.min(maxSpdNow, state.ball.speed + (state.mods && state.mods.heavyMode ? SPEED_ACCEL_GREAT * 0.5 : SPEED_ACCEL_GREAT));
+state.activeJG = { rank: 'GREAT', pierceLeft: isBigOrLargest ? 4 : 2 };
 state.paddleFlash = 0.2; state.ballFlash = 0.24;
 state.jgFeedback = { text: 'GREAT', color: '#3b82f6', timer: JG_DISPLAY_SEC };
 if (state.mods && state.mods.metallicVisual) {
@@ -3955,8 +4110,8 @@ spawnMetallicBurst(b.x, p.y, 12);
 }
 } else {
 registerComboGain();
-state.ball.speed = Math.min(MAX_SPEED, state.ball.speed + (state.mods && state.mods.heavyMode ? SPEED_ACCEL_GOOD * 0.5 : SPEED_ACCEL_GOOD));
-state.activeJG = { rank: 'GOOD', pierceLeft: 0 };
+state.ball.speed = Math.min(maxSpdNow, state.ball.speed + (state.mods && state.mods.heavyMode ? SPEED_ACCEL_GOOD * 0.5 : SPEED_ACCEL_GOOD));
+state.activeJG = { rank: 'GOOD', pierceLeft: isBigOrLargest ? 2 : 0 };
 state.paddleFlash = 0.14;
 state.jgFeedback = { text: 'GOOD', color: '#7dd3fc', timer: JG_DISPLAY_SEC };
 }
@@ -4020,14 +4175,6 @@ const overlapTop = (b.y + b.r) - blk.y;
 const overlapBottom = (blk.y + blk.h) - (b.y - b.r);
 const minOverlapX = Math.min(overlapLeft, overlapRight);
 const minOverlapY = Math.min(overlapTop, overlapBottom);
-const alwaysPierce = Boolean(state.mods && state.mods.pierceCount > 0 && !state.mods.reflectionMode);
-if (alwaysPierce) {
-if (!state.activeJG) {
-state.activeJG = { rank: 'PIERCE', pierceLeft: state.mods.pierceCount };
-} else if ((state.activeJG.pierceLeft || 0) < state.mods.pierceCount) {
-state.activeJG.pierceLeft = state.mods.pierceCount;
-}
-}
 const shouldReflect = (blk.type === 'STONE') || !(state.activeJG && state.activeJG.pierceLeft > 0);
 if (state.mods && state.mods.reflectionMode && !blk.falling) {
 const reflChance = blk.type === 'BOMB' ? 0.90 : 0.65;
@@ -4076,13 +4223,25 @@ return true;
 state.activeJG = null;
 spawnParticles(nx, ny, '#94a3b8', 5);
 } else {
+let dreamBlocked = false;
+let pierceCost = 1;
 if (state.mods && state.mods.dreamVisual && Math.random() < 0.12) {
-spawnParticles(nx, ny, '#e0f2fe', 6);
+dreamBlocked = true;
+blk.dreamGlowTimer = 0.55;
+spawnParticles(nx, ny, '#ffffff', 10);
 state.activeJG = null;
+} else if (blk.type === 'DOUBLE' && state.activeJG && state.activeJG.pierceLeft > 0) {
+if (state.activeJG.pierceLeft >= 2 && blk.hp >= 2) {
+blk.hp = 0;
+pierceCost = 2;
+} else {
+blk.hp -= 1;
+pierceCost = 1;
+}
 } else {
 blk.hp -= 1;
 }
-if (blk.hp <= 0) {
+if (!dreamBlocked && blk.hp <= 0) {
 blk.alive = false;
 if (state.mods && state.mods.sandMode && !state.mods.breakingMode) {
 blk.alive = false;
@@ -4092,16 +4251,12 @@ if (blk.type === 'BOMB') detonateBombNow(blk);
 else if (blk.type === 'DOUBLE') spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#f0f9ff', 10);
 else spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#38bdf8', 9);
 }
-} else {
+} else if (!dreamBlocked) {
 spawnParticles(nx, ny, '#e2e8f0', 6);
 }
-if (!shouldReflect && state.activeJG && state.activeJG.pierceLeft > 0) {
-if (alwaysPierce) {
-state.activeJG.pierceLeft = Math.max(state.mods.pierceCount, state.activeJG.pierceLeft - 1);
-} else {
-state.activeJG.pierceLeft -= 1;
+if (!dreamBlocked && !shouldReflect && state.activeJG && state.activeJG.pierceLeft > 0) {
+state.activeJG.pierceLeft -= pierceCost;
 if (state.activeJG.pierceLeft <= 0) state.activeJG = null;
-}
 }
 }
 if (shouldReflect) {
@@ -4157,6 +4312,13 @@ const angle = -Math.PI / 2 + hitPos * (Math.PI / 3);
 b.vx = Math.cos(angle) * b.speed;
 b.vy = Math.sin(angle) * b.speed;
 }
+if (state.mods && (state.mods.baseKey === 'big' || state.mods.largestMode)) {
+if (!state.activeJG) {
+state.activeJG = { rank: 'PIERCE', pierceLeft: 2 };
+} else if ((state.activeJG.pierceLeft || 0) < 2) {
+state.activeJG.pierceLeft = 2;
+}
+}
 }
 let nearestBlock = null;
 let nearestDistanceSq = Infinity;
@@ -4203,9 +4365,12 @@ state.heartbeatSpawnTimer = 0.4;
 state.trail = [];
 state.ball.r = Math.round(10 * state.mods.ballScale);
 state.paddle.w = Math.round(160 * state.mods.paddleScale);
-state.ball.speed = BASE_SPEED;
+state.ball.speed = (state.mods && state.mods.heavyMode) ? Math.round(BASE_SPEED * 0.62) : BASE_SPEED;
 state.paddle.x = WORLD_W / 2 - state.paddle.w / 2;
 state.blocks = generateStage(diffName, seedVal);
+state.missCooldownRealSec = 0;
+state.playing = true;
+state.cleared = false;
 if (state.mods && state.mods.isSecretRandomStage) {
 const stageRng = mulberry32((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
 const totalSlots = state.blocks.length;
@@ -4412,7 +4577,7 @@ const hasElementalBall = state.mods && (state.mods.fireVisual || state.mods.thun
 const maxTrailLen = hasElementalBall
 ? Math.min(28, Math.max(10, Math.round(10 + ((state.ball.speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED)) * 18)))
 : 10;
-if (state.mods && state.mods.shootMode) {
+if (state.mods && (state.mods.shootMode || state.mods.gravityMode || state.mods.breakingMode)) {
 state.trail = [];
 } else {
 state.trail.push({ x: state.ball.x, y: state.ball.y });
@@ -4473,6 +4638,9 @@ for (let i = state.blocks.length - 1; i >= 0; i--) {
 if (state.blocks[i].reflectFlashTimer > 0) {
 state.blocks[i].reflectFlashTimer = Math.max(0, state.blocks[i].reflectFlashTimer - rawDt);
 }
+if (state.blocks[i].dreamGlowTimer > 0) {
+state.blocks[i].dreamGlowTimer = Math.max(0, state.blocks[i].dreamGlowTimer - rawDt);
+}
 }
 for (let i = state.fallingSandBlocks.length - 1; i >= 0; i--) {
 const fs = state.fallingSandBlocks[i];
@@ -4512,11 +4680,11 @@ state.sandParticles.splice(i, 1);
 }
 continue;
 }
-sp.vy += sp.gravity * rawDt;
-sp.vx += Math.sin(state.elapsedSec * 12 + i) * 30 * rawDt;
-sp.x += sp.vx * rawDt;
-sp.y += sp.vy * rawDt;
-sp.life -= rawDt;
+sp.vy += sp.gravity * gameDt;
+sp.vx += Math.sin(state.elapsedSec * 12 + i) * 30 * gameDt;
+sp.x += sp.vx * gameDt;
+sp.y += sp.vy * gameDt;
+sp.life -= gameDt;
 if (sp.block && state.mods && state.mods.sandMode && !state.mods.breakingMode) {
 const p = state.paddle;
 if (sp.y + sp.size >= p.y && sp.y <= p.y + p.h && sp.x + sp.size >= p.x && sp.x <= p.x + p.w) {
@@ -4798,7 +4966,15 @@ if (!isSimple && lookType !== 'STONE') {
 ctx.fillStyle = lookType === 'BOMB' ? 'rgba(255, 42, 95, 0.14)' : (lookType === 'DOUBLE' ? 'rgba(226, 232, 240, 0.12)' : 'rgba(56, 189, 248, 0.10)');
 ctx.fill();
 }
-if (blk.reflectFlashTimer > 0) {
+if (blk.dreamGlowTimer > 0) {
+ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+ctx.fill();
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 2.8;
+ctx.shadowColor = '#ffffff';
+ctx.shadowBlur = 22;
+ctx.stroke();
+} else if (blk.reflectFlashTimer > 0) {
 ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
 ctx.fill();
 ctx.strokeStyle = '#fef08a';
@@ -5350,6 +5526,163 @@ const saved = readSupabaseSession();
 if (saved && Number(saved.expires_at || 0) <= Math.floor(Date.now() / 1000) + 300) sbRefreshSession();
 }, 240000);
 })();
+
+// --- ゲーム内キーボード ---
+(() => {
+const kbEl = document.getElementById('inGameKeyboard');
+const kbRowsEl = document.getElementById('inGameKbRows');
+if (!kbEl || !kbRowsEl) return;
+let activeInput = null;
+let kbUpper = false;
+function isDeviceKeyboardSelected() {
+return typeof controlSettings !== 'undefined' && controlSettings && controlSettings.keyboardMode === 'device';
+}
+const rows = [
+['1','2','3','4','5','6','7','8','9','0'],
+['q','w','e','r','t','y','u','i','o','p'],
+['a','s','d','f','g','h','j','k','l',':'],
+['SHIFT','z','x','c','v','b','n','m','π','BS'],
+['CLOSE','SPACE','ENTER']
+];
+function showKbFor(inp) {
+if (isDeviceKeyboardSelected()) {
+hideKb();
+return;
+}
+if (!inp || inp.disabled) return;
+if (inp.id === 'seedInput' && typeof menuState !== 'undefined' && menuState.seedLocked) return;
+activeInput = inp;
+kbEl.classList.add('show');
+}
+function hideKb() {
+kbEl.classList.remove('show');
+activeInput = null;
+}
+function renderKb() {
+kbRowsEl.innerHTML = '';
+rows.forEach(r => {
+const rowDiv = document.createElement('div');
+rowDiv.className = 'in-game-kb-row';
+r.forEach(k => {
+const btn = document.createElement('button');
+btn.type = 'button';
+if (k === 'SHIFT' || k === 'BS' || k === 'CLOSE' || k === 'ENTER') btn.classList.add('kb-wide');
+if (k === 'ENTER') btn.classList.add('kb-accent');
+btn.textContent = k === 'SHIFT' ? (kbUpper ? '⇧大' : '⇧小')
+: k === 'BS' ? '⌫'
+: k === 'SPACE' ? '空白'
+: k === 'CLOSE' ? '閉じる'
+: k === 'ENTER' ? '決定'
+: (k.length === 1 && /[a-z]/.test(k) && kbUpper ? k.toUpperCase() : k);
+btn.addEventListener('pointerdown', (e) => {
+e.preventDefault();
+e.stopPropagation();
+if (!activeInput) return;
+if (k === 'CLOSE') {
+hideKb();
+return;
+}
+if (k === 'SHIFT') {
+kbUpper = !kbUpper;
+renderKb();
+return;
+}
+if (k === 'BS') {
+activeInput.value = activeInput.value.slice(0, -1);
+activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+return;
+}
+if (k === 'SPACE') {
+activeInput.value += ' ';
+activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+return;
+}
+if (k === 'ENTER') {
+activeInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+hideKb();
+return;
+}
+const ch = (k.length === 1 && /[a-z]/.test(k) && kbUpper) ? k.toUpperCase() : k;
+activeInput.value += ch;
+activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+});
+rowDiv.appendChild(btn);
+});
+kbRowsEl.appendChild(rowDiv);
+});
+}
+renderKb();
+function applyInputModeToElement(inp) {
+if (!inp) return;
+if (isDeviceKeyboardSelected()) {
+if (inp.id === 'seedInput' && typeof menuState !== 'undefined' && menuState.seedLocked) {
+inp.setAttribute('readonly', 'readonly');
+} else {
+inp.removeAttribute('readonly');
+}
+inp.removeAttribute('inputmode');
+inp.style.caretColor = 'auto';
+} else {
+inp.setAttribute('readonly', 'readonly');
+inp.setAttribute('inputmode', 'none');
+inp.style.caretColor = 'transparent';
+}
+}
+function attachKbToInput(inp) {
+if (!inp) return;
+if (inp.dataset.kbAttached !== '1') {
+inp.dataset.kbAttached = '1';
+const openHandler = (e) => {
+if (isDeviceKeyboardSelected()) {
+hideKb();
+return;
+}
+if (inp.disabled) return;
+if (inp.id === 'seedInput' && typeof menuState !== 'undefined' && menuState.seedLocked) return;
+if (e && e.cancelable) e.preventDefault();
+showKbFor(inp);
+};
+inp.addEventListener('pointerdown', openHandler, { passive: false });
+inp.addEventListener('click', openHandler, { passive: false });
+inp.addEventListener('focus', () => {
+if (isDeviceKeyboardSelected()) {
+hideKb();
+return;
+}
+showKbFor(inp);
+});
+}
+applyInputModeToElement(inp);
+}
+function applyKeyboardMode(mode) {
+if (mode === 'device') {
+hideKb();
+}
+document.querySelectorAll('input[type="text"], input[type="password"]').forEach(attachKbToInput);
+}
+window.applyKeyboardMode = applyKeyboardMode;
+document.addEventListener('pointerdown', (e) => {
+const target = e.target;
+if (!target) return;
+if (kbEl.contains(target)) return;
+if (target.matches && target.matches('input[type="text"], input[type="password"]')) {
+attachKbToInput(target);
+if (!isDeviceKeyboardSelected()) {
+showKbFor(target);
+} else {
+hideKb();
+}
+}
+}, true);
+const observer = new MutationObserver(() => {
+document.querySelectorAll('input[type="text"], input[type="password"]').forEach(attachKbToInput);
+});
+observer.observe(document.body, { childList: true, subtree: true });
+applyKeyboardMode(isDeviceKeyboardSelected() ? 'device' : 'game');
+})();
 </script>
+<div id="inGameKeyboard" class="in-game-kb" aria-label="ゲーム内キーボード">
+ <div id="inGameKbRows"></div>
+</div>
 </body>
 </html>
