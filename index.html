@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
- <title>Break You ~undefined~</title>
+ <title>Break You ~undefined~ ver.1.2</title>
  <style>
 :root {
 --bg-deep: #050a14;
@@ -901,7 +901,7 @@ background: rgba(16, 185, 129, 0.12);
  <button id="startWorldRecordsBtn" type="button">世界記録</button>
  </div>
  </div>
- <div style="position:absolute; right:16px; bottom:10px; font-size:12px; font-weight:700; letter-spacing:0.06em; color:rgba(125,211,252,0.78); pointer-events:none;">ver.1.1</div>
+ <div style="position:absolute; right:16px; bottom:10px; font-size:12px; font-weight:700; letter-spacing:0.06em; color:rgba(125,211,252,0.78); pointer-events:none;">ver.1.2</div>
   </div>
  </section>
 <section id="menuScreen" class="screen" aria-label="メニュー画面">
@@ -1625,10 +1625,15 @@ return `${safeAscii}@players.breakyou.local`;
 async function sbSignUpAccount(username, password) {
   const emailPseudo = buildPseudoEmail(username);
   if (!hasSupabaseCloudConfig()) {
-    return { ok: true, mode: 'local', message: 'クラウド設定がないため、この端末内に登録しました。他の端末とは共有されません。' };
+    return {
+      ok: true,
+      mode: 'local',
+      message: 'クラウド設定がないため、この端末内に登録しました。他の端末とは共有されません。'
+    };
   }
+
   try {
-    let res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
       method: 'POST',
       headers: getSupabaseHeaders(false),
       body: JSON.stringify({
@@ -1637,44 +1642,55 @@ async function sbSignUpAccount(username, password) {
         data: { username, player_name: username }
       })
     });
-    let data = await res.json().catch(() => ({}));
+    const data = await res.json().catch(() => ({}));
+
     if (!res.ok) {
-      const rawErr = String(data.msg || data.error_description || data.message || '');
+      const rawErr = String(
+        data.msg || data.error_description || data.message || data.error || ''
+      );
+      if (/already registered|already exists|user already/i.test(rawErr)) {
+        return {
+          ok: false,
+          message: 'このアカウント名のクラウドアカウントは既に存在します。ログインを試してください。'
+        };
+      }
       if (/invalid player name/i.test(rawErr)) {
-        const retryRes = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
-          method: 'POST',
-          headers: getSupabaseHeaders(false),
-          body: JSON.stringify({ email: emailPseudo, password })
-        });
-        const retryData = await retryRes.json().catch(() => ({}));
-        if (retryRes.ok) {
-          if (saveSupabaseSession(retryData, username)) {
-            return { ok: true, mode: 'supabase' };
-          }
-          return { ok: true, mode: 'local', message: '端末内アカウントとして登録しました。クラウド同期にはメール確認設定の変更が必要です。' };
-        }
-        const signInExisting = await sbSignInAccount(username, password, false);
-        if (signInExisting.ok && signInExisting.mode === 'supabase') {
-          return { ok: true, mode: 'supabase' };
-        }
-        return { ok: true, mode: 'local', message: 'クラウド側の名前制限のため、端末内アカウントとして登録しました。' };
+        return {
+          ok: false,
+          message: 'プロフィール作成時に名前が拒否されました。名前を変更せず、管理者に設定を確認してもらってください。'
+        };
       }
-      const message = rawErr || 'クラウド登録に失敗しました。';
-      if (/password/i.test(message) && /(at least|minimum|characters|length|文字)/i.test(message)) {
-        return { ok: true, mode: 'local', message: 'クラウド側のパスワード条件に合わないため、端末内アカウントとして登録しました。他の端末とは共有されません。' };
+      if (/password/i.test(rawErr) && /(at least|minimum|characters|length|文字)/i.test(rawErr)) {
+        return {
+          ok: false,
+          message: 'パスワードがクラウド側の条件を満たしていません。'
+        };
       }
-      return { ok: false, message };
+      return {
+        ok: false,
+        message: rawErr || 'クラウド登録に失敗しました。時間をおいて再試行してください。'
+      };
     }
+
     if (data.access_token && saveSupabaseSession(data, username)) {
       return { ok: true, mode: 'supabase' };
     }
+
+    // Supabase may create the user but omit a session when email confirmation is enabled.
+    // Do not silently convert this into a local-only account.
     const signInAfterSignup = await sbSignInAccount(username, password, false);
     if (signInAfterSignup.ok && signInAfterSignup.mode === 'supabase') {
       return { ok: true, mode: 'supabase' };
     }
-    return { ok: true, mode: 'local', message: '端末内アカウントとして登録しました。クラウド同期にはメール確認設定の変更が必要です。' };
+    return {
+      ok: false,
+      message: 'クラウド登録は受け付けられましたが、ログインセッションを取得できませんでした。メール確認設定または登録状態をSupabaseで確認してください。'
+    };
   } catch (_) {
-    return { ok: true, mode: 'local', message: '通信できなかったため、端末内アカウントとして登録しました。他の端末とは共有されません。' };
+    return {
+      ok: false,
+      message: 'クラウドに接続できませんでした。通信環境を確認して、もう一度お試しください。'
+    };
   }
 }
 async function sbSignInAccount(username, password, localAccountValid = false) {
@@ -1711,10 +1727,10 @@ function hasSupabaseCloudConfig() {
 return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 }
 async function sbSyncClearedSeedsToCloud(username, seedsArray) {
-if (!hasSupabaseCloudConfig() || !username) return;
+if (!hasSupabaseCloudConfig() || !username) return false;
 const cleanList = Array.from(new Set((Array.isArray(seedsArray) ? seedsArray : []).map(String).filter(Boolean)));
 try {
-await fetch(`${SUPABASE_URL}/rest/v1/player_cleared_seeds`, {
+const res = await fetch(`${SUPABASE_URL}/rest/v1/player_cleared_seeds`, {
 method: 'POST',
 headers: { ...getSupabaseHeaders(true), 'Prefer': 'resolution=merge-duplicates' },
 body: JSON.stringify({
@@ -1723,7 +1739,16 @@ cleared_seeds: cleanList,
 updated_at: new Date().toISOString()
 })
 });
-} catch (_) {}
+if (!res.ok) {
+const detail = await res.text().catch(() => '');
+console.warn('[Break You] クリア済みシードのクラウド同期に失敗:', res.status, detail);
+return false;
+}
+return true;
+} catch (error) {
+console.warn('[Break You] クリア済みシードのクラウド同期に失敗:', error);
+return false;
+}
 }
 async function sbLoadClearedSeedsFromCloud(username) {
 if (!hasSupabaseCloudConfig() || !username) return null;
@@ -1749,9 +1774,9 @@ return null;
 }
 }
 async function sbSaveRunRecordToCloud(entry, username = null) {
-if (!hasSupabaseCloudConfig()) return;
+if (!hasSupabaseCloudConfig()) return false;
 try {
-await fetch(`${SUPABASE_URL}/rest/v1/run_records`, {
+const res = await fetch(`${SUPABASE_URL}/rest/v1/run_records`, {
 method: 'POST',
 headers: { ...getSupabaseHeaders(true), 'Prefer': 'return=minimal' },
 body: JSON.stringify({
@@ -1765,7 +1790,16 @@ max_combo: Number(entry.maxCombo),
 created_at: entry.at || new Date().toISOString()
 })
 });
-} catch (_) {}
+if (!res.ok) {
+const detail = await res.text().catch(() => '');
+console.warn('[Break You] プレイ記録のクラウド保存に失敗（端末内の記録は保持）:', res.status, detail);
+return false;
+}
+return true;
+} catch (error) {
+console.warn('[Break You] プレイ記録のクラウド保存に失敗（端末内の記録は保持）:', error);
+return false;
+}
 }
 async function syncAccountCloudDataOnLogin(username) {
 if (!hasSupabaseCloudConfig() || !username) return;
@@ -2114,14 +2148,20 @@ if (isRegisterMode) {
     return;
   }
 
-  const exists = Object.keys(db).some(
-    k => k.toLowerCase() === normName
+  // A local entry marked as Supabase-backed may be stale after the
+  // corresponding Auth user was deleted in the Supabase dashboard.
+  // Keep the local entry and its game data until cloud signup succeeds.
+  const existingEntry = matchedKey ? db[matchedKey] : null;
+  const canRecreateDeletedCloudAccount = Boolean(
+    existingEntry &&
+    existingEntry.authMode === 'supabase' &&
+    existingEntry.syncedWith === SUPABASE_URL
   );
 
-  if (exists) {
+  if (existingEntry && !canRecreateDeletedCloudAccount) {
     feedbackP.style.color = '#fb7185';
     feedbackP.textContent =
-      'そのアカウント名はすでに使われています。別の名前を入力してください。';
+      'そのアカウント名はすでにこの端末で使われています。ログインを試してください。';
     return;
   }
 
@@ -2136,7 +2176,7 @@ if (isRegisterMode) {
   const isCloud = res.mode === 'supabase';
   const pwHash = await createPasswordHash(pw);
   db[name] = {
-    createdAt: new Date().toISOString(),
+    createdAt: (existingEntry && existingEntry.createdAt) || new Date().toISOString(),
     passwordHash: pwHash,
     authMode: isCloud ? 'supabase' : 'local',
     syncedWith: isCloud ? SUPABASE_URL : null
@@ -2172,7 +2212,11 @@ feedbackP.textContent = '端末内アカウントにログインしました。'
 setTimeout(() => { promptKeepLoginChoice(); }, 500);
 return;
 }
-const res = await sbSignInAccount(targetName, pw, localValid);
+// Only local-only accounts may authenticate from the local password hash.
+const allowLocalAuthentication = Boolean(
+  localEntry && localEntry.authMode === 'local' && localValid
+);
+const res = await sbSignInAccount(targetName, pw, allowLocalAuthentication);
 if (!res.ok) {
 feedbackP.style.color = '#fb7185';
 feedbackP.textContent = res.message || 'ログインに失敗しました。';
