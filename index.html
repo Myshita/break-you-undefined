@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
- <title>Break You ~undefined~ ver.1.2</title>
+ <title>Break You ~undefined~ ver.1.3</title>
  <style>
 :root {
 --bg-deep: #050a14;
@@ -901,7 +901,7 @@ background: rgba(16, 185, 129, 0.12);
  <button id="startWorldRecordsBtn" type="button">世界記録</button>
  </div>
  </div>
- <div style="position:absolute; right:16px; bottom:10px; font-size:12px; font-weight:700; letter-spacing:0.06em; color:rgba(125,211,252,0.78); pointer-events:none;">ver.1.2</div>
+ <div style="position:absolute; right:16px; bottom:10px; font-size:12px; font-weight:700; letter-spacing:0.06em; color:rgba(125,211,252,0.78); pointer-events:none;">ver.1.3</div>
   </div>
  </section>
 <section id="menuScreen" class="screen" aria-label="メニュー画面">
@@ -1567,19 +1567,43 @@ const session = raw ? JSON.parse(raw) : null;
 return session && typeof session === 'object' ? session : null;
 } catch (_) { return null; }
 }
+function decodeJwtSub(token) {
+if (!token || typeof token !== 'string') return '';
+try {
+const parts = token.split('.');
+if (parts.length < 2) return '';
+const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+const pad = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+const json = JSON.parse(atob(pad));
+return typeof json.sub === 'string' ? json.sub : '';
+} catch (_) { return ''; }
+}
 function saveSupabaseSession(data, username = '') {
 if (!data || !data.access_token || !data.refresh_token) return false;
+const meta = (data.user && data.user.user_metadata) || {};
+const userId = (data.user && data.user.id) || decodeJwtSub(data.access_token) || '';
 const session = {
 access_token: data.access_token,
 refresh_token: data.refresh_token,
+user_id: userId,
 expires_at: Number(data.expires_at) || (Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600)),
-username: username || (data.user && data.user.user_metadata && data.user.user_metadata.username) || ''
+username: username || meta.player_name || meta.username || ''
 };
 try {
 localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
 sessionStorage.setItem('byu_sb_access_token', data.access_token);
 return true;
 } catch (_) { return false; }
+}
+function getSupabaseUserId() {
+const saved = readSupabaseSession();
+if (!saved) return '';
+if (saved.user_id) return String(saved.user_id);
+return decodeJwtSub(saved.access_token || '');
+}
+function hasActiveSupabaseAuth() {
+const saved = readSupabaseSession();
+return Boolean(saved && saved.access_token && getSupabaseUserId());
 }
 function clearSupabaseSession() {
 try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
@@ -1727,17 +1751,16 @@ function hasSupabaseCloudConfig() {
 return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 }
 async function sbSyncClearedSeedsToCloud(username, seedsArray) {
-if (!hasSupabaseCloudConfig() || !username) return false;
-const cleanList = Array.from(new Set((Array.isArray(seedsArray) ? seedsArray : []).map(String).filter(Boolean)));
+if (!hasSupabaseCloudConfig() || !username || !hasActiveSupabaseAuth()) return false;
+const userId = getSupabaseUserId();
+const cleanList = Array.from(new Set((Array.isArray(seedsArray) ? seedsArray : []).map(s => String(s).trim()).filter(Boolean)));
+if (cleanList.length === 0) return true;
 try {
-const res = await fetch(`${SUPABASE_URL}/rest/v1/player_cleared_seeds`, {
+const payload = cleanList.map(seed => ({ user_id: userId, seed }));
+const res = await fetch(`${SUPABASE_URL}/rest/v1/player_cleared_seeds?on_conflict=user_id,seed`, {
 method: 'POST',
-headers: { ...getSupabaseHeaders(true), 'Prefer': 'resolution=merge-duplicates' },
-body: JSON.stringify({
-username,
-cleared_seeds: cleanList,
-updated_at: new Date().toISOString()
-})
+headers: { ...getSupabaseHeaders(true), 'Prefer': 'resolution=ignore-duplicates,return=minimal' },
+body: JSON.stringify(payload)
 });
 if (!res.ok) {
 const detail = await res.text().catch(() => '');
@@ -1751,42 +1774,42 @@ return false;
 }
 }
 async function sbLoadClearedSeedsFromCloud(username) {
-if (!hasSupabaseCloudConfig() || !username) return null;
+if (!hasSupabaseCloudConfig() || !username || !hasActiveSupabaseAuth()) return null;
+const userId = getSupabaseUserId();
 try {
-const q = `${SUPABASE_URL}/rest/v1/player_cleared_seeds?username=eq.${encodeURIComponent(username)}&select=cleared_seeds&limit=1`;
+const q = `${SUPABASE_URL}/rest/v1/player_cleared_seeds?user_id=eq.${encodeURIComponent(userId)}&select=seed`;
 const res = await fetch(q, {
 method: 'GET',
 headers: getSupabaseHeaders(true)
 });
-if (!res.ok) return null;
-const rows = await res.json().catch(() => []);
-if (Array.isArray(rows) && rows.length > 0 && Array.isArray(rows[0].cleared_seeds)) {
-const list = rows[0].cleared_seeds.map(String);
-cloudClearedSeedsCache.set(username, new Set(list));
-try {
-localStorage.setItem(`${CLEARED_SEEDS_KEY}::${username}`, JSON.stringify(list));
-} catch (_) {}
-return new Set(list);
-}
+if (!res.ok) {
+console.warn('[Break You] クリア済みシードの読み込みに失敗:', res.status);
 return null;
+}
+const rows = await res.json().catch(() => []);
+if (!Array.isArray(rows)) return null;
+const list = Array.from(new Set(rows.map(r => (r && r.seed !== undefined && r.seed !== null ? String(r.seed) : '')).filter(Boolean)));
+cloudClearedSeedsCache.set(username, new Set(list));
+return new Set(list);
 } catch (_) {
 return null;
 }
 }
 async function sbSaveRunRecordToCloud(entry, username = null) {
-if (!hasSupabaseCloudConfig()) return false;
+if (!hasSupabaseCloudConfig() || !hasActiveSupabaseAuth()) return false;
+const userId = getSupabaseUserId();
 try {
-const res = await fetch(`${SUPABASE_URL}/rest/v1/run_records`, {
+const res = await fetch(`${SUPABASE_URL}/rest/v1/game_records`, {
 method: 'POST',
 headers: { ...getSupabaseHeaders(true), 'Prefer': 'return=minimal' },
 body: JSON.stringify({
-username: username || getLoggedInAccount() || null,
+user_id: userId,
 seed: String(entry.seed),
-difficulty: String(entry.difficulty),
+level: String(entry.difficulty),
 speed: Number(entry.speed),
-time_sec: Number(entry.time),
+time_seconds: Number(entry.time),
 miss: Number(entry.miss),
-max_combo: Number(entry.maxCombo),
+combo: Number(entry.maxCombo),
 created_at: entry.at || new Date().toISOString()
 })
 });
@@ -1802,7 +1825,7 @@ return false;
 }
 }
 async function syncAccountCloudDataOnLogin(username) {
-if (!hasSupabaseCloudConfig() || !username) return;
+if (!hasSupabaseCloudConfig() || !username || !hasActiveSupabaseAuth()) return;
 try {
 const localRaw = localStorage.getItem(`${CLEARED_SEEDS_KEY}::${username}`);
 const localArr = localRaw ? JSON.parse(localRaw) : [];
@@ -1811,15 +1834,30 @@ const remoteSet = await sbLoadClearedSeedsFromCloud(username);
 const merged = new Set([...localSet, ...(remoteSet ? Array.from(remoteSet) : [])]);
 const mergedArr = Array.from(merged);
 cloudClearedSeedsCache.set(username, merged);
+if (mergedArr.length > 0) {
 try {
 localStorage.setItem(`${CLEARED_SEEDS_KEY}::${username}`, JSON.stringify(mergedArr));
 } catch (_) {}
-await sbSyncClearedSeedsToCloud(username, mergedArr);
+}
+const missingOnCloud = remoteSet ? mergedArr.filter(s => !remoteSet.has(s)) : mergedArr;
+if (missingOnCloud.length > 0) {
+await sbSyncClearedSeedsToCloud(username, missingOnCloud);
+}
 if (ui.secretSeedModal && ui.secretSeedModal.classList.contains('show')) {
 renderSecretSeedPanels();
 }
 } catch (_) {}
-await sbLoadRunRecordsFromCloud();
+try {
+const localList = loadAccountLocalRecords(username);
+const cloudList = await sbLoadRunRecordsFromCloud(username);
+if (Array.isArray(cloudList) && localList.length > 0) {
+const cloudSigs = new Set(cloudList.map(r => getRecordSignature(r)));
+const missingRecs = localList.filter(r => !cloudSigs.has(getRecordSignature(r)));
+for (const r of missingRecs) {
+await sbSaveRunRecordToCloud(r, username);
+}
+}
+} catch (_) {}
 }
 function hashPasswordSimple(pw) {
 let h = 0x811c9dc5 >>> 0;
@@ -2273,7 +2311,7 @@ const combined = [...(Array.isArray(cloudList) ? cloudList : []), ...(Array.isAr
 const seen = new Set();
 const unique = [];
 for (const r of combined) {
-const sig = `${r.at || ''}|${r.seed}|${r.difficulty}|${Number(r.speed).toFixed(2)}|${Number(r.time).toFixed(2)}|${r.miss}|${r.maxCombo}`;
+const sig = getRecordSignature(r);
 if (!seen.has(sig)) {
 seen.add(sig);
 unique.push(r);
@@ -2310,34 +2348,37 @@ localStorage.setItem(getAccountRecordsStorageKey(username), JSON.stringify((Arra
 }
 async function sbLoadRunRecordsFromCloud(username = null) {
 const activeUser = username || getLoggedInAccount();
-if (!hasSupabaseCloudConfig() || !activeUser) {
-cloudRunRecordsCache = [];
+if (!hasSupabaseCloudConfig() || !activeUser || !hasActiveSupabaseAuth()) {
 return null;
 }
+const userId = getSupabaseUserId();
 try {
-const q = `${SUPABASE_URL}/rest/v1/run_records?username=eq.${encodeURIComponent(activeUser)}&select=seed,difficulty,speed,max_speed,time_sec,miss,max_combo,created_at&order=created_at.desc&limit=200`;
+const q = `${SUPABASE_URL}/rest/v1/game_records?user_id=eq.${encodeURIComponent(userId)}&select=id,seed,level,speed,time_seconds,miss,combo,created_at&order=created_at.desc&limit=200`;
 const res = await fetch(q, {
 method: 'GET',
 headers: getSupabaseHeaders(true)
 });
-if (!res.ok) return null;
+if (!res.ok) {
+console.warn('[Break You] プレイ記録のクラウド読み込みに失敗:', res.status);
+return null;
+}
 const rows = await res.json().catch(() => []);
 if (!Array.isArray(rows)) return null;
 const mapped = rows.map(r => ({
 seed: r.seed,
-difficulty: r.difficulty,
+difficulty: r.level,
 speed: Number(r.speed),
-maxSpeed: Number(r.max_speed ?? r.speed ?? 1.0),
-time: Number(r.time_sec),
+maxSpeed: Number(r.speed ?? 1.0),
+time: Number(r.time_seconds),
 miss: Number(r.miss),
-maxCombo: Number(r.max_combo),
+maxCombo: Number(r.combo),
 at: r.created_at || ''
 }));
 cloudRunRecordsCache = mapped;
 const localList = loadAccountLocalRecords(activeUser);
 const merged = mergeRunRecords(localList, mapped);
 saveAccountLocalRecords(activeUser, merged);
-return merged;
+return mapped;
 } catch (_) {
 return null;
 }
@@ -2366,9 +2407,10 @@ pubChanged = true;
 if (pubChanged) {
 savePublishedWorldSignatures(publishedSet);
 }
-if (hasSupabaseCloudConfig()) {
+if (hasSupabaseCloudConfig() && hasActiveSupabaseAuth()) {
 try {
-const q = `${SUPABASE_URL}/rest/v1/run_records?username=eq.${encodeURIComponent(activeUser)}&select=id,seed,difficulty,speed,time_sec,miss,max_combo,created_at&limit=200`;
+const userId = getSupabaseUserId();
+const q = `${SUPABASE_URL}/rest/v1/game_records?user_id=eq.${encodeURIComponent(userId)}&select=id,seed,level,speed,time_seconds,miss,combo,created_at&limit=200`;
 const res = await fetch(q, {
 method: 'GET',
 headers: getSupabaseHeaders(true)
@@ -2379,15 +2421,15 @@ if (Array.isArray(rows)) {
 for (const row of rows) {
 const mappedSig = getRecordSignature({
 seed: row.seed,
-difficulty: row.difficulty,
+difficulty: row.level,
 speed: Number(row.speed),
-time: Number(row.time_sec),
+time: Number(row.time_seconds),
 miss: Number(row.miss),
-maxCombo: Number(row.max_combo),
+maxCombo: Number(row.combo),
 at: row.created_at || ''
 });
 if (sigsToDelete.has(mappedSig) && row.id !== undefined && row.id !== null) {
-await fetch(`${SUPABASE_URL}/rest/v1/run_records?id=eq.${encodeURIComponent(String(row.id))}`, {
+await fetch(`${SUPABASE_URL}/rest/v1/game_records?id=eq.${encodeURIComponent(String(row.id))}`, {
 method: 'DELETE',
 headers: getSupabaseHeaders(true)
 }).catch(() => {});
@@ -2418,7 +2460,8 @@ localStorage.setItem(WORLD_PUBLISHED_KEY, JSON.stringify(Array.from(setObj)));
 } catch (_) {}
 }
 function getRecordSignature(r) {
-return `${r.at || ''}|${r.seed}|${r.difficulty}|${Number(r.speed).toFixed(2)}|${Number(r.time).toFixed(2)}|${r.miss}|${r.maxCombo}`;
+const tsNorm = r.at ? (Number.isNaN(Date.parse(r.at)) ? String(r.at) : new Date(r.at).toISOString().slice(0, 19)) : '';
+return `${tsNorm}|${r.seed}|${r.difficulty}|${Number(r.speed).toFixed(2)}|${Number(r.time).toFixed(2)}|${r.miss}|${r.maxCombo}`;
 }
 function isSecretRecord(r) {
 const s = String(r.seed ?? '').trim().toLowerCase();
@@ -2890,7 +2933,7 @@ updateTopAccountButtonLabel();
 renderSecretSeedPanels();
 }
 const sessionClearedSeeds = new Set();
-const APP_VERSION = 'v44';
+const APP_VERSION = 'v1.3';
 let guestRunRecordsCache = [];
 function getClearedSeeds() {
 const account = getLoggedInAccount();
@@ -2928,7 +2971,7 @@ cloudClearedSeedsCache.set(account, new Set(set));
 }
 const mergedArr = Array.from(new Set([...set, ...(cachedCloud ? Array.from(cachedCloud) : [])]));
 localStorage.setItem(storageKey, JSON.stringify(mergedArr));
-sbSyncClearedSeedsToCloud(account, mergedArr);
+sbSyncClearedSeedsToCloud(account, [key]);
 } catch (_) {}
 }
 const SINGLE_SEED_DEFS = [
