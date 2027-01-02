@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
- <title>Break You ~undefined~ ver.1.3.1</title>
+ <title>Break You ~undefined~ ver.1.3.4</title>
  <style>
 :root {
 --bg-deep: #050a14;
@@ -86,6 +86,13 @@ z-index: 1;
 }
 body.css-rotated-landscape .modal-backdrop,
 body.css-rotated-landscape .error-overlay,
+body.css-rotated-landscape .in-game-kb {
+left: 8px;
+bottom: auto;
+top: 50%;
+transform: translateY(-50%) rotate(90deg);
+transform-origin: center center;
+}
 body.css-rotated-landscape .combo-intro-overlay {
 top: 0;
 left: 100vw;
@@ -326,13 +333,13 @@ flex-wrap: wrap;
 display: flex;
 align-items: center;
 flex-wrap: wrap;
-gap: 4px;
+gap: 5px;
 margin-top: 2px;
 margin-bottom: 2px;
-padding: 3px 6px;
-border-radius: 7px;
+padding: 5px 8px;
+border-radius: 8px;
 background: rgba(4, 9, 20, 0.85);
-border: 1px dashed rgba(103, 232, 249, 0.42);
+border: 1px dashed rgba(103, 232, 249, 0.55);
 }
 .seed-chip {
 display: inline-flex;
@@ -866,15 +873,18 @@ position: fixed;
 left: 50%;
 bottom: 8px;
 transform: translateX(-50%);
-z-index: 9999;
-width: min(680px, 96vw);
+z-index: 99999;
+width: min(740px, 97vw);
+max-height: 54vh;
+overflow-y: auto;
 background: rgba(7, 16, 32, 0.98);
 border: 1.5px solid rgba(56, 189, 248, 0.7);
 border-radius: 14px;
-padding: 8px;
+padding: 7px;
 box-shadow: 0 0 28px rgba(56, 189, 248, 0.4);
 flex-direction: column;
-gap: 6px;
+gap: 5px;
+touch-action: manipulation;
 }
 .in-game-kb.show {
 display: flex;
@@ -882,25 +892,32 @@ display: flex;
 .in-game-kb-row {
 display: flex;
 justify-content: center;
-gap: 4px;
+gap: 3px;
 }
 .in-game-kb button {
 flex: 1;
-min-width: 28px;
-padding: 8px 4px;
-font-size: 13px;
-border-radius: 7px;
+min-width: 22px;
+padding: 6px 3px;
+font-size: 12px;
+line-height: 1.2;
+border-radius: 6px;
 background: rgba(15, 23, 42, 0.95);
 border: 1px solid rgba(56, 189, 248, 0.38);
 color: #f0f9ff;
 touch-action: manipulation;
 }
 .in-game-kb button.kb-wide {
-flex: 1.6;
+flex: 1.55;
 }
 .in-game-kb button.kb-accent {
 background: rgba(14, 165, 233, 0.32);
 border-color: #67e8f9;
+}
+.in-game-kb button.kb-mode-active {
+background: rgba(56, 189, 248, 0.34);
+border-color: #67e8f9;
+color: #e0f2fe;
+box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
 }
 
 </style>
@@ -946,7 +963,7 @@ border-color: #67e8f9;
  <button id="startWorldRecordsBtn" type="button">世界記録</button>
  </div>
  </div>
- <div id="entryVersionText" style="position:absolute; right:16px; bottom:10px; font-size:12px; font-weight:700; letter-spacing:0.06em; color:rgba(125,211,252,0.78); cursor:pointer;">ver.1.3.1</div>
+ <div id="entryVersionText" style="position:absolute; right:16px; bottom:10px; font-size:12px; font-weight:700; letter-spacing:0.06em; color:rgba(125,211,252,0.78); cursor:pointer;">ver.1.3.4</div>
   </div>
  </section>
 <section id="menuScreen" class="screen" aria-label="メニュー画面">
@@ -1196,7 +1213,7 @@ WORLD_W * 0.5, WORLD_H * 0.5, WORLD_W * 0.68
 _devilFogGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
 _devilFogGrad.addColorStop(1, 'rgba(226, 232, 240, 0.52)');
 const _lastHud = { time: '', miss: '', combo: '', speed: '', diff: '', seed: '', seedTag: '', remain: '' };
-const menuState = {
+const menuState = window.menuState = {
 selectedDifficulty: 'NORMAL',
 seedLocked: false,
 lockedSeedValue: 123456,
@@ -1212,6 +1229,10 @@ document.body.classList.remove('css-rotated-landscape');
 } else {
 document.body.classList.add('require-landscape');
 checkOrientation();
+}
+if (typeof window.applyKeyboardMode === 'function') {
+const curMode = (window.controlSettings && window.controlSettings.keyboardMode) || 'game';
+window.applyKeyboardMode(curMode);
 }
 }
 function isInAppBrowser() {
@@ -1248,7 +1269,9 @@ return Math.floor(Math.random() * 1000000) + 1;
 const KNOWN_SECRET_SEEDS = new Set([
 '0', '365', '366', 'pi', 'big', 'long', 'normal', 'bomb', 'double',
 'gravity', 'sand', 'shoot', 'reflection', 'illusion', 'dream', 'heavy', 'automatic', 'error', 'largest', 'breaking',
-'metallic', 'laser', 'fire', 'thunder', 'water', 'heartbeat', 'monochrome', 'simple'
+'metallic', 'laser', 'fire', 'thunder', 'water', 'heartbeat', 'monochrome', 'simple',
+'disco', 'fart', 'rainy', 'snowy', 'rainstorm', 'space',
+'spring', 'summer', 'autumn', 'winter', 'wooden', 'bean', 'rainbow', 'gems'
 ]);
 function sanitizeSeedInput(rawStr) {
 return String(rawStr ?? '').replace(/[^a-zA-Z0-9:π]/g, '');
@@ -1259,7 +1282,8 @@ return sanitizeSeedInput(rawStr).toLowerCase();
 const DIRECT_TYPED_SECRET_SEEDS = new Set([
 '0', '365', '366', 'pi', 'big', 'long', 'normal', 'bomb', 'double',
 'gravity', 'sand', 'shoot', 'reflection', 'illusion', 'dream', 'heavy', 'automatic', 'catch',
-'fire', 'heartbeat', 'laser', 'metallic', 'monochrome', 'simple', 'thunder', 'water', 'disco', 'tort',
+'fire', 'heartbeat', 'laser', 'metallic', 'monochrome', 'simple', 'thunder', 'water', 'disco', 'fart',
+'rainy', 'snowy', 'rainstorm', 'space', 'spring', 'summer', 'autumn', 'winter', 'wooden', 'bean', 'rainbow', 'gems',
 'error', 'largest', 'breaking'
 ]);
 const FORBIDDEN_COLON_ZERO_BASES = new Set(['gravity', 'catch']);
@@ -1311,7 +1335,17 @@ document.body.classList.remove('shake-error');
 }, 420);
 }
 function applySeedLockUI() {
-ui.seedInput.readOnly = menuState.seedLocked;
+const isDeviceKb = Boolean(window.controlSettings && window.controlSettings.keyboardMode === 'device');
+ui.seedInput.readOnly = menuState.seedLocked || !isDeviceKb;
+if (isDeviceKb && !menuState.seedLocked) {
+ui.seedInput.removeAttribute('readonly');
+ui.seedInput.setAttribute('inputmode', 'text');
+ui.seedInput.style.caretColor = 'auto';
+} else {
+ui.seedInput.setAttribute('readonly', 'readonly');
+ui.seedInput.setAttribute('inputmode', 'none');
+ui.seedInput.style.caretColor = 'transparent';
+}
 ui.randomSeedBtn.disabled = menuState.seedLocked;
 const _clrBtn = document.getElementById('clearSeedBtn'); if (_clrBtn) _clrBtn.disabled = menuState.seedLocked;
 ui.fixSeedBtn.classList.toggle('active-lock', menuState.seedLocked);
@@ -1338,7 +1372,9 @@ if (menuState.seedLocked) {
 ui.seedInput.value = String(menuState.lockedSeedValue);
 return;
 }
+selectedSecretSeeds.clear();
 ui.seedInput.value = String(randomSeedNumber());
+renderSelectedSeedChips();
 clearSeedError();
 });
 const clearSeedBtn = document.getElementById('clearSeedBtn');
@@ -1348,7 +1384,9 @@ if (menuState.seedLocked) {
 ui.seedInput.value = String(menuState.lockedSeedValue);
 return;
 }
+selectedSecretSeeds.clear();
 ui.seedInput.value = '';
+renderSelectedSeedChips();
 clearSeedError();
 });
 }
@@ -1447,6 +1485,9 @@ ui.infoModalTitle.textContent = title;
 ui.infoModalBody.innerHTML = '';
 renderFn(ui.infoModalBody);
 ui.infoModal.classList.add('show');
+if (typeof window.syncInGameKeyboard === 'function') {
+window.syncInGameKeyboard();
+}
 }
 let listeningControlField = null;
 let refreshSettingsModalUI = null;
@@ -1458,6 +1499,9 @@ ui.infoModalCloseBtn.addEventListener('click', () => {
 stopListeningControlKey();
 refreshSettingsModalUI = null;
 ui.infoModal.classList.remove('show');
+if (typeof window.syncInGameKeyboard === 'function') {
+window.syncInGameKeyboard();
+}
 });
 const entryVersionText = document.getElementById('entryVersionText');
 if (entryVersionText) {
@@ -1471,6 +1515,21 @@ wrap.style.textAlign = 'left';
 wrap.style.fontSize = '13px';
 wrap.style.lineHeight = '1.65';
 wrap.innerHTML = `
+<div>
+<strong style="color:#67e8f9; font-size:14px;">ver.1.3.4</strong><br>
+・ゲーム内キーボードをアカウント画面でも表示するように<br>
+・英語／記号キーボード切り替えと必須記号入力に対応
+</div>
+<div>
+<strong style="color:#67e8f9; font-size:14px;">ver.1.3.3</strong><br>
+・ゲーム内キーボードを正常に表示するように<br>
+・その他細かい修正
+</div>
+<div>
+<strong style="color:#67e8f9; font-size:14px;">ver.1.3.2</strong><br>
+・隠しシード追加<br>
+・ゲーム内キーボード不具合修正
+</div>
 <div>
 <strong style="color:#67e8f9; font-size:14px;">ver.1.3.1</strong><br>
 ・隠しシードの効果編集<br>
@@ -1646,10 +1705,12 @@ deviceKbModeBtn.className = 'filter-btn';
 deviceKbModeBtn.textContent = '端末キーボード';
 function setKeyboardModeChoice(mode) {
 controlSettings.keyboardMode = mode === 'device' ? 'device' : 'game';
+window.controlSettings = controlSettings;
 saveControls(controlSettings);
 if (typeof window.applyKeyboardMode === 'function') {
 window.applyKeyboardMode(controlSettings.keyboardMode);
 }
+applySeedLockUI();
 gameKbModeBtn.classList.toggle('active', controlSettings.keyboardMode === 'game');
 deviceKbModeBtn.classList.toggle('active', controlSettings.keyboardMode === 'device');
 }
@@ -1667,10 +1728,12 @@ resetBtn.style.marginTop = '6px';
 resetBtn.addEventListener('click', () => {
 listeningControlField = null;
 controlSettings = { ...DEFAULT_CONTROLS };
+window.controlSettings = controlSettings;
 saveControls(controlSettings);
 if (typeof window.applyKeyboardMode === 'function') {
 window.applyKeyboardMode(controlSettings.keyboardMode);
 }
+applySeedLockUI();
 rows.forEach(r => {
 keyButtons[r.key].classList.remove('active-lock');
 keyButtons[r.key].textContent = formatKeyLabel(controlSettings[r.key]);
@@ -1845,8 +1908,6 @@ async function sbSignUpAccount(username, password) {
       return { ok: true, mode: 'supabase' };
     }
 
-    // Supabase may create the user but omit a session when email confirmation is enabled.
-    // Do not silently convert this into a local-only account.
     const signInAfterSignup = await sbSignInAccount(username, password, false);
     if (signInAfterSignup.ok && signInAfterSignup.mode === 'supabase') {
       return { ok: true, mode: 'supabase' };
@@ -2069,6 +2130,21 @@ localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
 return true;
 } catch (_) { return false; }
 }
+function configureAccountInput(inputEl, isPassword) {
+inputEl.type = isPassword ? 'password' : 'text';
+inputEl.setAttribute('autocapitalize', 'none');
+inputEl.setAttribute('autocomplete', 'off');
+inputEl.setAttribute('autocorrect', 'off');
+inputEl.setAttribute('spellcheck', 'false');
+const isDeviceKb = Boolean(window.controlSettings && window.controlSettings.keyboardMode === 'device');
+if (!isDeviceKb) {
+inputEl.setAttribute('inputmode', 'none');
+inputEl.style.caretColor = '#67e8f9';
+} else {
+inputEl.setAttribute('inputmode', isPassword ? 'text' : 'text');
+inputEl.style.caretColor = 'auto';
+}
+}
 ui.startPlayerBtn.addEventListener('click', () => {
 const currentUser = getLoggedInAccount();
 if (currentUser) {
@@ -2101,8 +2177,8 @@ pwPromptRow.style.gap = '6px';
 pwPromptRow.style.alignItems = 'center';
 
 const cloudPwInput = document.createElement('input');
-cloudPwInput.type = 'password';
 cloudPwInput.placeholder = '現在のパスワード（クラウド登録用）';
+configureAccountInput(cloudPwInput, true);
 Object.assign(cloudPwInput.style, {
 width: 'min(280px, 100%)',
 background: '#040914',
@@ -2129,6 +2205,7 @@ cloudRegStatusP.style.color = '#fb7185';
 cloudRegStatusP.textContent = '4文字以上のパスワードを入力してください。';
 pwPromptRow.style.display = 'flex';
 cloudPwInput.focus();
+if (typeof window.syncInGameKeyboard === 'function') window.syncInGameKeyboard();
 return;
 }
 if (!hasSupabaseCloudConfig()) {
@@ -2196,6 +2273,7 @@ return;
 }
 pwPromptRow.style.display = 'flex';
 cloudPwInput.focus();
+if (typeof window.syncInGameKeyboard === 'function') window.syncInGameKeyboard();
 cloudRegStatusP.style.color = '#7dd3fc';
 cloudRegStatusP.textContent = '登録に使用するパスワードを入力して実行してください。';
 });
@@ -2224,6 +2302,7 @@ setKeepLoginEnabled(false);
 clearSupabaseSession();
 setLoggedInAccount(null);
 ui.infoModal.classList.remove('show');
+if (typeof window.syncInGameKeyboard === 'function') window.syncInGameKeyboard();
 });
 box.appendChild(logoutBtn);
 });
@@ -2262,12 +2341,12 @@ userSelect: 'text',
 webkitUserSelect: 'text'
 };
 const userInput = document.createElement('input');
-userInput.type = 'text';
 userInput.placeholder = 'アカウント名（ユーザー名）';
+configureAccountInput(userInput, false);
 Object.assign(userInput.style, inputStyle);
 const pwInput = document.createElement('input');
-pwInput.type = 'password';
 pwInput.placeholder = 'パスワード（4文字以上）';
+configureAccountInput(pwInput, true);
 Object.assign(pwInput.style, inputStyle);
 const feedbackP = document.createElement('p');
 feedbackP.style.fontSize = '12px';
@@ -2331,9 +2410,6 @@ if (isRegisterMode) {
     return;
   }
 
-  // A local entry marked as Supabase-backed may be stale after the
-  // corresponding Auth user was deleted in the Supabase dashboard.
-  // Keep the local entry and its game data until cloud signup succeeds.
   const existingEntry = matchedKey ? db[matchedKey] : null;
   const canRecreateDeletedCloudAccount = Boolean(
     existingEntry &&
@@ -2395,7 +2471,6 @@ feedbackP.textContent = '端末内アカウントにログインしました。'
 setTimeout(() => { promptKeepLoginChoice(); }, 500);
 return;
 }
-// Only local-only accounts may authenticate from the local password hash.
 const allowLocalAuthentication = Boolean(
   localEntry && localEntry.authMode === 'local' && localValid
 );
@@ -2442,6 +2517,9 @@ formCol.appendChild(pwInput);
 formCol.appendChild(feedbackP);
 formCol.appendChild(submitBtn);
 box.appendChild(formCol);
+if (typeof window.syncInGameKeyboard === 'function') {
+setTimeout(() => window.syncInGameKeyboard(), 0);
+}
 });
 });
 ui.startDuoPlayBtn.addEventListener('click', () => {
@@ -2586,8 +2664,8 @@ headers: getSupabaseHeaders(true)
 }
 }
 const WORLD_PUBLISHED_KEY = 'byu_world_published_v1';
-let recordsScreenMode = 'personal'; // 'personal' | 'world'
-let activeRecordTab = 'single'; // 'single' | 'rensen_normal' | 'secret' | 'rensen_secret'
+let recordsScreenMode = 'personal';
+let activeRecordTab = 'single';
 let recordSelectionMode = false;
 let selectedRecordSigs = new Set();
 function getPublishedWorldSignatures() {
@@ -2927,43 +3005,12 @@ try {
 localStorage.setItem(CONTROLS_KEY, JSON.stringify(cfg));
 } catch (_) {}
 }
-let controlSettings = loadControls();
+let controlSettings = loadControls(); window.controlSettings = controlSettings;
 function updateTopAccountButtonLabel() {
 if (!ui.startPlayerBtn) return;
 const currentUser = getLoggedInAccount();
 ui.startPlayerBtn.textContent = currentUser ? currentUser : 'アカウント設定';
 }
-function removeTargetLocalAccount(targetUsername) {
-const normTarget = String(targetUsername || '').trim().toLowerCase();
-if (!normTarget) return false;
-let success = true;
-try {
-const rawDb = localStorage.getItem(ACCOUNTS_DB_KEY);
-const db = rawDb ? JSON.parse(rawDb) : {};
-if (db && typeof db === 'object' && !Array.isArray(db)) {
-let changed = false;
-for (const key of Object.keys(db)) {
-if (key.toLowerCase() === normTarget) {
-delete db[key];
-changed = true;
-}
-}
-if (changed) localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
-} else if (rawDb) {
-success = false;
-}
-} catch (_) { success = false; }
-try {
-const current = localStorage.getItem(ACCOUNT_KEY);
-if (current && current.trim().toLowerCase() === normTarget) {
-localStorage.removeItem(ACCOUNT_KEY);
-const saved = readSupabaseSession();
-if (saved && String(saved.username || '').trim().toLowerCase() === normTarget) clearSupabaseSession();
-}
-} catch (_) { success = false; }
-return success;
-}
-
 function isKeepLoginEnabled() {
 try { return localStorage.getItem(KEEP_LOGIN_KEY) === '1'; } catch (_) { return false; }
 }
@@ -2993,6 +3040,7 @@ yesBtn.textContent = 'はい';
 yesBtn.addEventListener('click', () => {
 setKeepLoginEnabled(true);
 ui.infoModal.classList.remove('show');
+if (typeof window.syncInGameKeyboard === 'function') window.syncInGameKeyboard();
 if (onDone) onDone(true);
 });
 
@@ -3002,6 +3050,7 @@ noBtn.textContent = 'いいえ';
 noBtn.addEventListener('click', () => {
 setKeepLoginEnabled(false);
 ui.infoModal.classList.remove('show');
+if (typeof window.syncInGameKeyboard === 'function') window.syncInGameKeyboard();
 if (onDone) onDone(false);
 });
 
@@ -3079,7 +3128,7 @@ updateTopAccountButtonLabel();
 renderSecretSeedPanels();
 }
 const sessionClearedSeeds = new Set();
-const APP_VERSION = 'v1.3.1';
+const APP_VERSION = 'v1.3.4';
 let guestRunRecordsCache = [];
 function getClearedSeeds() {
 const account = getLoggedInAccount();
@@ -3121,34 +3170,46 @@ sbSyncClearedSeedsToCloud(account, [key]);
 } catch (_) {}
 }
 const SINGLE_SEED_DEFS = [
-{ key: '0', name: '0', category: 'func', catchcopy: '「1度ミスると終わりだ」', effect: '1ミスで GAME OVER に' },
-{ key: '365', name: '365', category: 'func', catchcopy: '「1年、四季を感じる」', effect: '背景やブロックを四季の色に / 制限時間365秒' },
-{ key: '366', name: '366', category: 'func', catchcopy: '「うるう年、一日多い…いらね」', effect: '背景やブロックを四季の色に / 制限時間366秒 / 中央に"stone"追加' },
-{ key: 'π', name: 'π', category: 'func', catchcopy: '「3.141592…終わりが見えない…」', effect: '3 Miss で Game Over に / 一列壊すと上から一列追加 / エンドレスモード' },
-{ key: 'big', name: 'big', category: 'func', catchcopy: '「玉がでっか〜い」', effect: '玉が大きくなる / 常に2ブロック貫通' },
-{ key: 'bomb', name: 'bomb', category: 'func', catchcopy: '「楽だしきもち〜」', effect: '全ブロックが"bomb"に' },
-{ key: 'double', name: 'double', category: 'func', catchcopy: '「全部壊すの大変…めんど…」', effect: '全ブロックが"double"に' },
-{ key: 'gravity', name: 'gravity', category: 'func', catchcopy: '「ゲーム変わった！？避けゲーや」', effect: '玉消去、ランダムにブロックが落下 / "stone"は幅いっぱいになり落下しジャスガで壊せる / 1回でも当たると Game Over に' },
-{ key: 'long', name: 'long', category: 'func', catchcopy: '「棒がなっが〜い」', effect: '棒が長くなる' },
-{ key: 'normal', name: 'normal', category: 'func', catchcopy: '「普通にやるよりも簡単」', effect: '全ブロックが"normal"に' },
-{ key: 'reflection', name: 'reflection', category: 'func', catchcopy: '「（ブロック）反射して抵抗すればよかったんや…反省」', effect: 'ブロックが高確率で壊れず棒から一番遠い場所に玉を反射する / "bomb"が他ブロックより反射する確率が高い / 反射時、ブロックが光り黄色の火花が散る' },
-{ key: 'sand', name: 'sand', category: 'func', catchcopy: '「隠しシードの中で一番楽しい！！」', effect: 'ブロック破壊時、砂状に / 砂が棒に触れたらブロック復活 / "stone"は5回当てると砂状に' },
-{ key: 'dream', name: 'dream', category: 'func', catchcopy: '「はっ！！今のは夢か〜」', effect: '1回全破壊すると1回完全復活 / 1回目は軽く画面が揺れる / 稀にブロックが壊れなくなる' },
-{ key: 'illusion', name: 'illusion', category: 'func', catchcopy: '「あべこべでややこしい」', effect: 'ブロックの性能そのまま見た目がランダムに / 稀に玉と棒が見えなくなる' },
-{ key: 'heavy', name: 'heavy', category: 'func', catchcopy: '「玉がおっも〜い」', effect: '玉の速度が低下 / ジャスガ加速度1/2に' },
-{ key: 'automatic', name: 'automatic', category: 'func', catchcopy: '「お茶でもついでこよっと」', effect: '玉が自動でブロックを狙い棒に戻る / "stone"消去' },
-{ key: 'shoot', name: 'shoot', category: 'func', catchcopy: '「ゲーム変わった！？STGや」', effect: '玉消去、ジャスガボタンで玉発射（シューティングゲーム風） / レトロな音楽を流す' },
-{ key: 'fire', name: 'fire', category: 'visual', catchcopy: '「飛び火しないでね」', effect: '玉が炎のようになる / 速度が上がると尾が長くなる' },
-{ key: 'heartbeat', name: 'heartbeat', category: 'visual', catchcopy: '「背景が生きてる!?」', effect: '背景のグリッドにそって心電図' },
-{ key: 'laser', name: 'laser', category: 'visual', catchcopy: '「あの剣みたいでかっこいい」', effect: 'エネルギーの脈動が走るネオン棒に / 移動時に残像をおく' },
-{ key: 'metallic', name: 'metallic', category: 'visual', catchcopy: '「ジャスガのエフェクトかっこいい」', effect: '銀の光沢があるメタリック棒 / ジャストガードで火花を放つ' },
-{ key: 'monochrome', name: 'monochrome', category: 'visual', catchcopy: '「昔の写真みたい」', effect: '画面に写っているもの全てがモノクロに' },
-{ key: 'simple', name: 'simple', category: 'visual', catchcopy: '「すっごいシンプル」', effect: 'ネオンのような発光がなくなり、全て単色になる / 玉は白色の円、棒は青色の棒に' },
-{ key: 'thunder', name: 'thunder', category: 'visual', catchcopy: '「インパクトない稲妻」', effect: '玉が雷のようになる / 速度が上がると尾が長くなる' },
-{ key: 'water', name: 'water', category: 'visual', catchcopy: '「水滴の強化版」', effect: '玉が水滴のようになる / 速度が上がると尾が長くなる' },
-{ key: 'disco', name: 'disco', category: 'visual', catchcopy: '「気分がハイになってきた!!」', effect: 'ブロックがミラーボールのようにランダム発色' },
-{ key: 'tort', name: 'tort', category: 'visual', catchcopy: '「なんか見づらいんだけど…」', effect: '画面上に黄色いもやがかかる' },
-{ key: 'catch', name: 'catch', category: 'visual', catchcopy: '「落とすなよ…絶対に落とすなよ…」', effect: '（玉消去）ブロックがランダムに落下 / 1つでも取りこぼすと GAME OVER / 石ブロックはジャストガードで回収' }
+{ key: "0", name: "0", category: "func", catchcopy: "「1度ミスると終わりだ」", effect: "1ミスで GAME OVER に" },
+{ key: "365", name: "365", category: "func", catchcopy: "「1年、四季を感じる」", effect: "背景やブロックを四季の色に / 制限時間365秒" },
+{ key: "366", name: "366", category: "func", catchcopy: "「うるう年、一日多い…いらね」", effect: "背景やブロックを四季の色に / 制限時間366秒 / 中央に\"stone\"追加" },
+{ key: "automatic", name: "automatic", category: "func", catchcopy: "「お茶でもついでこよっと」", effect: "玉が自動でブロックを狙い棒に戻る / \"stone\"消去" },
+{ key: "big", name: "big", category: "func", catchcopy: "「玉がでっか〜い」", effect: "玉が大きくなる / 常に2ブロック貫通" },
+{ key: "bomb", name: "bomb", category: "func", catchcopy: "「楽だしきもち〜」", effect: "全ブロックが\"bomb\"に" },
+{ key: "double", name: "double", category: "func", catchcopy: "「全部壊すの大変…めんど…」", effect: "全ブロックが\"double\"に" },
+{ key: "dream", name: "dream", category: "func", catchcopy: "「はっ！！今のは夢か〜」", effect: "1回全破壊すると1回完全復活 / 1回目は軽く画面が揺れる / 稀にブロックが壊れなくなる" },
+{ key: "gravity", name: "gravity", category: "func", catchcopy: "「ゲーム変わった！？避けゲーや」", effect: "玉消去、ランダムにブロックが落下 / \"stone\"は幅いっぱいになり落下しジャスガで壊せる / 1回でも当たると Game Over に" },
+{ key: "heavy", name: "heavy", category: "func", catchcopy: "「玉がおっも〜い」", effect: "玉の速度が低下 / ジャスガ加速度1/2に" },
+{ key: "illusion", name: "illusion", category: "func", catchcopy: "「あべこべでややこしい」", effect: "ブロックの性能そのまま見た目がランダムに / 稀に玉と棒が見えなくなる" },
+{ key: "long", name: "long", category: "func", catchcopy: "「棒がなっが〜い」", effect: "棒が長くなる" },
+{ key: "normal", name: "normal", category: "func", catchcopy: "「普通にやるよりも簡単」", effect: "全ブロックが\"normal\"に" },
+{ key: "π", name: "π", category: "func", catchcopy: "「3.141592…終わりが見えない…」", effect: "3 Miss で Game Over に / 一列壊すと上から一列追加 / エンドレスモード" },
+{ key: "reflection", name: "reflection", category: "func", catchcopy: "「（ブロック）反射して抵抗すればよかったんや…反省」", effect: "ブロックが高確率で壊れず棒から一番遠い場所に玉を反射する / \"bomb\"が他ブロックより反射する確率が高い / 反射時、ブロックが光り黄色の火花が散る" },
+{ key: "sand", name: "sand", category: "func", catchcopy: "「隠しシードの中で一番楽しい！！」", effect: "ブロック破壊時、砂状に / 砂が棒に触れたらブロック復活 / \"stone\"は5回当てると砂状に" },
+{ key: "shoot", name: "shoot", category: "func", catchcopy: "「ゲーム変わった！？STGや」", effect: "玉消去、ジャスガボタンで玉発射（シューティングゲーム風） / レトロな音楽を流す" },
+{ key: "autumn", name: "autumn", category: "visual", catchcopy: "「山が美しくなる季節」", effect: "背景に紅葉が散るエフェクト / \"normal\"をイチョウ色に" },
+{ key: "bean", name: "bean", category: "visual", catchcopy: "「雲の上までのびるツタがでるかも」", effect: "玉がソラ豆、棒が土のように" },
+{ key: "catch", name: "catch", category: "visual", catchcopy: "「落とすなよ…絶対に落とすなよ…」", effect: "（玉消去）ブロックがランダムに落下 / 1つでも取りこぼすと GAME OVER / 石ブロックはジャストガードで回収" },
+{ key: "disco", name: "disco", category: "visual", catchcopy: "「気分アゲアゲ!!」", effect: "ブロックがランダムに発色" },
+{ key: "fart", name: "fart", category: "visual", catchcopy: "「なんか臭うんだけど…」", effect: "画面上に黄色いもやがかかる" },
+{ key: "fire", name: "fire", category: "visual", catchcopy: "「飛び火しないでね」", effect: "玉が炎のようになる" },
+{ key: "gems", name: "gems", category: "visual", catchcopy: "「わぁ。キレイ」", effect: "玉と棒が宝石のようになる" },
+{ key: "heartbeat", name: "heartbeat", category: "visual", catchcopy: "「背景が生きてる!?」", effect: "背景のグリッドに沿って心電図" },
+{ key: "laser", name: "laser", category: "visual", catchcopy: "「かの有名な剣みたいでかっこいい」", effect: "エネルギーの脈が走るネオン棒に / 移動時に残像をおく" },
+{ key: "metallic", name: "metallic", category: "visual", catchcopy: "「ジャスガのエフェクトいい」", effect: "銀の光沢があるメタリック棒に / ジャスガで赤(オレンジ)の火花を散らす" },
+{ key: "monochrome", name: "monochrome", category: "visual", catchcopy: "「昔の写真みたいだ」", effect: "画面上全ての物体モノクロに" },
+{ key: "rainbow", name: "rainbow", category: "visual", catchcopy: "「今日はいいことあるかも」", effect: "玉と棒が虹のようになる / 背景に虹がでる" },
+{ key: "rainstorm", name: "rainstorm", category: "visual", catchcopy: "「やった!! 休校だ!!」", effect: "背景に暴風雨のエフェクト / 稀にブロックが強風になびく" },
+{ key: "rainy", name: "rainy", category: "visual", catchcopy: "「雨か…気分だださがり…」", effect: "背景に雨降りのエフェクト / ブロックの上に雨がかかる" },
+{ key: "simple", name: "simple", category: "visual", catchcopy: "「すんごいシンプル」", effect: "発光がなくなり単色に / 玉は白、棒は青に" },
+{ key: "snowy", name: "snowy", category: "visual", catchcopy: "「わぁ。雪積もるかな」", effect: "背景に雪降りのエフェクト / ブロックの上に軽く雪が積もる" },
+{ key: "space", name: "space", category: "visual", catchcopy: "「体がフワフワする」", effect: "背景を宇宙空間のようにする / 稀に星が光る" },
+{ key: "spring", name: "spring", category: "visual", catchcopy: "「新しい出会いの季節」", effect: "背景に桜が散るエフェクト / \"normal\"を桜色に" },
+{ key: "summer", name: "summer", category: "visual", catchcopy: "「アイスが美味しい季節」", effect: "背景に日向葵と緑の葉が散るエフェクト / \"normal\"を緑色に" },
+{ key: "thunder", name: "thunder", category: "visual", catchcopy: "「インパクト皆無の稲妻」", effect: "玉が雷のようになる" },
+{ key: "water", name: "water", category: "visual", catchcopy: "「水滴の強化版」", effect: "玉が水のようになる" },
+{ key: "winter", name: "winter", category: "visual", catchcopy: "「雪ダルマの季節」", effect: "背景に雪ダルマとかまくらを / \"normal\"を霜柱色に" },
+{ key: "wooden", name: "wooden", category: "visual", catchcopy: "「木魚みたいな音」", effect: "棒を丸太のように" }
 ];
 const COMBO_SEED_DEFS = [
 { key: 'error', name: 'Error', catchcopy: '「バグってる!! Help me!!」', effect: '※ normal & double & bomb で出現 / ブロック全てにグリッジエフェクト / ザーザー音 / 玉が稀に別の場所にワープ' },
@@ -3171,27 +3232,29 @@ chipsEl.style.display = 'none';
 chipsEl.innerHTML = '';
 return;
 }
-chipsEl.style.display = 'inline-flex';
-chipsEl.innerHTML = list.map(k => {
-const def = SINGLE_SEED_DEFS.find(d => d.key === k);
-const label = def ? def.name : k;
-return `<span class="seed-chip" data-remove-chip="${k}" title="タップで解除">${label} ×</span>`;
-}).join('');
-chipsEl.querySelectorAll('[data-remove-chip]').forEach(chipEl => {
-chipEl.addEventListener('click', (ev) => {
-ev.stopPropagation();
-const remKey = chipEl.getAttribute('data-remove-chip');
-if (!remKey) return;
-selectedSecretSeeds.delete(remKey);
+chipsEl.style.display = 'flex';
+chipsEl.innerHTML = list.map(k =>
+`<span class="seed-chip" data-chip-key="${k}" title="タップで解除">${k} ×</span>`
+).join('');
+chipsEl.querySelectorAll('[data-chip-key]').forEach(chip => {
+chip.addEventListener('click', (e) => {
+e.stopPropagation();
+const keyToRemove = chip.getAttribute('data-chip-key');
+if (!keyToRemove) return;
+selectedSecretSeeds.delete(keyToRemove);
 syncSeedInputFromSelection();
-if (ui.secretSeedModal && ui.secretSeedModal.classList.contains('show')) {
 renderSecretSeedPanels();
-}
 });
 });
 }
 function syncSeedInputFromSelection() {
 renderSelectedSeedChips();
+const list = Array.from(selectedSecretSeeds);
+if (list.length > 0) {
+ui.seedInput.value = list.join('+');
+} else if (!menuState.seedLocked) {
+ui.seedInput.value = String(randomSeedNumber());
+}
 clearSeedError();
 }
 function resolveComboSeedFromSelection(seedList) {
@@ -3551,7 +3614,19 @@ heartbeatVisual: false,
 monochromeVisual: false,
 simpleVisual: false,
 discoVisual: false,
-tortVisual: false,
+fartVisual: false,
+rainyVisual: false,
+snowyVisual: false,
+rainstormVisual: false,
+spaceVisual: false,
+springVisual: false,
+summerVisual: false,
+autumnVisual: false,
+winterVisual: false,
+woodenVisual: false,
+beanVisual: false,
+rainbowVisual: false,
+gemsVisual: false,
 dreamVisual: false,
 heavyMode: false,
 automaticMode: false,
@@ -3577,8 +3652,38 @@ const SINGLE_SEED_EFFECTS = {
 'heavy': [m => { m.heavyMode = true; }],
 'automatic': [m => { m.automaticMode = true; }]
 };
+const VISUAL_SEED_EFFECTS = {
+'metallic': m => { m.metallicVisual = true; },
+'laser': m => { m.laserVisual = true; },
+'fire': m => { m.fireVisual = true; },
+'thunder': m => { m.thunderVisual = true; },
+'water': m => { m.waterVisual = true; },
+'heartbeat': m => { m.heartbeatVisual = true; },
+'monochrome': m => { m.monochromeVisual = true; },
+'simple': m => { m.simpleVisual = true; },
+'disco': m => { m.discoVisual = true; },
+'fart': m => { m.fartVisual = true; },
+'rainy': m => { m.rainyVisual = true; },
+'snowy': m => { m.snowyVisual = true; },
+'rainstorm': m => { m.rainstormVisual = true; },
+'space': m => { m.spaceVisual = true; },
+'spring': m => { m.springVisual = true; },
+'summer': m => { m.summerVisual = true; },
+'autumn': m => { m.autumnVisual = true; },
+'winter': m => { m.winterVisual = true; },
+'wooden': m => { m.woodenVisual = true; },
+'bean': m => { m.beanVisual = true; },
+'rainbow': m => { m.rainbowVisual = true; },
+'gems': m => { m.gemsVisual = true; },
+'catch': m => { m.catchVisual = true; }
+};
 function applyOneRandomEffectFromSingleSeed(mods, seedKey) {
-const effects = SINGLE_SEED_EFFECTS[normalizeSingleSeedKey(seedKey)];
+const norm = normalizeSingleSeedKey(seedKey);
+if (VISUAL_SEED_EFFECTS[norm]) {
+VISUAL_SEED_EFFECTS[norm](mods);
+return;
+}
+const effects = SINGLE_SEED_EFFECTS[norm];
 if (effects && effects.length > 0) {
 effects[Math.floor(Math.random() * effects.length)](mods);
 }
@@ -3607,6 +3712,51 @@ mods.addCenterStone = false;
 } else {
 mods.timeLimitSec = 366;
 }
+}
+const ballVisualFlags = [];
+if (mods.fireVisual) ballVisualFlags.push('fireVisual');
+if (mods.thunderVisual) ballVisualFlags.push('thunderVisual');
+if (mods.waterVisual) ballVisualFlags.push('waterVisual');
+if (mods.beanVisual) ballVisualFlags.push('beanVisual');
+if (mods.rainbowVisual) ballVisualFlags.push('rainbowVisual');
+if (mods.gemsVisual) ballVisualFlags.push('gemsVisual');
+if (ballVisualFlags.length > 1) {
+const keepBall = ballVisualFlags[Math.floor(Math.random() * ballVisualFlags.length)];
+mods._ballVisualKeep = keepBall;
+} else if (ballVisualFlags.length === 1) {
+mods._ballVisualKeep = ballVisualFlags[0];
+}
+const paddleVisualFlags = [];
+if (mods.metallicVisual) paddleVisualFlags.push('metallicVisual');
+if (mods.laserVisual) paddleVisualFlags.push('laserVisual');
+if (mods.woodenVisual) paddleVisualFlags.push('woodenVisual');
+if (mods.beanVisual) paddleVisualFlags.push('beanVisual');
+if (mods.rainbowVisual) paddleVisualFlags.push('rainbowVisual');
+if (mods.gemsVisual) paddleVisualFlags.push('gemsVisual');
+if (paddleVisualFlags.length > 1) {
+const keepPaddle = paddleVisualFlags[Math.floor(Math.random() * paddleVisualFlags.length)];
+mods._paddleVisualKeep = keepPaddle;
+} else if (paddleVisualFlags.length === 1) {
+mods._paddleVisualKeep = paddleVisualFlags[0];
+}
+const bgVisualFlags = [];
+if (mods.spaceVisual) bgVisualFlags.push('spaceVisual');
+if (mods.seasonTheme) bgVisualFlags.push('seasonTheme');
+if (mods.rainbowVisual) bgVisualFlags.push('rainbowVisual');
+if (mods.springVisual) bgVisualFlags.push('springVisual');
+if (mods.summerVisual) bgVisualFlags.push('summerVisual');
+if (mods.autumnVisual) bgVisualFlags.push('autumnVisual');
+if (mods.winterVisual) bgVisualFlags.push('winterVisual');
+if (mods.rainyVisual) bgVisualFlags.push('rainyVisual');
+if (mods.rainstormVisual) bgVisualFlags.push('rainstormVisual');
+if (mods.snowyVisual) bgVisualFlags.push('snowyVisual');
+if (mods.heartbeatVisual) bgVisualFlags.push('heartbeatVisual');
+if (mods.fartVisual) bgVisualFlags.push('fartVisual');
+if (bgVisualFlags.length > 1) {
+const keepBg = bgVisualFlags[Math.floor(Math.random() * bgVisualFlags.length)];
+mods._bgVisualKeep = keepBg;
+} else if (bgVisualFlags.length === 1) {
+mods._bgVisualKeep = bgVisualFlags[0];
 }
 }
 function computeSeedMods(seedVal, customOptions = null) {
@@ -3656,7 +3806,19 @@ if (baseLower === 'heartbeat') { mods.heartbeatVisual = true; }
 if (baseLower === 'monochrome') { mods.monochromeVisual = true; }
 if (baseLower === 'simple') { mods.simpleVisual = true; }
 if (baseLower === 'disco') { mods.discoVisual = true; }
-if (baseLower === 'tort') { mods.tortVisual = true; }
+if (baseLower === 'fart') { mods.fartVisual = true; }
+if (baseLower === 'rainy') { mods.rainyVisual = true; }
+if (baseLower === 'snowy') { mods.snowyVisual = true; }
+if (baseLower === 'rainstorm') { mods.rainstormVisual = true; }
+if (baseLower === 'space') { mods.spaceVisual = true; }
+if (baseLower === 'spring') { mods.springVisual = true; }
+if (baseLower === 'summer') { mods.summerVisual = true; }
+if (baseLower === 'autumn') { mods.autumnVisual = true; }
+if (baseLower === 'winter') { mods.winterVisual = true; }
+if (baseLower === 'wooden') { mods.woodenVisual = true; }
+if (baseLower === 'bean') { mods.beanVisual = true; }
+if (baseLower === 'rainbow') { mods.rainbowVisual = true; }
+if (baseLower === 'gems') { mods.gemsVisual = true; }
 if (baseLower === 'dream') { mods.dreamVisual = true; }
 if (baseLower === 'heavy') { mods.heavyMode = true; }
 if (baseLower === 'automatic') { mods.automaticMode = true; }
@@ -3903,8 +4065,232 @@ heartbeatSpawnTimer: 0.4,
 paddle: { x: WORLD_W / 2 - 80, y: WORLD_H - 58, w: 160, h: 18, speed: 760 },
 ball: { x: WORLD_W / 2, y: WORLD_H - 80, r: 10, vx: 0, vy: 0, speed: BASE_SPEED },
 rafId: null,
-lastTs: 0
+lastTs: 0,
+randomEffectField: {
+items: [],
+spawnTimer: 0,
+blockSnowPatches: new Map(),
+blockRainDrops: new Map(),
+blockSwayStates: new Map(),
+spaceStars: [],
+spaceStarTimer: 0,
+discoHues: new Map()
+}
 };
+
+function initRandomEffectField() {
+const ref = state.randomEffectField;
+ref.items = [];
+ref.spawnTimer = 0;
+ref.blockSnowPatches = new Map();
+ref.blockRainDrops = new Map();
+ref.blockSwayStates = new Map();
+ref.spaceStars = [];
+ref.spaceStarTimer = 0;
+ref.discoHues = new Map();
+const count = 28 + Math.floor(Math.random() * 24);
+for (let i = 0; i < count; i++) {
+ref.items.push({
+x: Math.random() * WORLD_W,
+y: Math.random() * WORLD_H,
+vx: (Math.random() - 0.5) * 140,
+vy: 45 + Math.random() * 220,
+size: 2 + Math.random() * 6,
+rot: Math.random() * Math.PI * 2,
+vRot: (Math.random() - 0.5) * 9,
+alpha: 0.25 + Math.random() * 0.65,
+phase: Math.random() * Math.PI * 2,
+kind: Math.random() < 0.35 ? 'alt' : 'main'
+});
+}
+for (let s = 0; s < 48; s++) {
+ref.spaceStars.push({
+x: Math.random() * WORLD_W,
+y: Math.random() * (WORLD_H - 80),
+r: 1.2 + Math.random() * 2.2,
+alpha: 0.2 + Math.random() * 0.65,
+twinkleSpeed: 1.5 + Math.random() * 5.5,
+phase: Math.random() * Math.PI * 2,
+flashTimer: Math.random() < 0.2 ? (0.2 + Math.random() * 0.6) : 0
+});
+}
+}
+
+function updateRandomEffects(rawDt, gameDt) {
+const m = state.mods;
+if (!m) return;
+const ref = state.randomEffectField;
+ref.spawnTimer -= rawDt;
+if (ref.spawnTimer <= 0) {
+ref.spawnTimer = 0.08 + Math.random() * 0.22;
+const batch = 1 + Math.floor(Math.random() * 4);
+for (let b = 0; b < batch; b++) {
+if (ref.items.length >= 130) ref.items.shift();
+ref.items.push({
+x: Math.random() * (WORLD_W + 160) - 80,
+y: -15 - Math.random() * 40,
+vx: (Math.random() - 0.5) * 260,
+vy: 50 + Math.random() * 520,
+size: 2 + Math.random() * 6.5,
+rot: Math.random() * Math.PI * 2,
+vRot: (Math.random() - 0.5) * 12,
+alpha: 0.25 + Math.random() * 0.68,
+phase: Math.random() * Math.PI * 2,
+kind: Math.random() < 0.36 ? 'alt' : 'main'
+});
+}
+}
+for (let i = ref.items.length - 1; i >= 0; i--) {
+const it = ref.items[i];
+it.vx += (Math.random() - 0.5) * 280 * rawDt;
+it.vy += (Math.random() - 0.5) * 140 * rawDt;
+it.x += it.vx * rawDt;
+it.y += it.vy * rawDt;
+it.rot += it.vRot * rawDt;
+it.phase += rawDt * (3 + Math.random() * 7);
+if (it.y > WORLD_H + 30 || it.x < -160 || it.x > WORLD_W + 160) {
+ref.items.splice(i, 1);
+}
+}
+
+for (let i = 0; i < state.blocks.length; i++) {
+const blk = state.blocks[i];
+if (!blk || !blk.alive) continue;
+const key = `${blk.row},${blk.col}`;
+
+if (m.snowyVisual) {
+let patches = ref.blockSnowPatches.get(key);
+if (!patches) {
+patches = [];
+const pCount = 2 + Math.floor(Math.random() * 4);
+for (let p = 0; p < pCount; p++) {
+patches.push({
+rx: Math.random(),
+rw: 0.14 + Math.random() * 0.34,
+rh: 1.5 + Math.random() * 3.5,
+alpha: 0.45 + Math.random() * 0.45
+});
+}
+ref.blockSnowPatches.set(key, patches);
+}
+if (Math.random() < rawDt * 1.4) {
+if (patches.length < 7 && Math.random() < 0.65) {
+patches.push({
+rx: Math.random(),
+rw: 0.12 + Math.random() * 0.32,
+rh: 1.5 + Math.random() * 3.2,
+alpha: 0.45 + Math.random() * 0.45
+});
+} else if (patches.length > 1) {
+const idx = Math.floor(Math.random() * patches.length);
+patches[idx].rx = Math.random();
+patches[idx].rw = 0.12 + Math.random() * 0.35;
+patches[idx].rh = 1.5 + Math.random() * 3.5;
+}
+}
+}
+
+if (m.rainyVisual) {
+let drops = ref.blockRainDrops.get(key);
+if (!drops) {
+drops = [];
+const dCount = 2 + Math.floor(Math.random() * 3);
+for (let d = 0; d < dCount; d++) {
+drops.push({
+rx: Math.random(),
+ry: -14 + Math.random() * 16,
+vy: 160 + Math.random() * 220,
+len: 6 + Math.random() * 8,
+alpha: 0.4 + Math.random() * 0.55,
+splashTimer: 0
+});
+}
+ref.blockRainDrops.set(key, drops);
+}
+for (let d = 0; d < drops.length; d++) {
+const dr = drops[d];
+if (dr.splashTimer > 0) {
+dr.splashTimer -= rawDt;
+if (dr.splashTimer <= 0) {
+dr.rx = Math.random();
+dr.ry = -16 - Math.random() * 14;
+dr.vy = 160 + Math.random() * 220;
+dr.len = 6 + Math.random() * 8;
+dr.alpha = 0.4 + Math.random() * 0.55;
+}
+} else {
+dr.ry += dr.vy * rawDt;
+if (dr.ry >= 0) {
+dr.ry = 0;
+dr.splashTimer = 0.16 + Math.random() * 0.12;
+}
+}
+}
+}
+
+if (m.rainstormVisual) {
+let sw = ref.blockSwayStates.get(key);
+if (!sw) {
+sw = { timer: Math.random() * 1.5, activeTimer: 0, dx: 0, dy: 0, rot: 0 };
+ref.blockSwayStates.set(key, sw);
+}
+if (sw.activeTimer > 0) {
+sw.activeTimer = Math.max(0, sw.activeTimer - rawDt);
+sw.dx = (Math.random() - 0.5) * 11;
+sw.dy = (Math.random() - 0.5) * 4;
+sw.rot = (Math.random() - 0.5) * 0.06;
+if (sw.activeTimer === 0) {
+sw.dx = 0;
+sw.dy = 0;
+sw.rot = 0;
+sw.timer = 0.25 + Math.random() * 1.4;
+}
+} else {
+sw.timer -= rawDt;
+if (sw.timer <= 0) {
+if (Math.random() < 0.55) {
+sw.activeTimer = 0.08 + Math.random() * 0.22;
+} else {
+sw.timer = 0.2 + Math.random() * 1.1;
+}
+}
+}
+}
+
+if (m.discoVisual && blk.type !== 'STONE') {
+let dh = ref.discoHues.get(key);
+if (!dh) {
+dh = { hue: Math.floor(Math.random() * 360), timer: 0.05 + Math.random() * 0.25 };
+ref.discoHues.set(key, dh);
+}
+dh.timer -= rawDt;
+if (dh.timer <= 0) {
+dh.hue = (dh.hue + 45 + Math.floor(Math.random() * 250)) % 360;
+dh.timer = 0.04 + Math.random() * 0.26;
+}
+}
+}
+
+if (m.spaceVisual) {
+ref.spaceStarTimer -= rawDt;
+if (ref.spaceStarTimer <= 0) {
+ref.spaceStarTimer = 0.15 + Math.random() * 0.55;
+if (ref.spaceStars.length > 0) {
+const idx = Math.floor(Math.random() * ref.spaceStars.length);
+ref.spaceStars[idx].flashTimer = 0.25 + Math.random() * 0.65;
+if (Math.random() < 0.35) {
+ref.spaceStars[idx].x = Math.random() * WORLD_W;
+ref.spaceStars[idx].y = Math.random() * (WORLD_H - 80);
+}
+}
+}
+for (let s = 0; s < ref.spaceStars.length; s++) {
+const st = ref.spaceStars[s];
+st.phase += rawDt * st.twinkleSpeed;
+if (st.flashTimer > 0) st.flashTimer = Math.max(0, st.flashTimer - rawDt);
+}
+}
+}
 function countRemaining() {
 let count = 0;
 for (const b of state.blocks) {
@@ -4097,7 +4483,7 @@ state.activeJG = { rank: 'PERFECT', pierceLeft: isBigOrLargest ? 5 : 3 };
 state.paddleFlash = 0.28; state.ballFlash = 0.36;
 state.jgFeedback = { text: 'PERFECT', color: '#67e8f9', timer: JG_DISPLAY_SEC };
 if (state.mods && state.mods.metallicVisual) {
-spawnMetallicBurst(b.x, p.y, 18);
+spawnMetallicBurst(b.x, p.y, 20);
 }
 } else if (absDist <= JG_DIST.GREAT) {
 registerComboGain();
@@ -4343,6 +4729,7 @@ function setupStageForDifficulty(diffName, seedVal, customModOpts = null) {
 state.difficulty = diffName;
 state.seed = seedVal;
 state.mods = computeSeedMods(seedVal, customModOpts);
+initRandomEffectField();
 state.activeJG = null;
 state.ballInvisibleTimer = 0;
 state.ballInvisibleCooldown = 2.4;
@@ -4509,6 +4896,7 @@ if (!state.playing || state.cleared) return;
 if (document.body.classList.contains('is-portrait')) return;
 const gameDt = rawDt * state.gameSpeedMult;
 state.elapsedSec += rawDt;
+updateRandomEffects(rawDt, gameDt);
 if (state.jgFeedback.timer > 0) state.jgFeedback.timer = Math.max(0, state.jgFeedback.timer - rawDt);
 if (state.paddleFlash > 0) state.paddleFlash = Math.max(0, state.paddleFlash - rawDt);
 if (state.ballFlash > 0) state.ballFlash = Math.max(0, state.ballFlash - rawDt);
@@ -4681,7 +5069,7 @@ state.sandParticles.splice(i, 1);
 continue;
 }
 sp.vy += sp.gravity * gameDt;
-sp.vx += Math.sin(state.elapsedSec * 12 + i) * 30 * gameDt;
+sp.vx += (Math.random() - 0.5) * 260 * gameDt;
 sp.x += sp.vx * gameDt;
 sp.y += sp.vy * gameDt;
 sp.life -= gameDt;
@@ -4942,338 +5330,664 @@ function drawBlock3D(blk) {
 const { x, y, w, h, type, hp } = blk;
 const lookType = (state.mods && state.mods.illusionMode && blk.visualType) ? blk.visualType : type;
 const isSimple = Boolean(state.mods && state.mods.simpleVisual);
-const isHeavyDiff = state.difficulty === 'NORMAL' || state.difficulty === 'HARD' || state.difficulty === 'DEVIL';
-let border = '#7df9ff', glow = '#00d9ff';
-if (lookType === 'NORMAL' && state.mods && state.mods.seasonNormalOnly) {
-const pal = SEASON_PALETTES[state.seasonIndex % SEASON_PALETTES.length];
-border = pal.normalTop;
-glow = pal.normalMid;
-} else if (lookType === 'DOUBLE') { border = '#e2e8f0'; glow = '#e0f2fe'; }
-else if (lookType === 'BOMB') { border = '#ff4d7d'; glow = '#ff2a5f'; }
-else if (lookType === 'STONE') { border = '#94a3b8'; glow = '#64748b'; }
-const rx = x + 0.85;
-const ry = y + 0.85;
-const rw = w - 1.7;
-const rh = h - 1.7;
-const cornerRadius = Math.min(6, Math.max(2.5, Math.min(rw, rh) * 0.28));
+const isMono = Boolean(state.mods && state.mods.monochromeVisual);
+const isSeason = Boolean(state.mods && state.mods.seasonTheme && (!state.mods._bgVisualKeep || state.mods._bgVisualKeep === 'seasonTheme'));
+const palette = isSeason ? SEASON_PALETTES[state.seasonIndex] : null;
+let topC = '#38bdf8', midC = '#0284c7', botC = '#0c4a6e', borderC = '#bae6fd';
+if (blk.isSand) {
+topC = '#fde047'; midC = '#eab308'; botC = '#a16207'; borderC = '#fef9c3';
+} else if (isMono) {
+if (lookType === 'STONE') { topC = '#9ca3af'; midC = '#6b7280'; botC = '#374151'; borderC = '#d1d5db'; }
+else if (lookType === 'BOMB') { topC = '#d1d5db'; midC = '#6b7280'; botC = '#1f2937'; borderC = '#f3f4f6'; }
+else if (lookType === 'DOUBLE') { topC = '#f9fafb'; midC = '#d1d5db'; botC = '#6b7280'; borderC = '#ffffff'; }
+else { topC = '#e5e7eb'; midC = '#9ca3af'; botC = '#4b5563'; borderC = '#f3f4f6'; }
+} else if (state.mods && state.mods.discoVisual && lookType !== 'STONE') {
+const dh = state.randomEffectField && state.randomEffectField.discoHues && state.randomEffectField.discoHues.get(`${blk.row},${blk.col}`);
+const hue = dh ? dh.hue : ((blk.row * 47 + blk.col * 29) % 360);
+topC = `hsl(${hue}, 95%, 68%)`;
+midC = `hsl(${hue}, 88%, 50%)`;
+botC = `hsl(${hue}, 85%, 28%)`;
+borderC = `hsl(${hue}, 100%, 84%)`;
+} else if (isSimple) {
+if (lookType === 'STONE') { topC = '#64748b'; midC = '#64748b'; botC = '#64748b'; borderC = '#94a3b8'; }
+else if (lookType === 'BOMB') { topC = '#f43f5e'; midC = '#f43f5e'; botC = '#f43f5e'; borderC = '#fda4af'; }
+else if (lookType === 'DOUBLE') { topC = '#e2e8f0'; midC = '#e2e8f0'; botC = '#e2e8f0'; borderC = '#ffffff'; }
+else { topC = '#38bdf8'; midC = '#38bdf8'; botC = '#38bdf8'; borderC = '#7dd3fc'; }
+} else if (lookType === 'STONE') {
+topC = '#94a3b8'; midC = '#64748b'; botC = '#334155'; borderC = '#cbd5e1';
+} else if (lookType === 'BOMB') {
+topC = '#fb7185'; midC = '#e11d48'; botC = '#881337'; borderC = '#fecdd3';
+} else if (lookType === 'DOUBLE') {
+if (hp >= 2) { topC = '#ffffff'; midC = '#e2e8f0'; botC = '#94a3b8'; borderC = '#ffffff'; }
+else { topC = '#bae6fd'; midC = '#38bdf8'; botC = '#0369a1'; borderC = '#e0f2fe'; }
+} else if (palette) {
+topC = palette.normalTop; midC = palette.normalMid; botC = palette.normalBot; borderC = palette.border;
+} else if (state.mods && state.mods.springVisual && (!state.mods._bgVisualKeep || state.mods._bgVisualKeep === 'springVisual')) {
+topC = '#fbcfe8'; midC = '#f472b6'; botC = '#9d174d'; borderC = '#fce7f3';
+} else if (state.mods && state.mods.summerVisual && (!state.mods._bgVisualKeep || state.mods._bgVisualKeep === 'summerVisual')) {
+topC = '#86efac'; midC = '#22c55e'; botC = '#166534'; borderC = '#dcfce7';
+} else if (state.mods && state.mods.autumnVisual && (!state.mods._bgVisualKeep || state.mods._bgVisualKeep === 'autumnVisual')) {
+topC = '#fde047'; midC = '#eab308'; botC = '#a16207'; borderC = '#fef9c3';
+} else if (state.mods && state.mods.winterVisual && (!state.mods._bgVisualKeep || state.mods._bgVisualKeep === 'winterVisual')) {
+topC = '#e0f2fe'; midC = '#7dd3fc'; botC = '#0369a1'; borderC = '#ffffff';
+}
+let swayDx = 0, swayDy = 0, swayRot = 0;
+if (state.mods && state.mods.rainstormVisual && state.randomEffectField && state.randomEffectField.blockSwayStates) {
+const sw = state.randomEffectField.blockSwayStates.get(`${blk.row},${blk.col}`);
+if (sw && sw.activeTimer > 0) {
+swayDx = sw.dx;
+swayDy = sw.dy;
+swayRot = sw.rot;
+}
+}
+const bx = x + swayDx;
+const by = y + swayDy;
 ctx.save();
-if (!isSimple && !isHeavyDiff) {
-ctx.shadowColor = glow;
-ctx.shadowBlur = lookType === 'STONE' ? 3 : 6;
+if (swayRot !== 0) {
+ctx.translate(bx + w / 2, by + h / 2);
+ctx.rotate(swayRot);
+ctx.translate(-(bx + w / 2), -(by + h / 2));
 }
-drawRoundedRectPath(rx, ry, rw, rh, cornerRadius);
-if (!isSimple && lookType !== 'STONE') {
-ctx.fillStyle = lookType === 'BOMB' ? 'rgba(255, 42, 95, 0.14)' : (lookType === 'DOUBLE' ? 'rgba(226, 232, 240, 0.12)' : 'rgba(56, 189, 248, 0.10)');
+if (!isSimple) {
+ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+drawRoundedRectPath(bx + 2, by + 4, w, h, 4);
 ctx.fill();
 }
-if (blk.dreamGlowTimer > 0) {
-ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-ctx.fill();
-ctx.strokeStyle = '#ffffff';
-ctx.lineWidth = 2.8;
-ctx.shadowColor = '#ffffff';
-ctx.shadowBlur = 22;
-ctx.stroke();
-} else if (blk.reflectFlashTimer > 0) {
-ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
-ctx.fill();
-ctx.strokeStyle = '#fef08a';
-ctx.lineWidth = 2.6;
-ctx.shadowColor = '#facc15';
-ctx.shadowBlur = 16;
-ctx.stroke();
+if (isSimple) {
+ctx.fillStyle = midC;
 } else {
-ctx.strokeStyle = border;
-ctx.lineWidth = lookType === 'STONE' ? 2.0 : 1.5;
-ctx.stroke();
+const grad = ctx.createLinearGradient(bx, by, bx, by + h);
+grad.addColorStop(0, topC);
+grad.addColorStop(0.55, midC);
+grad.addColorStop(1, botC);
+ctx.fillStyle = grad;
 }
-if (lookType === 'DOUBLE' && hp === 1) {
+drawRoundedRectPath(bx, by, w, h, 4);
+ctx.fill();
+if (!isSimple) {
+ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+ctx.fillRect(bx + 2, by + 1, Math.max(0, w - 4), Math.max(2, h * 0.24));
+}
+ctx.strokeStyle = borderC;
+ctx.lineWidth = isSimple ? 1 : 1.2;
+drawRoundedRectPath(bx + 0.5, by + 0.5, w - 1, h - 1, 4);
+ctx.stroke();
+if (state.mods && state.mods.snowyVisual && state.randomEffectField && state.randomEffectField.blockSnowPatches) {
+const patches = state.randomEffectField.blockSnowPatches.get(`${blk.row},${blk.col}`);
+if (patches && patches.length > 0) {
+for (let p = 0; p < patches.length; p++) {
+const pt = patches[p];
+const sx = bx + pt.rx * Math.max(2, w - w * pt.rw);
+const swW = Math.min(w, w * pt.rw);
+ctx.fillStyle = `rgba(248, 250, 252, ${pt.alpha.toFixed(2)})`;
+ctx.fillRect(sx, by - 1, swW, pt.rh);
+}
+}
+}
+if (state.mods && state.mods.rainyVisual && state.randomEffectField && state.randomEffectField.blockRainDrops) {
+const drops = state.randomEffectField.blockRainDrops.get(`${blk.row},${blk.col}`);
+if (drops && drops.length > 0) {
+for (let d = 0; d < drops.length; d++) {
+const dr = drops[d];
+const dx0 = bx + dr.rx * w;
+if (dr.splashTimer > 0) {
+ctx.strokeStyle = `rgba(186, 230, 253, ${(dr.alpha * 0.85).toFixed(2)})`;
 ctx.lineWidth = 1.2;
 ctx.beginPath();
-ctx.moveTo(x + w * 0.25, y + 2);
-ctx.lineTo(x + w * 0.5, y + h * 0.5);
-ctx.lineTo(x + w * 0.75, y + h - 2);
+ctx.moveTo(dx0 - 4, by);
+ctx.lineTo(dx0 - 7, by - 3);
+ctx.moveTo(dx0 + 4, by);
+ctx.lineTo(dx0 + 7, by - 3);
 ctx.stroke();
+} else {
+ctx.strokeStyle = `rgba(125, 211, 252, ${dr.alpha.toFixed(2)})`;
+ctx.lineWidth = 1.4;
+ctx.beginPath();
+ctx.moveTo(dx0, by + dr.ry - dr.len);
+ctx.lineTo(dx0, by + dr.ry);
+ctx.stroke();
+}
+}
+}
+}
+if (state.mods && state.mods.errorMode) {
+const gx = (Math.random() - 0.5) * 8;
+const gy = (Math.random() - 0.5) * 4;
+ctx.fillStyle = 'rgba(255, 0, 90, 0.34)';
+ctx.fillRect(bx + gx, by + gy, w, h * 0.45);
+ctx.fillStyle = 'rgba(0, 255, 255, 0.28)';
+ctx.fillRect(bx - gx, by + h * 0.45 - gy, w, h * 0.45);
+if (Math.random() < 0.35) {
+ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+ctx.fillRect(bx + Math.random() * Math.max(1, w - 12), by + Math.random() * Math.max(1, h - 3), 12 + Math.random() * 18, 2);
+}
+}
+if (blk.reflectFlashTimer > 0) {
+ctx.save();
+ctx.globalAlpha = Math.min(1, blk.reflectFlashTimer / 0.28);
+ctx.fillStyle = 'rgba(254, 240, 138, 0.75)';
+ctx.fillRect(bx - 2, by - 2, w + 4, h + 4);
+ctx.strokeStyle = '#facc15';
+ctx.lineWidth = 2.5;
+ctx.strokeRect(bx - 2, by - 2, w + 4, h + 4);
+ctx.restore();
+}
+if (blk.dreamGlowTimer > 0) {
+ctx.save();
+ctx.globalAlpha = Math.min(1, blk.dreamGlowTimer / 0.55);
+ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+ctx.fillRect(bx - 1, by - 1, w + 2, h + 2);
+ctx.strokeStyle = '#67e8f9';
+ctx.lineWidth = 2;
+ctx.strokeRect(bx - 1, by - 1, w + 2, h + 2);
+ctx.restore();
 }
 ctx.restore();
 }
-function draw() {
-if (state.mods && state.mods.seasonTheme) {
-const pal = SEASON_PALETTES[state.seasonIndex % SEASON_PALETTES.length];
-ctx.fillStyle = pal.bg;
+function drawPaddle3D() {
+if (state.mods && state.mods.illusionMode && state.paddleInvisibleTimer > 0) return;
+const p = state.paddle;
+const isSimple = Boolean(state.mods && state.mods.simpleVisual);
+const isMono = Boolean(state.mods && state.mods.monochromeVisual);
+const activePadVis = (state.mods && state.mods._paddleVisualKeep) || null;
+for (let i = 0; i < state.laserTrail.length; i++) {
+const lt = state.laserTrail[i];
+const ratio = lt.life / lt.maxLife;
+ctx.save();
+ctx.globalAlpha = ratio * 0.55;
+ctx.strokeStyle = '#22d3ee';
+ctx.lineWidth = p.h * 0.75 * ratio;
+ctx.lineCap = 'round';
+ctx.beginPath();
+ctx.moveTo(lt.x1, lt.y);
+ctx.lineTo(lt.x2, lt.y);
+ctx.stroke();
+ctx.restore();
+}
+ctx.save();
+if (state.mods && state.mods.woodenVisual && (!activePadVis || activePadVis === 'woodenVisual')) {
+const grad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
+grad.addColorStop(0, '#b45309');
+grad.addColorStop(0.5, '#78350f');
+grad.addColorStop(1, '#451a03');
+ctx.fillStyle = grad;
+drawRoundedRectPath(p.x, p.y, p.w, p.h, 8);
+ctx.fill();
+ctx.strokeStyle = '#d97706';
+ctx.lineWidth = 1.6;
+ctx.stroke();
+ctx.strokeStyle = 'rgba(254, 243, 199, 0.25)';
+ctx.lineWidth = 1;
+for (let gx = p.x + 18; gx < p.x + p.w - 12; gx += 22) {
+ctx.beginPath();
+ctx.moveTo(gx, p.y + 3);
+ctx.lineTo(gx + 10, p.y + p.h - 3);
+ctx.stroke();
+}
+} else if (state.mods && state.mods.beanVisual && (!activePadVis || activePadVis === 'beanVisual')) {
+const grad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
+grad.addColorStop(0, '#78350f');
+grad.addColorStop(0.5, '#451a03');
+grad.addColorStop(1, '#290f02');
+ctx.fillStyle = grad;
+drawRoundedRectPath(p.x, p.y, p.w, p.h, 7);
+ctx.fill();
+ctx.strokeStyle = '#92400e';
+ctx.lineWidth = 1.5;
+ctx.stroke();
+ctx.fillStyle = '#a16207';
+for (let sx = p.x + 10; sx < p.x + p.w - 8; sx += 16) {
+ctx.fillRect(sx, p.y + 5 + ((sx / 16) % 2) * 4, 3, 2);
+}
+} else if (state.mods && state.mods.rainbowVisual && (!activePadVis || activePadVis === 'rainbowVisual')) {
+const rGrad = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y);
+rGrad.addColorStop(0, '#ff3b5c');
+rGrad.addColorStop(0.2, '#ff9f1c');
+rGrad.addColorStop(0.4, '#ffe66d');
+rGrad.addColorStop(0.6, '#2ec4b6');
+rGrad.addColorStop(0.8, '#3a86ff');
+rGrad.addColorStop(1, '#9b5de5');
+ctx.fillStyle = rGrad;
+drawRoundedRectPath(p.x, p.y, p.w, p.h, 9);
+ctx.fill();
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 1.8;
+ctx.stroke();
+} else if (state.mods && state.mods.gemsVisual && (!activePadVis || activePadVis === 'gemsVisual')) {
+const gGrad = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y + p.h);
+gGrad.addColorStop(0, '#67e8f9');
+gGrad.addColorStop(0.5, '#c084fc');
+gGrad.addColorStop(1, '#f472b6');
+ctx.fillStyle = gGrad;
+drawRoundedRectPath(p.x, p.y, p.w, p.h, 6);
+ctx.fill();
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 1.8;
+ctx.stroke();
+} else if (state.mods && state.mods.metallicVisual && (!activePadVis || activePadVis === 'metallicVisual')) {
+const mGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
+mGrad.addColorStop(0, '#f8fafc');
+mGrad.addColorStop(0.25, '#94a3b8');
+mGrad.addColorStop(0.5, '#e2e8f0');
+mGrad.addColorStop(0.75, '#475569');
+mGrad.addColorStop(1, '#cbd5e1');
+ctx.fillStyle = mGrad;
+drawRoundedRectPath(p.x, p.y, p.w, p.h, 9);
+ctx.fill();
+ctx.strokeStyle = '#f1f5f9';
+ctx.lineWidth = 1.5;
+ctx.stroke();
+} else if (state.mods && state.mods.laserVisual && (!activePadVis || activePadVis === 'laserVisual')) {
+const pulse = 0.65 + 0.35 * Math.sin(performance.now() * 0.018);
+ctx.shadowColor = '#22d3ee';
+ctx.shadowBlur = 18 * pulse;
+ctx.fillStyle = '#083344';
+drawRoundedRectPath(p.x, p.y, p.w, p.h, 9);
+ctx.fill();
+ctx.strokeStyle = '#67e8f9';
+ctx.lineWidth = 2.2;
+ctx.stroke();
+ctx.fillStyle = `rgba(165, 243, 252, ${pulse.toFixed(2)})`;
+ctx.fillRect(p.x + 8, p.y + p.h * 0.32, Math.max(0, p.w - 16), Math.max(3, p.h * 0.36));
+} else if (isMono) {
+ctx.fillStyle = '#d1d5db';
+drawRoundedRectPath(p.x, p.y, p.w, p.h, 9);
+ctx.fill();
+ctx.strokeStyle = '#f9fafb';
+ctx.lineWidth = 1.5;
+ctx.stroke();
+} else if (isSimple) {
+ctx.fillStyle = '#38bdf8';
+drawRoundedRectPath(p.x, p.y, p.w, p.h, 9);
+ctx.fill();
+ctx.strokeStyle = '#7dd3fc';
+ctx.lineWidth = 1.4;
+ctx.stroke();
+} else {
+const grad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
+grad.addColorStop(0, '#e0f2fe');
+grad.addColorStop(0.45, '#38bdf8');
+grad.addColorStop(1, '#0369a1');
+ctx.fillStyle = grad;
+drawRoundedRectPath(p.x, p.y, p.w, p.h, 9);
+ctx.fill();
+ctx.strokeStyle = '#bae6fd';
+ctx.lineWidth = 1.5;
+ctx.stroke();
+}
+if (state.paddleFlash > 0) {
+ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.85, state.paddleFlash * 3.2)})`;
+drawRoundedRectPath(p.x - 2, p.y - 2, p.w + 4, p.h + 4, 10);
+ctx.fill();
+}
+ctx.restore();
+}
+function drawBall3D() {
+if (state.mods && (state.mods.shootMode || state.mods.gravityMode || state.mods.breakingMode)) return;
+if (state.mods && state.mods.illusionMode && state.ballInvisibleTimer > 0) return;
+const b = state.ball;
+const isSimple = Boolean(state.mods && state.mods.simpleVisual);
+const isMono = Boolean(state.mods && state.mods.monochromeVisual);
+const activeBallVis = (state.mods && state.mods._ballVisualKeep) || null;
+const hasPierce = Boolean(state.activeJG && state.activeJG.pierceLeft > 0);
+if (!isSimple) {
+for (let i = 0; i < state.trail.length; i++) {
+const t = state.trail[i];
+const ratio = (i + 1) / state.trail.length;
+ctx.beginPath();
+ctx.arc(t.x, t.y, b.r * (0.35 + ratio * 0.55), 0, Math.PI * 2);
+if (isMono) {
+ctx.fillStyle = `rgba(229, 231, 235, ${ratio * 0.25})`;
+} else if (state.mods && state.mods.fireVisual && (!activeBallVis || activeBallVis === 'fireVisual')) {
+ctx.fillStyle = ratio > 0.6 ? `rgba(251, 146, 60, ${ratio * 0.42})` : `rgba(239, 68, 68, ${ratio * 0.28})`;
+} else if (state.mods && state.mods.thunderVisual && (!activeBallVis || activeBallVis === 'thunderVisual')) {
+ctx.fillStyle = `rgba(250, 204, 21, ${ratio * 0.34})`;
+} else if (state.mods && state.mods.waterVisual && (!activeBallVis || activeBallVis === 'waterVisual')) {
+ctx.fillStyle = `rgba(56, 189, 248, ${ratio * 0.34})`;
+} else {
+ctx.fillStyle = hasPierce ? `rgba(251, 191, 36, ${ratio * 0.28})` : `rgba(103, 232, 249, ${ratio * 0.22})`;
+}
+ctx.fill();
+}
+}
+ctx.save();
+if (state.mods && state.mods.beanVisual && (!activeBallVis || activeBallVis === 'beanVisual')) {
+ctx.translate(b.x, b.y);
+ctx.rotate(Math.atan2(b.vy || -1, b.vx || 0));
+ctx.fillStyle = '#84cc16';
+ctx.beginPath();
+ctx.ellipse(0, 0, b.r * 1.25, b.r * 0.85, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = '#3f6212';
+ctx.lineWidth = 1.6;
+ctx.stroke();
+} else if (state.mods && state.mods.rainbowVisual && (!activeBallVis || activeBallVis === 'rainbowVisual')) {
+const rGrad = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, b.r);
+rGrad.addColorStop(0, '#ffffff');
+rGrad.addColorStop(0.35, '#ff595e');
+rGrad.addColorStop(0.65, '#ffca3a');
+rGrad.addColorStop(0.85, '#1982c4');
+rGrad.addColorStop(1, '#6a4c93');
+ctx.fillStyle = rGrad;
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+ctx.fill();
+} else if (state.mods && state.mods.gemsVisual && (!activeBallVis || activeBallVis === 'gemsVisual')) {
+ctx.fillStyle = '#a5f3fc';
+ctx.beginPath();
+ctx.moveTo(b.x, b.y - b.r * 1.15);
+ctx.lineTo(b.x + b.r * 1.05, b.y);
+ctx.lineTo(b.x, b.y + b.r * 1.15);
+ctx.lineTo(b.x - b.r * 1.05, b.y);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 1.6;
+ctx.stroke();
+} else if (state.mods && state.mods.fireVisual && (!activeBallVis || activeBallVis === 'fireVisual')) {
+const fGrad = ctx.createRadialGradient(b.x, b.y + b.r * 0.2, 1, b.x, b.y, b.r * 1.35);
+fGrad.addColorStop(0, '#fef08a');
+fGrad.addColorStop(0.45, '#f97316');
+fGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+ctx.fillStyle = fGrad;
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.r * 1.35, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#fff7ed';
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.r * 0.78, 0, Math.PI * 2);
+ctx.fill();
+} else if (state.mods && state.mods.thunderVisual && (!activeBallVis || activeBallVis === 'thunderVisual')) {
+ctx.fillStyle = '#fde047';
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(b.x - b.r * 1.3, b.y - b.r * 0.4);
+ctx.lineTo(b.x - 2, b.y + 1);
+ctx.lineTo(b.x + 2, b.y - 2);
+ctx.lineTo(b.x + b.r * 1.35, b.y + b.r * 0.5);
+ctx.stroke();
+} else if (state.mods && state.mods.waterVisual && (!activeBallVis || activeBallVis === 'waterVisual')) {
+const wGrad = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 1, b.x, b.y, b.r * 1.15);
+wGrad.addColorStop(0, '#e0f2fe');
+wGrad.addColorStop(0.55, '#38bdf8');
+wGrad.addColorStop(1, '#0284c7');
+ctx.fillStyle = wGrad;
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.r * 1.08, 0, Math.PI * 2);
+ctx.fill();
+} else if (isMono) {
+ctx.fillStyle = '#f3f4f6';
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+ctx.fill();
+} else if (isSimple) {
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+ctx.fill();
+} else {
+const grad = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.12, b.x, b.y, b.r);
+grad.addColorStop(0, '#ffffff');
+grad.addColorStop(0.45, hasPierce ? '#fde047' : '#bae6fd');
+grad.addColorStop(1, hasPierce ? '#f59e0b' : '#0284c7');
+ctx.fillStyle = grad;
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+ctx.fill();
+}
+if (state.ballFlash > 0) {
+ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.9, state.ballFlash * 3)})`;
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
+}
+function drawBackground() {
+const isMono = Boolean(state.mods && state.mods.monochromeVisual);
+const isSimple = Boolean(state.mods && state.mods.simpleVisual);
+const isSeason = Boolean(state.mods && state.mods.seasonTheme && (!state.mods._bgVisualKeep || state.mods._bgVisualKeep === 'seasonTheme'));
+const palette = isSeason ? SEASON_PALETTES[state.seasonIndex] : null;
+const activeBgVis = (state.mods && state.mods._bgVisualKeep) || null;
+ctx.drawImage(_gridCanvas, 0, 0);
+if (palette) {
+ctx.fillStyle = palette.bg;
 ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-ctx.strokeStyle = pal.grid;
+ctx.strokeStyle = palette.grid;
 ctx.lineWidth = 1;
 ctx.beginPath();
 for (let x = 0; x < WORLD_W; x += 64) { ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); }
 for (let y = 0; y < WORLD_H; y += 64) { ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); }
 ctx.stroke();
-} else {
-ctx.drawImage(_gridCanvas, 0, 0);
 }
-if (state.mods && state.mods.heartbeatVisual) {
-for (const hb of state.heartbeats) {
+if (state.mods && state.mods.spaceVisual && (!activeBgVis || activeBgVis === 'spaceVisual')) {
+const sGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+sGrad.addColorStop(0, '#02040a');
+sGrad.addColorStop(0.6, '#070b1e');
+sGrad.addColorStop(1, '#120826');
+ctx.fillStyle = sGrad;
+ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+const stars = (state.randomEffectField && state.randomEffectField.spaceStars) || [];
+for (let s = 0; s < stars.length; s++) {
+const st = stars[s];
+const tw = 0.5 + 0.5 * Math.sin(st.phase);
+const flashBoost = st.flashTimer > 0 ? (st.flashTimer / 0.65) : 0;
+const alpha = Math.min(1, st.alpha * (0.4 + 0.6 * tw) + flashBoost * 0.75);
+const rad = st.r * (1 + flashBoost * 1.4);
+ctx.fillStyle = `rgba(224, 242, 254, ${alpha.toFixed(2)})`;
+ctx.beginPath();
+ctx.arc(st.x, st.y, rad, 0, Math.PI * 2);
+ctx.fill();
+if (flashBoost > 0.15) {
+ctx.strokeStyle = `rgba(186, 230, 253, ${(flashBoost * 0.85).toFixed(2)})`;
+ctx.lineWidth = 1.2;
+ctx.beginPath();
+ctx.moveTo(st.x - rad * 3.2, st.y);
+ctx.lineTo(st.x + rad * 3.2, st.y);
+ctx.moveTo(st.x, st.y - rad * 3.2);
+ctx.lineTo(st.x, st.y + rad * 3.2);
+ctx.stroke();
+}
+}
+}
+if (state.mods && state.mods.rainbowVisual && (!activeBgVis || activeBgVis === 'rainbowVisual')) {
 ctx.save();
-ctx.strokeStyle = '#ff2a5f';
-ctx.shadowColor = '#ff2a5f';
-ctx.shadowBlur = 16;
-ctx.lineWidth = 3.2;
-const segLen = 96;
+const cx = WORLD_W * 0.5;
+const cy = WORLD_H * 0.92;
+const bands = ['#ff3b5c', '#ff9f1c', '#ffe66d', '#2ec4b6', '#3a86ff', '#9b5de5'];
+bands.forEach((col, idx) => {
+ctx.strokeStyle = col;
+ctx.globalAlpha = 0.14;
+ctx.lineWidth = 14;
+ctx.beginPath();
+ctx.arc(cx, cy, 340 + idx * 14, Math.PI, 0, false);
+ctx.stroke();
+});
+ctx.restore();
+}
+const seasonName = palette ? palette.name : null;
+const showSpring = seasonName === 'SPRING' || (state.mods && state.mods.springVisual && (!activeBgVis || activeBgVis === 'springVisual'));
+const showSummer = seasonName === 'SUMMER' || (state.mods && state.mods.summerVisual && (!activeBgVis || activeBgVis === 'summerVisual'));
+const showAutumn = seasonName === 'AUTUMN' || (state.mods && state.mods.autumnVisual && (!activeBgVis || activeBgVis === 'autumnVisual'));
+const showWinter = seasonName === 'WINTER' || (state.mods && state.mods.winterVisual && (!activeBgVis || activeBgVis === 'winterVisual'));
+const showRainy = Boolean(state.mods && state.mods.rainyVisual && (!activeBgVis || activeBgVis === 'rainyVisual'));
+const showRainstorm = Boolean(state.mods && state.mods.rainstormVisual && (!activeBgVis || activeBgVis === 'rainstormVisual'));
+const showSnowy = Boolean(state.mods && state.mods.snowyVisual && (!activeBgVis || activeBgVis === 'snowyVisual'));
+const fieldItems = (state.randomEffectField && state.randomEffectField.items) || [];
+if (showSpring) {
+ctx.save();
+for (let i = 0; i < fieldItems.length; i++) {
+const it = fieldItems[i];
+const px = (it.x + WORLD_W) % WORLD_W;
+const py = (it.y + WORLD_H) % WORLD_H;
+ctx.save();
+ctx.translate(px, py);
+ctx.rotate(it.rot);
+ctx.fillStyle = isMono ? `rgba(229,231,235,${(it.alpha * 0.7).toFixed(2)})` : `rgba(249,168,212,${(it.alpha * 0.85).toFixed(2)})`;
+ctx.beginPath();
+ctx.ellipse(0, 0, it.size * 1.15, it.size * 0.62, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+ctx.restore();
+}
+if (showSummer) {
+ctx.save();
+for (let i = 0; i < fieldItems.length; i++) {
+const it = fieldItems[i];
+const px = (it.x + WORLD_W) % WORLD_W;
+const py = (it.y + WORLD_H) % WORLD_H;
+ctx.save();
+ctx.translate(px, py);
+ctx.rotate(it.rot);
+if (it.kind === 'alt') {
+ctx.fillStyle = isMono ? `rgba(209,213,219,${(it.alpha * 0.7).toFixed(2)})` : `rgba(74,222,128,${(it.alpha * 0.8).toFixed(2)})`;
+ctx.beginPath();
+ctx.ellipse(0, 0, it.size * 1.1, it.size * 0.55, 0, 0, Math.PI * 2);
+ctx.fill();
+} else {
+const rad = it.size * 0.9;
+ctx.fillStyle = isMono ? `rgba(243,244,246,${(it.alpha * 0.75).toFixed(2)})` : `rgba(250,204,21,${(it.alpha * 0.85).toFixed(2)})`;
+for (let p = 0; p < 8; p++) {
+const a = (p * Math.PI) / 4;
+ctx.beginPath();
+ctx.arc(Math.cos(a) * rad * 0.65, Math.sin(a) * rad * 0.65, rad * 0.35, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.fillStyle = isMono ? '#4b5563' : '#78350f';
+ctx.beginPath();
+ctx.arc(0, 0, rad * 0.38, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
+}
+ctx.restore();
+}
+if (showAutumn) {
+ctx.save();
+for (let i = 0; i < fieldItems.length; i++) {
+const it = fieldItems[i];
+const px = (it.x + WORLD_W) % WORLD_W;
+const py = (it.y + WORLD_H) % WORLD_H;
+ctx.save();
+ctx.translate(px, py);
+ctx.rotate(it.rot);
+ctx.fillStyle = isMono ? `rgba(209,213,219,${(it.alpha * 0.75).toFixed(2)})` : (it.kind === 'alt' ? `rgba(251,146,60,${(it.alpha * 0.85).toFixed(2)})` : `rgba(234,179,8,${(it.alpha * 0.85).toFixed(2)})`);
+ctx.beginPath();
+ctx.moveTo(0, -it.size);
+ctx.lineTo(it.size * 0.8, 0);
+ctx.lineTo(0, it.size);
+ctx.lineTo(-it.size * 0.8, 0);
+ctx.closePath();
+ctx.fill();
+ctx.restore();
+}
+ctx.restore();
+}
+if (showWinter) {
+ctx.save();
+ctx.fillStyle = isMono ? 'rgba(229,231,235,0.22)' : 'rgba(224,242,254,0.22)';
+ctx.beginPath();
+ctx.arc(130, WORLD_H - 36, 26, 0, Math.PI * 2);
+ctx.arc(130, WORLD_H - 70, 18, 0, Math.PI * 2);
+ctx.fill();
+ctx.beginPath();
+ctx.arc(WORLD_W - 140, WORLD_H - 24, 54, Math.PI, 0, false);
+ctx.fill();
+for (let i = 0; i < fieldItems.length; i++) {
+const it = fieldItems[i];
+const px = (it.x + WORLD_W) % WORLD_W;
+const py = (it.y + WORLD_H) % WORLD_H;
+ctx.fillStyle = `rgba(248,250,252,${(it.alpha * 0.8).toFixed(2)})`;
+ctx.beginPath();
+ctx.arc(px, py, it.size * 0.55, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
+}
+if (showRainy) {
+ctx.save();
+ctx.strokeStyle = isMono ? 'rgba(209,213,219,0.35)' : 'rgba(125,211,252,0.36)';
+ctx.lineWidth = 1.5;
+for (let i = 0; i < fieldItems.length; i++) {
+const it = fieldItems[i];
+const px = (it.x + WORLD_W) % WORLD_W;
+const py = (it.y + WORLD_H) % WORLD_H;
+const len = 10 + it.size * 2.2;
+ctx.beginPath();
+ctx.moveTo(px, py);
+ctx.lineTo(px - 3, py + len);
+ctx.stroke();
+}
+ctx.restore();
+}
+if (showRainstorm) {
+ctx.save();
+ctx.strokeStyle = isMono ? 'rgba(229,231,235,0.48)' : 'rgba(186,230,253,0.48)';
+ctx.lineWidth = 2;
+for (let i = 0; i < fieldItems.length; i++) {
+const it = fieldItems[i];
+const px = (it.x + WORLD_W) % WORLD_W;
+const py = (it.y + WORLD_H) % WORLD_H;
+const len = 16 + it.size * 3.2;
+ctx.beginPath();
+ctx.moveTo(px, py);
+ctx.lineTo(px - len * 0.55, py + len);
+ctx.stroke();
+}
+ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+ctx.restore();
+}
+if (showSnowy) {
+ctx.save();
+for (let i = 0; i < fieldItems.length; i++) {
+const it = fieldItems[i];
+const px = (it.x + WORLD_W) % WORLD_W;
+const py = (it.y + WORLD_H) % WORLD_H;
+ctx.fillStyle = `rgba(255,255,255,${(it.alpha * 0.85).toFixed(2)})`;
+ctx.beginPath();
+ctx.arc(px, py, it.size * 0.6, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
+}
+if (!isSimple && state.mods && state.mods.heartbeatVisual && (!activeBgVis || activeBgVis === 'heartbeatVisual')) {
+ctx.save();
+for (let i = 0; i < state.heartbeats.length; i++) {
+const hb = state.heartbeats[i];
+ctx.strokeStyle = isMono ? 'rgba(229, 231, 235, 0.85)' : 'rgba(244, 63, 94, 0.88)';
+ctx.lineWidth = 2.6;
 ctx.beginPath();
 if (hb.horizontal) {
-const startX = hb.pos - hb.dir * segLen;
-for (let s = 0; s <= 12; s++) {
-const t = s / 12;
-const px = startX + (hb.pos - startX) * t;
-const spike = (s === 5 ? -18 : (s === 6 ? 22 : (s === 7 ? -10 : 0))) * Math.sin(hb.pulsePhase);
-const py = hb.fixed + spike;
-if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+const segLen = 96;
+const steps = 16;
+for (let s = 0; s <= steps; s++) {
+const t = s / steps;
+const sx = hb.pos - hb.dir * t * segLen;
+const spike = Math.exp(-Math.pow((t - 0.5) * 7, 2)) * Math.sin(hb.pulsePhase) * 22;
+const sy = hb.fixed + spike;
+if (s === 0) ctx.moveTo(sx, sy);
+else ctx.lineTo(sx, sy);
 }
 } else {
-const startY = hb.pos - hb.dir * segLen;
-for (let s = 0; s <= 12; s++) {
-const t = s / 12;
-const py = startY + (hb.pos - startY) * t;
-const spike = (s === 5 ? -18 : (s === 6 ? 22 : (s === 7 ? -10 : 0))) * Math.sin(hb.pulsePhase);
-const px = hb.fixed + spike;
-if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+const segLen = 96;
+const steps = 16;
+for (let s = 0; s <= steps; s++) {
+const t = s / steps;
+const sy = hb.pos - hb.dir * t * segLen;
+const spike = Math.exp(-Math.pow((t - 0.5) * 7, 2)) * Math.sin(hb.pulsePhase) * 22;
+const sx = hb.fixed + spike;
+if (s === 0) ctx.moveTo(sx, sy);
+else ctx.lineTo(sx, sy);
 }
 }
 ctx.stroke();
-ctx.restore();
 }
-}
-for (const blk of state.blocks) {
-if (!blk.alive) continue;
-if (blk.isSand) {
-ctx.save();
-const dots = 12;
-for (let d = 0; d < dots; d++) {
-const px = blk.x + ((d * 17 + state.elapsedSec * 40) % Math.max(4, blk.w));
-const py = blk.y + ((d * 13 + Math.sin(state.elapsedSec * 9 + d) * 4) % Math.max(4, blk.h));
-ctx.fillStyle = d % 2 === 0 ? '#fde047' : '#ca8a04';
-ctx.fillRect(px, py, 3, 3);
-}
-ctx.restore();
-} else if (state.mods && state.mods.errorMode) {
-ctx.save();
-const jx = (Math.random() - 0.5) * 14;
-const jy = (Math.random() - 0.5) * 8;
-const colsErr = ['#ef4444', '#22d3ee', '#facc15', '#f8fafc', '#a855f7'];
-ctx.fillStyle = colsErr[Math.floor(Math.random() * colsErr.length)];
-ctx.globalAlpha = 0.72;
-ctx.fillRect(blk.x + jx, blk.y + jy, blk.w, blk.h);
-ctx.fillStyle = colsErr[Math.floor(Math.random() * colsErr.length)];
-ctx.globalAlpha = 0.55;
-ctx.fillRect(blk.x - jx * 0.6, blk.y + blk.h * 0.35, blk.w, Math.max(2, blk.h * 0.35));
-ctx.restore();
-} else {
-drawBlock3D(blk);
-}
-}
-const p = state.paddle;
-const drawH = (state.mods && state.mods.laserVisual) ? Math.max(10, Math.round(p.h * 0.65)) : p.h;
-const drawY = p.y + (p.h - drawH) / 2;
-if (state.mods && state.mods.laserVisual) {
-for (const lt of state.laserTrail) {
-ctx.save();
-ctx.globalAlpha = Math.max(0, lt.life / lt.maxLife) * 0.75;
-ctx.strokeStyle = '#67e8f9';
-ctx.shadowColor = '#38bdf8';
-ctx.shadowBlur = 14;
-ctx.lineWidth = 4;
-ctx.beginPath();
-ctx.moveTo(lt.x1, drawY + drawH / 2);
-ctx.lineTo(lt.x2, drawY + drawH / 2);
-ctx.stroke();
-ctx.restore();
-}
-}
-const isPaddleHidden = Boolean(state.mods && state.mods.illusionMode && state.paddleInvisibleTimer > 0);
-ctx.save();
-if (isPaddleHidden) {
-ctx.globalAlpha = 0.04;
-}
-if (state.mods && state.mods.simpleVisual) {
-ctx.shadowBlur = 0;
-ctx.fillStyle = '#38bdf8';
-ctx.fillRect(p.x, drawY, p.w, drawH);
-} else if (state.mods && state.mods.metallicVisual) {
-const mg = ctx.createLinearGradient(p.x, drawY, p.x, drawY + drawH);
-mg.addColorStop(0, '#f8fafc');
-mg.addColorStop(0.25, '#94a3b8');
-mg.addColorStop(0.5, '#ffffff');
-mg.addColorStop(0.75, '#475569');
-mg.addColorStop(1, '#cbd5e1');
-ctx.fillStyle = mg;
-ctx.shadowColor = state.paddleFlash > 0 ? '#ffffff' : '#e2e8f0';
-ctx.shadowBlur = state.paddleFlash > 0 ? 24 : 14;
-ctx.fillRect(p.x, drawY, p.w, drawH);
-ctx.strokeStyle = '#ffffff';
-ctx.lineWidth = 1.5;
-ctx.strokeRect(p.x + 1, drawY + 1, p.w - 2, drawH - 2);
-} else if (state.mods && state.mods.laserVisual) {
-const pulse = 0.75 + 0.25 * Math.sin(state.elapsedSec * 18);
-const lg = ctx.createLinearGradient(p.x, drawY, p.x + p.w, drawY);
-lg.addColorStop(0, '#22d3ee');
-lg.addColorStop(0.5, '#ffffff');
-lg.addColorStop(1, '#38bdf8');
-ctx.fillStyle = lg;
-ctx.shadowColor = '#22d3ee';
-ctx.shadowBlur = 18 * pulse;
-ctx.fillRect(p.x, drawY, p.w, drawH);
-} else {
-const pg = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y);
-pg.addColorStop(0, 'rgba(56,189,248,0.35)');
-pg.addColorStop(0.5, state.paddleFlash > 0 ? '#ffffff' : '#67e8f9');
-pg.addColorStop(1, 'rgba(56,189,248,0.35)');
-ctx.fillStyle = pg;
-ctx.shadowColor = state.paddleFlash > 0 ? '#ffffff' : '#38bdf8';
-ctx.shadowBlur = (state.difficulty === 'DEVIL' || state.difficulty === 'NORMAL') ? 0 : (state.paddleFlash > 0 ? 14 : 7);
-ctx.fillRect(p.x, p.y, p.w, p.h);
-}
-ctx.restore();
-for (const sp of state.metalSparks) {
-ctx.save();
-ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
-ctx.strokeStyle = '#f8fafc';
-ctx.shadowColor = '#e2e8f0';
-ctx.shadowBlur = 10;
-ctx.lineWidth = 2.2;
-ctx.beginPath();
-ctx.moveTo(sp.x, sp.y);
-ctx.lineTo(sp.x - sp.vx * 0.03, sp.y - sp.vy * 0.03);
-ctx.stroke();
-ctx.restore();
-}
-const speedRatio = Math.min(1, Math.max(0, (state.ball.speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED)));
-for (let i = 0; i < state.trail.length; i++) {
-const t = state.trail[i];
-const r = (i + 1) / state.trail.length;
-ctx.save();
-if (state.mods && state.mods.fireVisual) {
-const flicker = Math.sin(i * 1.4 + state.elapsedSec * 28) * (4 + speedRatio * 7);
-ctx.beginPath();
-ctx.arc(t.x + flicker * 0.4, t.y - (state.trail.length - i) * (1.2 + speedRatio * 2.2), state.ball.r * (0.25 + 0.65 * r), 0, Math.PI * 2);
-ctx.fillStyle = r > 0.6 ? `rgba(251, 146, 60, ${0.25 + r * 0.45})` : `rgba(239, 68, 68, ${0.15 + r * 0.35})`;
-ctx.fill();
-} else if (state.mods && state.mods.thunderVisual) {
-const zig = ((i % 2 === 0 ? 1 : -1) * (5 + speedRatio * 10));
-ctx.beginPath();
-ctx.moveTo(t.x + zig, t.y - state.ball.r * 0.5);
-ctx.lineTo(t.x - zig, t.y + state.ball.r * 0.5);
-ctx.strokeStyle = `rgba(250, 204, 21, ${0.2 + r * 0.65})`;
-ctx.lineWidth = 2 + r * (2.5 + speedRatio * 2.5);
-ctx.stroke();
-} else if (state.mods && state.mods.waterVisual) {
-const wave = Math.sin(i * 0.9 + state.elapsedSec * 16) * (3 + speedRatio * 6);
-ctx.beginPath();
-ctx.ellipse(t.x + wave, t.y, state.ball.r * (0.35 + 0.55 * r), state.ball.r * (0.28 + 0.42 * r), 0, 0, Math.PI * 2);
-ctx.fillStyle = `rgba(34, 211, 238, ${0.12 + r * 0.35})`;
-ctx.fill();
-} else {
-ctx.beginPath();
-ctx.arc(t.x, t.y, state.ball.r * (0.4 + 0.5 * r), 0, Math.PI * 2);
-ctx.fillStyle = `rgba(56, 189, 248, ${0.06 + r * 0.22})`;
-ctx.fill();
-}
-ctx.restore();
-}
-const noBallDraw = Boolean(state.mods && (state.mods.gravityMode || state.mods.breakingMode || state.mods.shootMode));
-if (state.mods && state.mods.shootMode) {
-for (const blt of state.bullets) {
-ctx.save();
-ctx.beginPath(); ctx.arc(blt.x, blt.y, 10 + 2, 0, Math.PI * 2);
-ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
-ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 7;
-ctx.fill();
-ctx.beginPath(); ctx.arc(blt.x, blt.y, 10 * 0.72, 0, Math.PI * 2);
-ctx.fillStyle = '#ffffff'; ctx.fill();
-ctx.restore();
-}
-}
-const b = state.ball;
-const isBallHidden = noBallDraw || Boolean(state.mods && state.mods.illusionMode && state.ballInvisibleTimer > 0);
-ctx.save();
-if (isBallHidden) {
-} else if (state.mods && state.mods.simpleVisual) {
-ctx.shadowBlur = 0;
-ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-ctx.fillStyle = '#ffffff'; ctx.fill();
-} else if (state.mods && state.mods.fireVisual) {
-ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 4 + speedRatio * 3, 0, Math.PI * 2);
-ctx.fillStyle = 'rgba(249, 115, 22, 0.55)';
-ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 20 + speedRatio * 10;
-ctx.fill();
-ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.75, 0, Math.PI * 2);
-ctx.fillStyle = '#fef08a'; ctx.fill();
-} else if (state.mods && state.mods.thunderVisual) {
-ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2);
-ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
-ctx.shadowColor = '#facc15'; ctx.shadowBlur = 22;
-ctx.fill();
-ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.72, 0, Math.PI * 2);
-ctx.fillStyle = '#ffffff'; ctx.fill();
-} else if (state.mods && state.mods.waterVisual) {
-ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2);
-ctx.fillStyle = 'rgba(14, 165, 233, 0.5)';
-ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 18;
-ctx.fill();
-ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.72, 0, Math.PI * 2);
-ctx.fillStyle = '#e0f2fe'; ctx.fill();
-} else {
-ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 2, 0, Math.PI * 2);
-ctx.fillStyle = state.ballFlash > 0 ? 'rgba(255,255,255,0.65)' : 'rgba(56, 189, 248, 0.35)';
-ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = (state.difficulty === 'DEVIL' || state.difficulty === 'NORMAL') ? 0 : (state.ballFlash > 0 ? 14 : 7);
-ctx.fill();
-ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.72, 0, Math.PI * 2);
-ctx.fillStyle = '#ffffff'; ctx.fill();
-}
-ctx.restore();
-for (const pt of state.particles) {
-ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-ctx.fillStyle = pt.color;
-ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
-}
-for (const fs of state.fallingSandBlocks) {
-ctx.save();
-ctx.fillStyle = '#facc15';
-ctx.fillRect(fs.x - fs.w / 2, fs.y - fs.h / 2, fs.w, fs.h);
-ctx.fillStyle = '#fef08a';
-ctx.fillRect(fs.x - fs.w / 4, fs.y - fs.h / 4, fs.w / 2, fs.h / 2);
-ctx.restore();
-}
-for (const sp of state.sandParticles) {
-ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
-ctx.fillStyle = sp.color;
-ctx.fillRect(sp.x - sp.size / 2, sp.y - sp.size / 2, sp.size, sp.size);
-}
-ctx.globalAlpha = 1;
-if (state.mods && state.mods.errorMode) {
-ctx.save();
-for (let g = 0; g < 6; g++) {
-const gy = Math.random() * WORLD_H;
-const gh = 4 + Math.random() * 14;
-const gx = (Math.random() - 0.5) * 36;
-ctx.fillStyle = g % 2 === 0 ? 'rgba(103, 232, 249, 0.14)' : 'rgba(248, 250, 252, 0.12)';
-ctx.fillRect(gx, gy, WORLD_W, gh);
-}
-state.errorTeleportTimer -= 0.016;
-if (state.errorTeleportTimer <= 0 && state.missCooldownRealSec <= 0 && state.ball.vy < 0) {
-state.errorTeleportTimer = 2.4 + Math.random() * 2.2;
-state.ball.x = 80 + Math.random() * (WORLD_W - 160);
-state.ball.y = 140 + Math.random() * (WORLD_H - 320);
-}
-ctx.restore();
-}
-if (state.jgFeedback.timer > 0) {
-ctx.save();
-ctx.globalAlpha = Math.min(1, state.jgFeedback.timer / 0.25);
-ctx.font = '800 32px sans-serif';
-ctx.fillStyle = state.jgFeedback.color;
-ctx.shadowColor = state.jgFeedback.color;
-ctx.shadowBlur = 14;
-ctx.fillText(state.jgFeedback.text, 28, WORLD_H - 28);
 ctx.restore();
 }
 if (state.difficulty === 'HARD') {
@@ -5283,19 +5997,88 @@ ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 ctx.fillStyle = _devilFogGrad;
 ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 if (state.devilBlackoutActiveTimer > 0) {
-const alpha = Math.min(1, state.devilBlackoutActiveTimer / 0.18);
-ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.96, alpha)})`;
+ctx.fillStyle = 'rgba(2, 6, 23, 0.94)';
 ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 }
 }
-if (state.mods && state.mods.monochromeVisual) {
+}
+function render() {
+drawBackground();
+for (let i = 0; i < state.blocks.length; i++) {
+const blk = state.blocks[i];
+if (blk.alive) drawBlock3D(blk);
+}
+drawPaddle3D();
+drawBall3D();
+if (state.mods && state.mods.shootMode && state.bullets.length > 0) {
+for (let i = 0; i < state.bullets.length; i++) {
+const blt = state.bullets[i];
 ctx.save();
-ctx.globalCompositeOperation = 'saturation';
-ctx.fillStyle = '#000000';
+ctx.fillStyle = '#fde047';
+ctx.beginPath();
+ctx.arc(blt.x, blt.y, blt.r, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+}
+for (let i = 0; i < state.fallingSandBlocks.length; i++) {
+const fs = state.fallingSandBlocks[i];
+ctx.save();
+ctx.fillStyle = '#facc15';
+ctx.fillRect(fs.x, fs.y, fs.w, fs.h);
+ctx.strokeStyle = '#fef08a';
+ctx.lineWidth = 1;
+ctx.strokeRect(fs.x, fs.y, fs.w, fs.h);
+ctx.restore();
+}
+for (let i = 0; i < state.sandParticles.length; i++) {
+const sp = state.sandParticles[i];
+ctx.save();
+ctx.globalAlpha = Math.max(0, Math.min(1, sp.life / sp.maxLife));
+ctx.fillStyle = sp.color;
+ctx.fillRect(sp.x, sp.y, sp.size, sp.size);
+ctx.restore();
+}
+for (let i = 0; i < state.metalSparks.length; i++) {
+const sp = state.metalSparks[i];
+const ratio = Math.max(0, sp.life / sp.maxLife);
+ctx.save();
+ctx.globalAlpha = ratio;
+ctx.strokeStyle = ratio > 0.5 ? '#ff5722' : '#ff9800';
+ctx.lineWidth = 2.2;
+ctx.beginPath();
+ctx.moveTo(sp.x, sp.y);
+ctx.lineTo(sp.x - sp.vx * 0.03, sp.y - sp.vy * 0.03);
+ctx.stroke();
+ctx.restore();
+}
+for (let i = 0; i < state.particles.length; i++) {
+const pt = state.particles[i];
+ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+ctx.fillStyle = pt.color;
+ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+}
+ctx.globalAlpha = 1;
+if (state.mods && state.mods.fartVisual) {
+const activeBgVis = state.mods._bgVisualKeep || null;
+if (!activeBgVis || activeBgVis === 'fartVisual') {
+ctx.save();
+const fGrad = ctx.createRadialGradient(WORLD_W * 0.5, WORLD_H * 0.55, 60, WORLD_W * 0.5, WORLD_H * 0.55, WORLD_W * 0.65);
+fGrad.addColorStop(0, 'rgba(190, 242, 100, 0.14)');
+fGrad.addColorStop(0.55, 'rgba(163, 230, 53, 0.22)');
+fGrad.addColorStop(1, 'rgba(132, 204, 22, 0.08)');
+ctx.fillStyle = fGrad;
 ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-ctx.globalCompositeOperation = 'source-over';
-ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
-ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+ctx.restore();
+}
+}
+if (state.jgFeedback.timer > 0 && state.jgFeedback.text) {
+ctx.save();
+ctx.globalAlpha = Math.min(1, state.jgFeedback.timer / 0.25);
+ctx.font = '900 28px sans-serif';
+ctx.textAlign = 'center';
+ctx.fillStyle = state.jgFeedback.color;
+ctx.fillText(state.jgFeedback.text, state.paddle.x + state.paddle.w / 2, state.paddle.y - 22);
 ctx.restore();
 }
 if (state.dreamShakeTimer > 0) {
@@ -5303,386 +6086,784 @@ ctx.restore();
 }
 }
 function loop(ts) {
-const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+if (!state.playing || state.cleared) return;
+if (!state.lastTs) state.lastTs = ts;
+const rawDt = Math.min(0.05, Math.max(0.001, (ts - state.lastTs) / 1000));
 state.lastTs = ts;
-step(dt);
-draw();
-if (state.playing && !state.cleared) state.rafId = requestAnimationFrame(loop);
+step(rawDt);
+render();
+if (state.playing && !state.cleared) {
+state.rafId = requestAnimationFrame(loop);
 }
-const comboOverlayEl = document.getElementById('comboIntroOverlay');
-const comboNeonTitleEl = document.getElementById('comboNeonTitle');
-const comboCountdownTextEl = document.getElementById('comboCountdownText');
-let comboIntroRunning = false;
-function waitMs(ms) {
-return new Promise((resolve) => setTimeout(resolve, ms));
 }
-function startGameplayLoopNow({ rensen, startDiff, seedVal, customModOpts = null }) {
+function startGameLoop() {
+if (state.rafId) cancelAnimationFrame(state.rafId);
+state.lastTs = 0;
+render();
+updateHUD();
+state.rafId = requestAnimationFrame(loop);
+}
+function runComboIntroAndStart(comboInfo, onComplete) {
+const overlay = document.getElementById('comboIntroOverlay');
+const titleEl = document.getElementById('comboNeonTitle');
+const cdEl = document.getElementById('comboCountdownText');
+if (!overlay || !titleEl || !cdEl) {
+onComplete();
+return;
+}
+state.playing = false;
+if (state.rafId) cancelAnimationFrame(state.rafId);
+titleEl.textContent = comboInfo.displayName.toUpperCase();
+titleEl.classList.remove('visible');
+cdEl.textContent = '';
+overlay.classList.remove('blackout-flicker', 'tv-glitch');
+overlay.classList.add('active');
+void overlay.offsetWidth;
+overlay.classList.add('blackout-flicker');
+setTimeout(() => {
+overlay.classList.add('tv-glitch');
+titleEl.classList.add('visible');
+}, 650);
+setTimeout(() => {
+cdEl.textContent = '3';
+}, 1350);
+setTimeout(() => {
+cdEl.textContent = '2';
+}, 2350);
+setTimeout(() => {
+cdEl.textContent = '1';
+}, 3350);
+setTimeout(() => {
+cdEl.textContent = 'START!';
+}, 4350);
+setTimeout(() => {
+overlay.classList.remove('active', 'blackout-flicker', 'tv-glitch');
+titleEl.classList.remove('visible');
+cdEl.textContent = '';
+onComplete();
+}, 4850);
+}
+function beginSession({ rensen, startDiff, seedVal, customModOpts = null }) {
+ui.resultOverlay.classList.remove('show');
 state.rensenMode = Boolean(rensen);
-state.rensenIndex = state.rensenMode ? 0 : RENSEN_ORDER.indexOf(startDiff);
-if (state.rensenIndex < 0) state.rensenIndex = 0;
-state.gameSpeedMult = menuState.speedMult;
+state.rensenIndex = 0;
+state.gameSpeedMult = Number(menuState.speedMult || 1.0);
 state.elapsedSec = 0;
 state.missCount = 0;
 state.combo = 0;
 state.maxCombo = 0;
-state.maxSpeedMult = menuState.speedMult;
-state.missCooldownRealSec = 0;
-state.cleared = false;
-state.playing = true;
+state.maxSpeedMult = state.gameSpeedMult;
+state.pendingBombs = [];
+state.particles = [];
+state.trail = [];
+state.keys.left = false;
+state.keys.right = false;
 state.jgFeedback = { text: '', color: '#67e8f9', timer: 0 };
-const firstDiff = state.rensenMode ? RENSEN_ORDER[0] : startDiff;
-setupStageForDifficulty(firstDiff, seedVal, customModOpts);
-ui.resultOverlay.classList.remove('show');
+state.paddleFlash = 0;
+state.ballFlash = 0;
+setupStageForDifficulty(startDiff, seedVal, customModOpts);
+activateForcedLandscape();
 showScreen('game');
-updateHUD();
-state.lastTs = performance.now();
-if (state.rafId) cancelAnimationFrame(state.rafId);
-state.rafId = requestAnimationFrame(loop);
-}
-async function playComboIntroAndStart({ rensen, startDiff, displayName, comboKey }) {
-if (comboIntroRunning) return;
-comboIntroRunning = true;
-if (!menuState.seedLocked) {
-ui.seedInput.value = displayName;
-}
-comboNeonTitleEl.textContent = displayName;
-comboNeonTitleEl.classList.remove('visible');
-comboCountdownTextEl.textContent = '';
-comboOverlayEl.classList.remove('tv-glitch', 'blackout-flicker');
-comboOverlayEl.classList.add('active');
-void comboOverlayEl.offsetWidth;
-comboOverlayEl.classList.add('blackout-flicker');
-await waitMs(650);
-comboOverlayEl.classList.remove('blackout-flicker');
-comboOverlayEl.style.opacity = '1';
-comboOverlayEl.style.background = '#000000';
-comboOverlayEl.classList.add('tv-glitch');
-void comboNeonTitleEl.offsetWidth;
-comboNeonTitleEl.classList.add('visible');
-await waitMs(850);
-comboOverlayEl.classList.remove('tv-glitch');
-await waitMs(1000);
-comboCountdownTextEl.textContent = 'Ready';
-await waitMs(650);
-comboCountdownTextEl.textContent = 'Go!!';
-startGameplayLoopNow({
-rensen,
-startDiff,
-seedVal: comboKey
-});
-await waitMs(180);
-comboOverlayEl.classList.remove('active');
-comboOverlayEl.style.opacity = '';
-comboOverlayEl.style.background = '';
-comboNeonTitleEl.classList.remove('visible');
-comboCountdownTextEl.textContent = '';
-comboIntroRunning = false;
-}
-function beginSession({ rensen, startDiff, seedVal, customModOpts = null }) {
-startGameplayLoopNow({ rensen, startDiff, seedVal, customModOpts });
+startGameLoop();
 }
 ui.startBreakoutBtn.addEventListener('click', () => {
-if (comboIntroRunning) return;
-if (selectedSecretSeeds.size > 0) {
-const pickedList = Array.from(selectedSecretSeeds);
-const comboRes = resolveComboSeedFromSelection(pickedList);
+const rawSeedText = ui.seedInput.value.trim();
+const comboParts = rawSeedText.includes('+') ? rawSeedText.split('+').map(s => s.trim()).filter(Boolean) : null;
+if (comboParts && comboParts.length >= 2) {
+const allValidSingles = comboParts.every(part => {
+const low = part.toLowerCase();
+return DIRECT_TYPED_SECRET_SEEDS.has(low === 'π' ? 'pi' : low);
+});
+if (!allValidSingles) {
+triggerStartError('複合シードの指定が正しくありません。');
+return;
+}
 clearSeedError();
+const comboRes = resolveComboSeedFromSelection(comboParts);
+const joinedKey = comboParts.map(normalizeSingleSeedKey).join('+');
+const launchNow = () => beginSession({
+rensen: menuState.rensenOn,
+startDiff: menuState.rensenOn ? 'NORMAL' : menuState.selectedDifficulty,
+seedVal: comboRes.matched ? comboRes.comboKey : joinedKey,
+customModOpts: comboRes.matched ? null : { randomMixSeeds: comboParts }
+});
 if (comboRes.matched) {
-playComboIntroAndStart({
-rensen: menuState.rensenOn,
-startDiff: menuState.selectedDifficulty,
-displayName: comboRes.displayName,
-comboKey: comboRes.comboKey
-});
+runComboIntroAndStart(comboRes, launchNow);
+} else {
+launchNow();
+}
 return;
 }
-const fallbackLabel = pickedList.join('+');
-beginSession({
-rensen: menuState.rensenOn,
-startDiff: menuState.selectedDifficulty,
-seedVal: fallbackLabel,
-customModOpts: { randomMixSeeds: pickedList }
-});
-return;
-}
-const rawSeed = menuState.seedLocked ? String(menuState.lockedSeedValue) : ui.seedInput.value;
-const parsed = parseValidSeed(rawSeed);
-if (parsed === null) {
-triggerStartError('シード値は 1 〜 1000000 の整数で入力してください。');
+const parsedSeed = menuState.seedLocked ? menuState.lockedSeedValue : parseValidSeed(ui.seedInput.value);
+if (parsedSeed === null) {
+triggerStartError('1〜1000000の整数、または隠しシードを入力してください。');
 return;
 }
 clearSeedError();
-if (menuState.seedLocked) {
-menuState.lockedSeedValue = parsed;
-}
 beginSession({
 rensen: menuState.rensenOn,
-startDiff: menuState.selectedDifficulty,
-seedVal: parsed
+startDiff: menuState.rensenOn ? 'NORMAL' : menuState.selectedDifficulty,
+seedVal: parsedSeed
 });
 });
-function stopGameToMenu() {
+ui.exitGameBtn.addEventListener('click', () => {
 state.playing = false;
 stopSecretAudio();
 if (state.rafId) cancelAnimationFrame(state.rafId);
 ui.resultOverlay.classList.remove('show');
 showScreen('menu');
-}
-ui.exitGameBtn.addEventListener('click', stopGameToMenu);
-function clientXToWorld(clientX, clientY) {
-const rect = canvas.getBoundingClientRect();
-if (document.body.classList.contains('css-rotated-landscape')) {
-return ((clientY - rect.top) / rect.height) * WORLD_W;
-}
-return ((clientX - rect.left) / rect.width) * WORLD_W;
-}
-canvas.addEventListener('pointermove', (e) => {
-if (!state.playing || state.missCooldownRealSec > 0) return;
-const wx = clientXToWorld(e.clientX, e.clientY);
-state.paddle.x = Math.max(0, Math.min(WORLD_W - state.paddle.w, wx - state.paddle.w / 2));
 });
-canvas.addEventListener('pointerdown', (e) => {
-if (!state.playing || state.missCooldownRealSec > 0) return;
-if (e.pointerType === 'mouse') attemptJustGuard();
-else {
-const wx = clientXToWorld(e.clientX, e.clientY);
-state.paddle.x = Math.max(0, Math.min(WORLD_W - state.paddle.w, wx - state.paddle.w / 2));
+function matchesConfiguredCode(e, primaryCode, altCode = null) {
+if (e.code && (e.code === primaryCode || (altCode && e.code === altCode))) return true;
+if (primaryCode === 'ShiftLeft' || primaryCode === 'ShiftRight') {
+return e.key === 'Shift';
 }
-});
-canvas.addEventListener('pointerup', (e) => {
-if (state.playing && state.missCooldownRealSec <= 0 && e.pointerType === 'touch') attemptJustGuard();
-});
-const pressedCodes = new Set();
-function matchesDashCode(code) {
-const target = controlSettings.dashKey || 'ShiftLeft';
-if (target === 'ShiftLeft' || target === 'ShiftRight' || target === 'Shift') {
-return code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Shift';
+if (primaryCode === 'Space') {
+return e.code === 'Space' || e.key === ' ';
 }
-return code === target;
+return false;
 }
+let heldDashKeys = new Set();
 function isDashPressed() {
-const target = controlSettings.dashKey || 'ShiftLeft';
-if (target === 'ShiftLeft' || target === 'ShiftRight' || target === 'Shift') {
-return pressedCodes.has('ShiftLeft') || pressedCodes.has('ShiftRight') || pressedCodes.has('Shift');
-}
-return pressedCodes.has(target);
+return heldDashKeys.size > 0;
 }
 window.addEventListener('keydown', (e) => {
+const activeTag = document.activeElement && document.activeElement.tagName;
+const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
 if (listeningControlField) {
 e.preventDefault();
-const chosen = e.code;
-controlSettings[listeningControlField] = chosen;
-saveControls(controlSettings);
-listeningControlField = null;
-if (ui.infoModal.classList.contains('show') && typeof refreshSettingsModalUI === 'function') {
-refreshSettingsModalUI();
-}
+e.stopPropagation();
+if (e.code === 'Escape') {
+stopListeningControlKey();
 return;
 }
-pressedCodes.add(e.code);
-const isLeft = e.code === controlSettings.moveLeftKey || e.code === controlSettings.altLeftKey || e.code === 'ArrowLeft' || e.code === 'KeyA';
-const isRight = e.code === controlSettings.moveRightKey || e.code === controlSettings.altRightKey || e.code === 'ArrowRight' || e.code === 'KeyD';
-const isJg = e.code === controlSettings.jgKey || e.code === 'Space' || e.code === 'KeyW';
-if (isLeft) state.keys.left = true;
-if (isRight) state.keys.right = true;
-if (isJg && !e.repeat && state.playing && state.missCooldownRealSec <= 0) {
+controlSettings[listeningControlField] = e.code || e.key;
+saveControls(controlSettings);
+stopListeningControlKey();
+return;
+}
+if (isTyping) return;
+if (matchesConfiguredCode(e, controlSettings.dashKey)) {
+heldDashKeys.add(e.code || e.key || 'dash');
+}
+if (!state.playing || state.cleared) return;
+if (matchesConfiguredCode(e, controlSettings.moveLeftKey, controlSettings.altLeftKey)) {
 e.preventDefault();
-attemptJustGuard();
+state.keys.left = true;
+} else if (matchesConfiguredCode(e, controlSettings.moveRightKey, controlSettings.altRightKey)) {
+e.preventDefault();
+state.keys.right = true;
+} else if (matchesConfiguredCode(e, controlSettings.jgKey)) {
+e.preventDefault();
+if (!e.repeat) attemptJustGuard();
 }
 });
 window.addEventListener('keyup', (e) => {
-pressedCodes.delete(e.code);
-const isLeft = e.code === controlSettings.moveLeftKey || e.code === controlSettings.altLeftKey || e.code === 'ArrowLeft' || e.code === 'KeyA';
-const isRight = e.code === controlSettings.moveRightKey || e.code === controlSettings.altRightKey || e.code === 'ArrowRight' || e.code === 'KeyD';
-if (isLeft) {
-const stillLeft = pressedCodes.has(controlSettings.moveLeftKey) || pressedCodes.has(controlSettings.altLeftKey) || pressedCodes.has('ArrowLeft') || pressedCodes.has('KeyA');
-if (!stillLeft) state.keys.left = false;
+if (matchesConfiguredCode(e, controlSettings.dashKey)) {
+heldDashKeys.delete(e.code || e.key || 'dash');
 }
-if (isRight) {
-const stillRight = pressedCodes.has(controlSettings.moveRightKey) || pressedCodes.has(controlSettings.altRightKey) || pressedCodes.has('ArrowRight') || pressedCodes.has('KeyD');
-if (!stillRight) state.keys.right = false;
+if (matchesConfiguredCode(e, controlSettings.moveLeftKey, controlSettings.altLeftKey)) {
+state.keys.left = false;
+} else if (matchesConfiguredCode(e, controlSettings.moveRightKey, controlSettings.altRightKey)) {
+state.keys.right = false;
 }
 });
-window.addEventListener('contextmenu', (e) => {
-const t = e.target;
-if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+window.addEventListener('blur', () => {
+heldDashKeys.clear();
+state.keys.left = false;
+state.keys.right = false;
+});
+let activeTouchId = null;
+let lastTouchX = null;
+let touchMoved = false;
+function clientToWorldX(clientX) {
+const rect = canvas.getBoundingClientRect();
+if (!rect.width) return WORLD_W / 2;
+if (document.body.classList.contains('css-rotated-landscape')) {
+const relY = (clientX - rect.left) / rect.width;
+return Math.max(0, Math.min(WORLD_W, relY * WORLD_W));
+}
+const relX = (clientX - rect.left) / rect.width;
+return Math.max(0, Math.min(WORLD_W, relX * WORLD_W));
+}
+function clientToWorldY(clientY) {
+const rect = canvas.getBoundingClientRect();
+if (!rect.height) return WORLD_H / 2;
+if (document.body.classList.contains('css-rotated-landscape')) {
+const relX = (rect.bottom - clientY) / rect.height;
+return Math.max(0, Math.min(WORLD_H, relX * WORLD_H));
+}
+const relY = (clientY - rect.top) / rect.height;
+return Math.max(0, Math.min(WORLD_H, relY * WORLD_H));
+}
+canvas.addEventListener('pointermove', (e) => {
+if (!state.playing || state.cleared || state.missCooldownRealSec > 0) return;
+if (e.pointerType !== 'mouse') return;
+if (state.mods && state.mods.automaticMode) return;
+const wx = clientToWorldX(e.clientX);
+state.paddle.x = Math.max(0, Math.min(WORLD_W - state.paddle.w, wx - state.paddle.w / 2));
+});
+canvas.addEventListener('pointerdown', (e) => {
+if (!state.playing || state.cleared || state.missCooldownRealSec > 0) return;
+if (e.pointerType === 'mouse') {
+attemptJustGuard();
+}
+});
+canvas.addEventListener('touchstart', (e) => {
+if (!state.playing || state.cleared) return;
 e.preventDefault();
+if (activeTouchId !== null) return;
+const t = e.changedTouches[0];
+if (!t) return;
+activeTouchId = t.identifier;
+const wx = clientToWorldX(t.clientX);
+const wy = clientToWorldY(t.clientY);
+lastTouchX = wx;
+touchMoved = false;
+if (state.missCooldownRealSec <= 0 && !(state.mods && state.mods.automaticMode)) {
+const p = state.paddle;
+const nearPaddle = Math.abs(wx - (p.x + p.w / 2)) <= Math.max(90, p.w * 0.75) && Math.abs(wy - (p.y + p.h / 2)) <= 120;
+if (nearPaddle) {
+p.x = Math.max(0, Math.min(WORLD_W - p.w, wx - p.w / 2));
+}
+}
 }, { passive: false });
-window.addEventListener('selectstart', (e) => {
-const t = e.target;
-if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+canvas.addEventListener('touchmove', (e) => {
+if (!state.playing || state.cleared || activeTouchId === null) return;
 e.preventDefault();
+for (let i = 0; i < e.changedTouches.length; i++) {
+const t = e.changedTouches[i];
+if (t.identifier !== activeTouchId) continue;
+const wx = clientToWorldX(t.clientX);
+if (lastTouchX !== null) {
+const dx = wx - lastTouchX;
+if (Math.abs(dx) > 1.5) touchMoved = true;
+if (state.missCooldownRealSec <= 0 && !(state.mods && state.mods.automaticMode)) {
+const dirSign = controlSettings.invertMove ? -1 : 1;
+state.paddle.x = Math.max(0, Math.min(WORLD_W - state.paddle.w, state.paddle.x + dx * dirSign));
+}
+}
+lastTouchX = wx;
+break;
+}
 }, { passive: false });
+function handleTouchEnd(e) {
+if (activeTouchId === null) return;
+for (let i = 0; i < e.changedTouches.length; i++) {
+const t = e.changedTouches[i];
+if (t.identifier === activeTouchId) {
+activeTouchId = null;
+lastTouchX = null;
+if (state.playing && !state.cleared && state.missCooldownRealSec <= 0) {
+attemptJustGuard();
+}
+touchMoved = false;
+break;
+}
+}
+}
+canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+canvas.addEventListener('touchcancel', handleTouchEnd, { passive: false });
 window.addEventListener('resize', checkOrientation);
-window.addEventListener('orientationchange', checkOrientation);
-clearGuestOrLoggedOutRecords();
+window.addEventListener('orientationchange', () => {
+setTimeout(checkOrientation, 120);
+});
+if (window.visualViewport) {
+window.visualViewport.addEventListener('resize', checkOrientation);
+}
+selectDifficulty('NORMAL');
 applySeedLockUI();
 restoreAccountSessionOnEntry();
-window.addEventListener('pageshow', () => {
-restoreAccountSessionOnEntry();
-});
-setInterval(() => {
-const saved = readSupabaseSession();
-if (saved && Number(saved.expires_at || 0) <= Math.floor(Date.now() / 1000) + 300) sbRefreshSession();
-}, 240000);
-})();
-
-// --- ゲーム内キーボード ---
-(() => {
-const kbEl = document.getElementById('inGameKeyboard');
-const kbRowsEl = document.getElementById('inGameKbRows');
-if (!kbEl || !kbRowsEl) return;
-let activeInput = null;
-let kbUpper = false;
-function isDeviceKeyboardSelected() {
-return typeof controlSettings !== 'undefined' && controlSettings && controlSettings.keyboardMode === 'device';
-}
-const rows = [
-['1','2','3','4','5','6','7','8','9','0'],
-['q','w','e','r','t','y','u','i','o','p'],
-['a','s','d','f','g','h','j','k','l',':'],
-['SHIFT','z','x','c','v','b','n','m','π','BS'],
-['CLOSE','SPACE','ENTER']
-];
-function showKbFor(inp) {
-if (isDeviceKeyboardSelected()) {
-hideKb();
-return;
-}
-if (!inp || inp.disabled) return;
-if (inp.id === 'seedInput' && typeof menuState !== 'undefined' && menuState.seedLocked) return;
-activeInput = inp;
-kbEl.classList.add('show');
-}
-function hideKb() {
-kbEl.classList.remove('show');
-activeInput = null;
-}
-function renderKb() {
-kbRowsEl.innerHTML = '';
-rows.forEach(r => {
-const rowDiv = document.createElement('div');
-rowDiv.className = 'in-game-kb-row';
-r.forEach(k => {
-const btn = document.createElement('button');
-btn.type = 'button';
-if (k === 'SHIFT' || k === 'BS' || k === 'CLOSE' || k === 'ENTER') btn.classList.add('kb-wide');
-if (k === 'ENTER') btn.classList.add('kb-accent');
-btn.textContent = k === 'SHIFT' ? (kbUpper ? '⇧大' : '⇧小')
-: k === 'BS' ? '⌫'
-: k === 'SPACE' ? '空白'
-: k === 'CLOSE' ? '閉じる'
-: k === 'ENTER' ? '決定'
-: (k.length === 1 && /[a-z]/.test(k) && kbUpper ? k.toUpperCase() : k);
-btn.addEventListener('pointerdown', (e) => {
-e.preventDefault();
-e.stopPropagation();
-if (!activeInput) return;
-if (k === 'CLOSE') {
-hideKb();
-return;
-}
-if (k === 'SHIFT') {
-kbUpper = !kbUpper;
-renderKb();
-return;
-}
-if (k === 'BS') {
-activeInput.value = activeInput.value.slice(0, -1);
-activeInput.dispatchEvent(new Event('input', { bubbles: true }));
-return;
-}
-if (k === 'SPACE') {
-activeInput.value += ' ';
-activeInput.dispatchEvent(new Event('input', { bubbles: true }));
-return;
-}
-if (k === 'ENTER') {
-activeInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-hideKb();
-return;
-}
-const ch = (k.length === 1 && /[a-z]/.test(k) && kbUpper) ? k.toUpperCase() : k;
-activeInput.value += ch;
-activeInput.dispatchEvent(new Event('input', { bubbles: true }));
-});
-rowDiv.appendChild(btn);
-});
-kbRowsEl.appendChild(rowDiv);
-});
-}
-renderKb();
-function applyInputModeToElement(inp) {
-if (!inp) return;
-if (isDeviceKeyboardSelected()) {
-if (inp.id === 'seedInput' && typeof menuState !== 'undefined' && menuState.seedLocked) {
-inp.setAttribute('readonly', 'readonly');
-} else {
-inp.removeAttribute('readonly');
-}
-inp.removeAttribute('inputmode');
-inp.style.caretColor = 'auto';
-} else {
-inp.setAttribute('readonly', 'readonly');
-inp.setAttribute('inputmode', 'none');
-inp.style.caretColor = 'transparent';
-}
-}
-function attachKbToInput(inp) {
-if (!inp) return;
-if (inp.dataset.kbAttached !== '1') {
-inp.dataset.kbAttached = '1';
-const openHandler = (e) => {
-if (isDeviceKeyboardSelected()) {
-hideKb();
-return;
-}
-if (inp.disabled) return;
-if (inp.id === 'seedInput' && typeof menuState !== 'undefined' && menuState.seedLocked) return;
-if (e && e.cancelable) e.preventDefault();
-showKbFor(inp);
-};
-inp.addEventListener('pointerdown', openHandler, { passive: false });
-inp.addEventListener('click', openHandler, { passive: false });
-inp.addEventListener('focus', () => {
-if (isDeviceKeyboardSelected()) {
-hideKb();
-return;
-}
-showKbFor(inp);
-});
-}
-applyInputModeToElement(inp);
-}
-function applyKeyboardMode(mode) {
-if (mode === 'device') {
-hideKb();
-}
-document.querySelectorAll('input[type="text"], input[type="password"]').forEach(attachKbToInput);
-}
-window.applyKeyboardMode = applyKeyboardMode;
-document.addEventListener('pointerdown', (e) => {
-const target = e.target;
-if (!target) return;
-if (kbEl.contains(target)) return;
-if (target.matches && target.matches('input[type="text"], input[type="password"]')) {
-attachKbToInput(target);
-if (!isDeviceKeyboardSelected()) {
-showKbFor(target);
-} else {
-hideKb();
-}
-}
-}, true);
-const observer = new MutationObserver(() => {
-document.querySelectorAll('input[type="text"], input[type="password"]').forEach(attachKbToInput);
-});
-observer.observe(document.body, { childList: true, subtree: true });
-applyKeyboardMode(isDeviceKeyboardSelected() ? 'device' : 'game');
+showScreen('attract');
 })();
 </script>
-<div id="inGameKeyboard" class="in-game-kb" aria-label="ゲーム内キーボード">
- <div id="inGameKbRows"></div>
-</div>
+
+<script>
+(() => {
+  const kbEl = document.createElement('div');
+  kbEl.id = 'inGameKeyboard';
+  kbEl.className = 'in-game-kb';
+  kbEl.setAttribute('role', 'group');
+  kbEl.setAttribute('aria-label', 'ゲーム内キーボード');
+  document.body.appendChild(kbEl);
+
+  let activeInput = null;
+  let kbPage = 'abc'; // 'abc' | 'sym1' | 'sym2'
+  let capsLock = false;
+  let lastActionAt = 0;
+
+  // 必須記号: - + ( ) : ; ! ? @ # ~ • √ π ÷ × = % & ∞
+  // 追加記号: [ ] { } _ / \ $ ^ * " ' , .
+  const ROWS_ABC = [
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+    ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ':'],
+    ['CAPS', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'π', 'DEL'],
+    ['?123', '←', '→', 'SPACE', 'CLEAR', 'HIDE']
+  ];
+
+  const ROWS_SYM1 = [
+    ['-', '+', '(', ')', ':', ';', '!', '?', '@', '#'],
+    ['~', '•', '√', 'π', '÷', '×', '=', '%', '&', '∞'],
+    ['[', ']', '{', '}', '_', '/', '\\', '$', '^', '*'],
+    ['"', "'", ',', '.', 'ABC', 'SYM2', 'DEL'],
+    ['ABC', '←', '→', 'SPACE', 'CLEAR', 'HIDE']
+  ];
+
+  const ROWS_SYM2 = [
+    ['<', '>', '|', '`', '°', '±', '≠', '≈', '≤', '≥'],
+    ['§', '¶', '†', '‡', '©', '®', '™', '€', '£', '¥'],
+    ['-', '+', '(', ')', '@', '#', '_', '/', '!', '?'],
+    ['=', '%', '&', '*', ':', ';', ',', '.', 'SYM1', 'DEL'],
+    ['ABC', '←', '→', 'SPACE', 'CLEAR', 'HIDE']
+  ];
+
+  function isDeviceKbMode() {
+    return Boolean(window.controlSettings && window.controlSettings.keyboardMode === 'device');
+  }
+
+  function isSeedInput(el) {
+    return Boolean(el && el.id === 'seedInput');
+  }
+
+  function isAccountOrModalInput(el) {
+    if (!el || !(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return false;
+    if (el.type === 'range' || el.type === 'checkbox' || el.type === 'radio' || el.type === 'hidden') return false;
+    return Boolean(el.closest('#infoModal') || el.closest('#secretSeedModal') || el.closest('.modal-card'));
+  }
+
+  function isSupportedTargetInput(el) {
+    return isSeedInput(el) || isAccountOrModalInput(el);
+  }
+
+  function prepareInputForInGameKb(el) {
+    if (!el) return;
+    if (isSeedInput(el)) {
+      const locked = Boolean(window.menuState && window.menuState.seedLocked);
+      el.readOnly = locked || !isDeviceKbMode();
+      if (!isDeviceKbMode()) {
+        el.setAttribute('inputmode', 'none');
+        el.style.caretColor = '#67e8f9';
+      }
+      return;
+    }
+    if (isAccountOrModalInput(el)) {
+      if (!isDeviceKbMode()) {
+        el.readOnly = false;
+        el.setAttribute('inputmode', 'none');
+        el.style.caretColor = '#67e8f9';
+      } else {
+        el.readOnly = false;
+        el.setAttribute('inputmode', 'text');
+        el.style.caretColor = 'auto';
+      }
+    }
+  }
+
+  function getSelectionRangeSafe(el) {
+    const val = String(el.value ?? '');
+    let start = typeof el.selectionStart === 'number' ? el.selectionStart : val.length;
+    let end = typeof el.selectionEnd === 'number' ? el.selectionEnd : val.length;
+    if (start < 0) start = 0;
+    if (end < start) end = start;
+    if (start > val.length) start = val.length;
+    if (end > val.length) end = val.length;
+    return { start, end, val };
+  }
+
+  function setCursorSafe(el, pos) {
+    const clamped = Math.max(0, Math.min(String(el.value ?? '').length, pos));
+    try {
+      el.setSelectionRange(clamped, clamped);
+    } catch (_) {}
+  }
+
+  function dispatchInputEvents(el) {
+    try {
+      el.dispatchEvent(new Event('input', { bubbles: true, cancelable: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (_) {}
+  }
+
+  function insertTextAtCursor(el, textToInsert) {
+    if (!el) return;
+    if (isSeedInput(el) && window.menuState && window.menuState.seedLocked) {
+      el.value = String(window.menuState.lockedSeedValue);
+      return;
+    }
+    const { start, end, val } = getSelectionRangeSafe(el);
+    let nextVal = val.slice(0, start) + textToInsert + val.slice(end);
+    if (isSeedInput(el)) {
+      nextVal = nextVal.replace(/[^a-zA-Z0-9:π+]/g, '');
+    }
+    el.value = nextVal;
+    const nextPos = Math.min(nextVal.length, start + textToInsert.length);
+    el.focus({ preventScroll: true });
+    setCursorSafe(el, nextPos);
+    dispatchInputEvents(el);
+  }
+
+  function deleteAtCursor(el) {
+    if (!el) return;
+    if (isSeedInput(el) && window.menuState && window.menuState.seedLocked) {
+      el.value = String(window.menuState.lockedSeedValue);
+      return;
+    }
+    const { start, end, val } = getSelectionRangeSafe(el);
+    let nextVal = val;
+    let nextPos = start;
+    if (start !== end) {
+      nextVal = val.slice(0, start) + val.slice(end);
+      nextPos = start;
+    } else if (start > 0) {
+      nextVal = val.slice(0, start - 1) + val.slice(start);
+      nextPos = start - 1;
+    }
+    if (isSeedInput(el)) {
+      nextVal = nextVal.replace(/[^a-zA-Z0-9:π+]/g, '');
+      nextPos = Math.min(nextPos, nextVal.length);
+    }
+    el.value = nextVal;
+    el.focus({ preventScroll: true });
+    setCursorSafe(el, nextPos);
+    dispatchInputEvents(el);
+  }
+
+  function clearInputValue(el) {
+    if (!el) return;
+    if (isSeedInput(el) && window.menuState && window.menuState.seedLocked) {
+      el.value = String(window.menuState.lockedSeedValue);
+      return;
+    }
+    el.value = '';
+    el.focus({ preventScroll: true });
+    setCursorSafe(el, 0);
+    dispatchInputEvents(el);
+  }
+
+  function moveCursor(el, delta) {
+    if (!el) return;
+    const { start, end, val } = getSelectionRangeSafe(el);
+    const basePos = delta < 0 ? Math.min(start, end) : Math.max(start, end);
+    const nextPos = Math.max(0, Math.min(val.length, basePos + delta));
+    el.focus({ preventScroll: true });
+    setCursorSafe(el, nextPos);
+  }
+
+  function formatKeyDisplay(k) {
+    if (k === 'CAPS') return capsLock ? 'ABC↑' : 'abc↓';
+    if (k === 'DEL') return '⌫';
+    if (k === 'SPACE') return 'SPACE';
+    if (k === 'CLEAR') return '全消去';
+    if (k === 'HIDE') return '閉じる';
+    if (k === '?123') return '記号';
+    if (k === 'ABC') return 'ABC';
+    if (k === 'SYM1') return '記号1';
+    if (k === 'SYM2') return '記号2';
+    if (kbPage === 'abc' && /^[a-z]$/.test(k)) {
+      return capsLock ? k.toUpperCase() : k;
+    }
+    return k;
+  }
+
+  function renderKeyboard() {
+    const rows = kbPage === 'abc' ? ROWS_ABC : (kbPage === 'sym1' ? ROWS_SYM1 : ROWS_SYM2);
+    kbEl.innerHTML = '';
+
+    const modeBar = document.createElement('div');
+    modeBar.className = 'in-game-kb-row';
+
+    const abcBtn = document.createElement('button');
+    abcBtn.type = 'button';
+    abcBtn.textContent = 'ABC（英数）';
+    abcBtn.className = 'kb-wide' + (kbPage === 'abc' ? ' kb-mode-active' : '');
+    abcBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      kbPage = 'abc';
+      renderKeyboard();
+    });
+
+    const sym1Btn = document.createElement('button');
+    sym1Btn.type = 'button';
+    sym1Btn.textContent = '記号1（基本）';
+    sym1Btn.className = 'kb-wide' + (kbPage === 'sym1' ? ' kb-mode-active' : '');
+    sym1Btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      kbPage = 'sym1';
+      renderKeyboard();
+    });
+
+    const sym2Btn = document.createElement('button');
+    sym2Btn.type = 'button';
+    sym2Btn.textContent = '記号2（拡張）';
+    sym2Btn.className = 'kb-wide' + (kbPage === 'sym2' ? ' kb-mode-active' : '');
+    sym2Btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      kbPage = 'sym2';
+      renderKeyboard();
+    });
+
+    modeBar.appendChild(abcBtn);
+    modeBar.appendChild(sym1Btn);
+    modeBar.appendChild(sym2Btn);
+    kbEl.appendChild(modeBar);
+
+    rows.forEach((r) => {
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'in-game-kb-row';
+
+      r.forEach((k) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.key = k;
+        btn.textContent = formatKeyDisplay(k);
+
+        if (k === 'SPACE' || k === 'CLEAR' || k === 'HIDE' || k === '?123' || k === 'ABC' || k === 'SYM1' || k === 'SYM2') {
+          btn.classList.add('kb-wide');
+        }
+        if (k === 'CAPS' && capsLock) {
+          btn.classList.add('kb-accent');
+        }
+        if (k === '?123' || k === 'SYM1' || k === 'SYM2') {
+          btn.classList.add('kb-accent');
+        }
+
+        const handlePress = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const now = Date.now();
+          if (now - lastActionAt < 75) return;
+          lastActionAt = now;
+
+          if (k === 'HIDE') {
+            kbEl.classList.remove('show');
+            return;
+          }
+          if (k === '?123') {
+            kbPage = kbPage === 'abc' ? 'sym1' : 'abc';
+            renderKeyboard();
+            if (activeInput) activeInput.focus({ preventScroll: true });
+            return;
+          }
+          if (k === 'ABC') {
+            kbPage = 'abc';
+            renderKeyboard();
+            if (activeInput) activeInput.focus({ preventScroll: true });
+            return;
+          }
+          if (k === 'SYM1') {
+            kbPage = 'sym1';
+            renderKeyboard();
+            if (activeInput) activeInput.focus({ preventScroll: true });
+            return;
+          }
+          if (k === 'SYM2') {
+            kbPage = 'sym2';
+            renderKeyboard();
+            if (activeInput) activeInput.focus({ preventScroll: true });
+            return;
+          }
+          if (k === 'CAPS') {
+            capsLock = !capsLock;
+            renderKeyboard();
+            if (activeInput) activeInput.focus({ preventScroll: true });
+            return;
+          }
+
+          if (!activeInput || !activeInput.isConnected) {
+            const fallback = document.querySelector('#infoModal.show input:not([type="checkbox"]):not([type="range"])') ||
+                             document.querySelector('#menuScreen.active #seedInput');
+            if (fallback) activeInput = fallback;
+          }
+          if (!activeInput) return;
+
+          if (k === 'DEL') {
+            deleteAtCursor(activeInput);
+          } else if (k === 'CLEAR') {
+            clearInputValue(activeInput);
+          } else if (k === 'SPACE') {
+            insertTextAtCursor(activeInput, ' ');
+          } else if (k === '←') {
+            moveCursor(activeInput, -1);
+          } else if (k === '→') {
+            moveCursor(activeInput, 1);
+          } else {
+            const ch = (kbPage === 'abc' && /^[a-z]$/.test(k) && capsLock) ? k.toUpperCase() : k;
+            insertTextAtCursor(activeInput, ch);
+          }
+        };
+
+        btn.addEventListener('click', handlePress);
+        rowDiv.appendChild(btn);
+      });
+
+      kbEl.appendChild(rowDiv);
+    });
+  }
+
+  function findFirstModalInput() {
+    const modal = document.querySelector('.modal-backdrop.show');
+    if (!modal) return null;
+    const inputs = Array.from(modal.querySelectorAll('input:not([type="checkbox"]):not([type="range"]):not([type="radio"]):not([type="hidden"]), textarea'));
+    return inputs.find((el) => el.offsetParent !== null) || null;
+  }
+
+  function syncKeyboardVisibility() {
+    if (isDeviceKbMode()) {
+      kbEl.classList.remove('show');
+      return;
+    }
+
+    const modalShown = Boolean(document.querySelector('.modal-backdrop.show'));
+    const menuActive = Boolean(document.getElementById('menuScreen')?.classList.contains('active'));
+
+    if (activeInput && (!activeInput.isConnected || !isSupportedTargetInput(activeInput))) {
+      activeInput = null;
+    }
+
+    if (modalShown) {
+      if (!activeInput || !isAccountOrModalInput(activeInput)) {
+        const firstModalInp = findFirstModalInput();
+        if (firstModalInp) {
+          activeInput = firstModalInp;
+        } else {
+          kbEl.classList.remove('show');
+          return;
+        }
+      }
+      prepareInputForInGameKb(activeInput);
+      kbEl.classList.add('show');
+      return;
+    }
+
+    if (menuActive) {
+      if (activeInput && isSeedInput(activeInput) && !(window.menuState && window.menuState.seedLocked)) {
+        prepareInputForInGameKb(activeInput);
+        kbEl.classList.add('show');
+        return;
+      }
+      kbEl.classList.remove('show');
+      return;
+    }
+
+    kbEl.classList.remove('show');
+  }
+
+  function focusAndShowKeyboard(target) {
+    if (!isSupportedTargetInput(target)) return;
+    if (isSeedInput(target) && window.menuState && window.menuState.seedLocked) {
+      kbEl.classList.remove('show');
+      return;
+    }
+    activeInput = target;
+    prepareInputForInGameKb(target);
+    if (!isDeviceKbMode()) {
+      try {
+        target.focus({ preventScroll: true });
+      } catch (_) {
+        target.focus();
+      }
+      kbEl.classList.add('show');
+    } else {
+      kbEl.classList.remove('show');
+    }
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (kbEl.contains(t)) return;
+
+    const inp = t.closest ? t.closest('input, textarea') : null;
+    if (inp && isSupportedTargetInput(inp)) {
+      if (isSeedInput(inp) && window.menuState && window.menuState.seedLocked) {
+        kbEl.classList.remove('show');
+        return;
+      }
+      activeInput = inp;
+      prepareInputForInGameKb(inp);
+      if (!isDeviceKbMode()) {
+        setTimeout(() => {
+          if (activeInput === inp && !isDeviceKbMode()) {
+            try { inp.focus({ preventScroll: true }); } catch (_) {}
+            kbEl.classList.add('show');
+          }
+        }, 0);
+      }
+      return;
+    }
+
+    if (!t.closest('#inGameKeyboard')) {
+      if (!t.closest('button') && !t.closest('.modal-card')) {
+        kbEl.classList.remove('show');
+      }
+    }
+  }, true);
+
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    if (t && isSupportedTargetInput(t)) {
+      focusAndShowKeyboard(t);
+    }
+  }, true);
+
+  const observer = new MutationObserver(() => {
+    const modal = document.querySelector('.modal-backdrop.show');
+    if (modal) {
+      const inputs = Array.from(modal.querySelectorAll('input:not([type="checkbox"]):not([type="range"]):not([type="radio"]):not([type="hidden"]), textarea'));
+      inputs.forEach((inp) => prepareInputForInGameKb(inp));
+    }
+    syncKeyboardVisibility();
+  });
+  observer.observe(document.body, {
+    attributes: true,
+    childList: true,
+    subtree: true,
+    attributeFilter: ['class', 'style']
+  });
+
+  window.applyKeyboardMode = function(mode) {
+    const isDev = mode === 'device';
+    document.querySelectorAll('input, textarea').forEach((el) => {
+      if (isSeedInput(el)) {
+        const locked = Boolean(window.menuState && window.menuState.seedLocked);
+        el.readOnly = locked || !isDev;
+        if (!isDev) {
+          el.setAttribute('inputmode', 'none');
+          el.style.caretColor = '#67e8f9';
+        } else if (!locked) {
+          el.removeAttribute('readonly');
+          el.setAttribute('inputmode', 'text');
+          el.style.caretColor = 'auto';
+        }
+      } else if (isAccountOrModalInput(el)) {
+        el.readOnly = false;
+        if (!isDev) {
+          el.setAttribute('inputmode', 'none');
+          el.style.caretColor = '#67e8f9';
+        } else {
+          el.setAttribute('inputmode', 'text');
+          el.style.caretColor = 'auto';
+        }
+      }
+    });
+    if (isDev) {
+      kbEl.classList.remove('show');
+    } else {
+      syncKeyboardVisibility();
+    }
+  };
+
+  window.syncInGameKeyboard = syncKeyboardVisibility;
+
+  renderKeyboard();
+  syncKeyboardVisibility();
+})();
+</script>
+
+ </div>
 </body>
 </html>
